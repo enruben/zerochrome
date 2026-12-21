@@ -120,33 +120,34 @@ def RenderProps.get_accent_b(s: RenderProps) -> U32:
     case RenderProps{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, accent_b}:
       accent_b
 
-def copy_bytes.if_1(cond: Bool, +src: List<&2, U32>, dst: P.Buf) -> P.U64:
+def copy_bytes.if_1(cond: Bool, +src: List<&2, U32>, +dst: List<&2, U32>) -> P.U64:
   match cond:
     case True{}:
       P.U64.from_u32(P.List.len_u32(U32, src))
     case False{}:
-      P.U64{0, 0}
+      P.U64.from_u32(P.List.len_u32(U32, dst))
 
-def copy_bytes.while_exit_3(+i: P.U64, +n: P.U64, dst: P.Buf, +src: List<&2, U32>) -> P.U64:
+def copy_bytes.while_exit_3(+i: P.U64, +n: P.U64, +dst: List<&2, U32>, +src: List<&2, U32>) -> P.U64:
   n
 
-def copy_bytes.while_2(_fuel_2: Nat, _cond: Bool, +i: P.U64, +n: P.U64, dst: P.Buf, +src: List<&2, U32>) -> P.U64:
+def copy_bytes.while_2(_fuel_2: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +dst: List<&2, U32>, +src: List<&2, U32>) -> P.U64:
   match _fuel_2 _cond:
     case 0n _:
       copy_bytes.while_exit_3(i, n, dst, src)
     case 1n+_ False{}:
       copy_bytes.while_exit_3(i, n, dst, src)
     case 1n+_fuel_2 True{}:
+      +dst = P.List.set_at(U32, dst, U32.to_nat(P.U64.to_u32(i)), P.List.get_u32(src, P.U64.to_u32(i)))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       copy_bytes.while_2(_fuel_2, P.U64.is_lt(i, n), i, n, dst, src)
 
-def copy_bytes(dst: P.Buf, +src: List<&2, U32>) -> P.U64:
-  +n = copy_bytes.if_1(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(U32, src)), P.U64{0, 0}), src, dst)
+def copy_bytes(+dst: List<&2, U32>, +src: List<&2, U32>) -> P.U64:
+  +n = copy_bytes.if_1(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(U32, src)), P.U64.from_u32(P.List.len_u32(U32, dst))), src, dst)
   +i = {P.U64{0, 0} : P.U64}
   copy_bytes.while_2(U32.to_nat(65536), P.U64.is_lt(i, n), i, n, dst, src)
 
 def RenderProps.defaults() -> RenderProps:
-  +p = RenderProps{RenderMode.Video{}, {640 : U32}, {360 : U32}, {30 : U32}, {150 : U32}, {0 : U32}, {150 : U32}, P.List.repeat(U32, {32 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {32 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {40 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {16 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {16 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {16 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, {124 : U32}, {58 : U32}, {237 : U32}}
+  +p = {RenderProps{RenderMode.Video{}, {640 : U32}, {360 : U32}, {30 : U32}, {150 : U32}, {0 : U32}, {150 : U32}, P.List.repeat(U32, {32 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {32 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {40 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {16 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {16 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, P.List.repeat(U32, {16 : U32}, {0 : U32}), {P.U64{0, 0} : P.U64}, {124 : U32}, {58 : U32}, {237 : U32}} : RenderProps}
   p
 
 def RenderProps.title_slice.if_4(cond: Bool, +self: RenderProps, +s: List<&2, U32>) -> P.U64:
@@ -157,7 +158,7 @@ def RenderProps.title_slice.if_4(cond: Bool, +self: RenderProps, +s: List<&2, U3
       P.U64.from_u32(P.List.len_u32(U32, s))
 
 def RenderProps.title_slice(+self: RenderProps) -> List<&2, U32>:
-  +s = 0
+  +s = {Nil{} : List<&2, U32>}
   +len = RenderProps.title_slice.if_4(P.U64.is_le(RenderProps.get_title_len(self), P.U64.from_u32(P.List.len_u32(U32, s))), self, s)
   P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, s, P.U64.to_u32(len)))
 
@@ -169,7 +170,7 @@ def RenderProps.subtitle_slice.if_5(cond: Bool, +self: RenderProps, +s: List<&2,
       P.U64.from_u32(P.List.len_u32(U32, s))
 
 def RenderProps.subtitle_slice(+self: RenderProps) -> List<&2, U32>:
-  +s = 0
+  +s = {Nil{} : List<&2, U32>}
   +len = RenderProps.subtitle_slice.if_5(P.U64.is_le(RenderProps.get_subtitle_len(self), P.U64.from_u32(P.List.len_u32(U32, s))), self, s)
   P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, s, P.U64.to_u32(len)))
 
@@ -181,7 +182,7 @@ def RenderProps.tagline_slice.if_6(cond: Bool, +self: RenderProps, +s: List<&2, 
       P.U64.from_u32(P.List.len_u32(U32, s))
 
 def RenderProps.tagline_slice(+self: RenderProps) -> List<&2, U32>:
-  +s = 0
+  +s = {Nil{} : List<&2, U32>}
   +len = RenderProps.tagline_slice.if_6(P.U64.is_le(RenderProps.get_tagline_len(self), P.U64.from_u32(P.List.len_u32(U32, s))), self, s)
   P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, s, P.U64.to_u32(len)))
 
@@ -193,7 +194,7 @@ def RenderProps.badge1_slice.if_7(cond: Bool, +self: RenderProps, +s: List<&2, U
       P.U64.from_u32(P.List.len_u32(U32, s))
 
 def RenderProps.badge1_slice(+self: RenderProps) -> List<&2, U32>:
-  +s = 0
+  +s = {Nil{} : List<&2, U32>}
   +len = RenderProps.badge1_slice.if_7(P.U64.is_le(RenderProps.get_badge1_len(self), P.U64.from_u32(P.List.len_u32(U32, s))), self, s)
   P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, s, P.U64.to_u32(len)))
 
@@ -205,7 +206,7 @@ def RenderProps.badge2_slice.if_8(cond: Bool, +self: RenderProps, +s: List<&2, U
       P.U64.from_u32(P.List.len_u32(U32, s))
 
 def RenderProps.badge2_slice(+self: RenderProps) -> List<&2, U32>:
-  +s = 0
+  +s = {Nil{} : List<&2, U32>}
   +len = RenderProps.badge2_slice.if_8(P.U64.is_le(RenderProps.get_badge2_len(self), P.U64.from_u32(P.List.len_u32(U32, s))), self, s)
   P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, s, P.U64.to_u32(len)))
 
@@ -217,7 +218,7 @@ def RenderProps.badge3_slice.if_9(cond: Bool, +self: RenderProps, +s: List<&2, U
       P.U64.from_u32(P.List.len_u32(U32, s))
 
 def RenderProps.badge3_slice(+self: RenderProps) -> List<&2, U32>:
-  +s = 0
+  +s = {Nil{} : List<&2, U32>}
   +len = RenderProps.badge3_slice.if_9(P.U64.is_le(RenderProps.get_badge3_len(self), P.U64.from_u32(P.List.len_u32(U32, s))), self, s)
   P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, s, P.U64.to_u32(len)))
 
@@ -310,12 +311,12 @@ def matches_key_at(+input: List<&2, U32>, +pos: P.U64, +key: List<&2, U32>) -> B
   matches_key_at.if_16(P.U64.is_gt(P.U64.add(P.U64.add(pos, P.U64.from_u32(P.List.len_u32(U32, key))), {P.U64{0, 2} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, input))), input, pos, key)
 
 def find_value.while_exit_22(+i: P.U64, +input: List<&2, U32>, +key: List<&2, U32>) -> Maybe<&2, P.U64>:
-  None{}
+  {None{} : Maybe<&2, P.U64>}
 
 @unsafe def find_value.if_24(cond: Bool, +input: List<&2, U32>, +colon: P.U64, +i: P.U64, +_fuel_21: Nat, +key: List<&2, U32>) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      Some{skip_ws(input, P.U64.add(colon, {P.U64{0, 1} : P.U64}))}
+      {Some{skip_ws(input, P.U64.add(colon, {P.U64{0, 1} : P.U64}))} : Maybe<&2, P.U64>}
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       find_value.while_21(_fuel_21, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, input))), i, input, key)
@@ -345,9 +346,9 @@ def find_value(+input: List<&2, U32>, +key: List<&2, U32>) -> Maybe<&2, P.U64>:
 def parse_u32_at.if_28(cond: Bool, +val: P.U64) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
     case False{}:
-      Some{P.U64.to_u32(val)}
+      {Some{P.U64.to_u32(val)} : Maybe<&2, U32>}
 
 def parse_u32_at.while_exit_27(+i: P.U64, +input: List<&2, U32>, +val: P.U64, +digits: P.U64) -> Maybe<&2, U32>:
   parse_u32_at.if_28(P.U64.is_eq(digits, {P.U64{0, 0} : P.U64}), val)
@@ -378,7 +379,7 @@ def parse_u32_at.while_exit_27(+i: P.U64, +input: List<&2, U32>, +val: P.U64, +d
 def parse_u32_at.if_25(cond: Bool, +start: P.U64, +input: List<&2, U32>) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
     case False{}:
       +i = start
       +val = {P.U64{0, 0} : P.U64}
@@ -388,12 +389,13 @@ def parse_u32_at.if_25(cond: Bool, +start: P.U64, +input: List<&2, U32>) -> Mayb
 def parse_u32_at(+input: List<&2, U32>, +start: P.U64) -> Maybe<&2, U32>:
   parse_u32_at.if_25(P.U64.is_ge(start, P.U64.from_u32(P.List.len_u32(U32, input))), start, input)
 
-def parse_str_at.while_exit_32(+i: P.U64, +input: List<&2, U32>, +len: P.U64, dst: P.Buf) -> Maybe<&2, P.U64>:
-  Some{len}
+def parse_str_at.while_exit_32(+i: P.U64, +input: List<&2, U32>, +len: P.U64, +dst: List<&2, U32>) -> Maybe<&2, P.U64>:
+  {Some{len} : Maybe<&2, P.U64>}
 
-@unsafe def parse_str_at.if_35(cond: Bool, dst: P.Buf, +len: P.U64, +ch: U32, +i: P.U64, +input: List<&2, U32>, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
+@unsafe def parse_str_at.if_35(cond: Bool, +dst: List<&2, U32>, +len: P.U64, +ch: U32, +i: P.U64, +input: List<&2, U32>, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
+      +dst = P.List.set_at(U32, dst, U32.to_nat(P.U64.to_u32(len)), ch)
       +len = P.U64.add(len, {P.U64{0, 1} : P.U64})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       parse_str_at.while_31(_fuel_31, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, input))), i, input, len, dst)
@@ -401,9 +403,10 @@ def parse_str_at.while_exit_32(+i: P.U64, +input: List<&2, U32>, +len: P.U64, ds
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       parse_str_at.while_31(_fuel_31, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, input))), i, input, len, dst)
 
-@unsafe def parse_str_at.if_36(cond: Bool, dst: P.Buf, +len: P.U64, +ch: U32, +i: P.U64, +input: List<&2, U32>, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
+@unsafe def parse_str_at.if_36(cond: Bool, +dst: List<&2, U32>, +len: P.U64, +ch: U32, +i: P.U64, +input: List<&2, U32>, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
+      +dst = P.List.set_at(U32, dst, U32.to_nat(P.U64.to_u32(len)), ch)
       +len = P.U64.add(len, {P.U64{0, 1} : P.U64})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       parse_str_at.while_31(_fuel_31, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, input))), i, input, len, dst)
@@ -411,23 +414,23 @@ def parse_str_at.while_exit_32(+i: P.U64, +input: List<&2, U32>, +len: P.U64, ds
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       parse_str_at.while_31(_fuel_31, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, input))), i, input, len, dst)
 
-def parse_str_at.if_34(cond: Bool, +i: P.U64, +ch: U32, +input: List<&2, U32>, +len: P.U64, dst: P.Buf, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
+def parse_str_at.if_34(cond: Bool, +i: P.U64, +ch: U32, +input: List<&2, U32>, +len: P.U64, +dst: List<&2, U32>, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       +ch = P.List.get_u32(input, P.U64.to_u32(i))
-      parse_str_at.if_35(P.U64.is_lt(len, P.U64{0, 0}), dst, len, ch, i, input, _fuel_31)
+      parse_str_at.if_35(P.U64.is_lt(len, P.U64.from_u32(P.List.len_u32(U32, dst))), dst, len, ch, i, input, _fuel_31)
     case False{}:
-      parse_str_at.if_36(P.U64.is_lt(len, P.U64{0, 0}), dst, len, ch, i, input, _fuel_31)
+      parse_str_at.if_36(P.U64.is_lt(len, P.U64.from_u32(P.List.len_u32(U32, dst))), dst, len, ch, i, input, _fuel_31)
 
-def parse_str_at.if_33(cond: Bool, +len: P.U64, +ch: U32, +i: P.U64, +input: List<&2, U32>, dst: P.Buf, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
+def parse_str_at.if_33(cond: Bool, +len: P.U64, +ch: U32, +i: P.U64, +input: List<&2, U32>, +dst: List<&2, U32>, +_fuel_31: Nat) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      Some{len}
+      {Some{len} : Maybe<&2, P.U64>}
     case False{}:
       parse_str_at.if_34((U32.is_eq(ch, {92 : U32}) && P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, input)))), i, ch, input, len, dst, _fuel_31)
 
-@unsafe def parse_str_at.while_31(_fuel_31: Nat, _cond: Bool, +i: P.U64, +input: List<&2, U32>, +len: P.U64, dst: P.Buf) -> Maybe<&2, P.U64>:
+@unsafe def parse_str_at.while_31(_fuel_31: Nat, _cond: Bool, +i: P.U64, +input: List<&2, U32>, +len: P.U64, +dst: List<&2, U32>) -> Maybe<&2, P.U64>:
   match _fuel_31 _cond:
     case 0n _:
       parse_str_at.while_exit_32(i, input, len, dst)
@@ -437,16 +440,16 @@ def parse_str_at.if_33(cond: Bool, +len: P.U64, +ch: U32, +i: P.U64, +input: Lis
       +ch = P.List.get_u32(input, P.U64.to_u32(i))
       parse_str_at.if_33(U32.is_eq(ch, {34 : U32}), len, ch, i, input, dst, _fuel_31)
 
-def parse_str_at.if_30(cond: Bool, +start: P.U64, +input: List<&2, U32>, dst: P.Buf) -> Maybe<&2, P.U64>:
+def parse_str_at.if_30(cond: Bool, +start: P.U64, +input: List<&2, U32>, +dst: List<&2, U32>) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      None{}
+      {None{} : Maybe<&2, P.U64>}
     case False{}:
       +i = P.U64.add(start, {P.U64{0, 1} : P.U64})
       +len = {P.U64{0, 0} : P.U64}
       parse_str_at.while_31(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, input))), i, input, len, dst)
 
-def parse_str_at(+input: List<&2, U32>, +start: P.U64, dst: P.Buf) -> Maybe<&2, P.U64>:
+def parse_str_at(+input: List<&2, U32>, +start: P.U64, +dst: List<&2, U32>) -> Maybe<&2, P.U64>:
   parse_str_at.if_30((P.U64.is_ge(start, P.U64.from_u32(P.List.len_u32(U32, input))) || U32.is_ne(P.List.get_u32(input, P.U64.to_u32(start)), {34 : U32})), start, input, dst)
 
 def parse_string_field.match_38(+scrut: Maybe<&2, P.U64>, +cur_len: P.U64) -> P.U64:
@@ -456,14 +459,14 @@ def parse_string_field.match_38(+scrut: Maybe<&2, P.U64>, +cur_len: P.U64) -> P.
     case None{}:
       cur_len
 
-def parse_string_field.match_37(+scrut: Maybe<&2, P.U64>, +input: List<&2, U32>, dst: P.Buf, +cur_len: P.U64) -> P.U64:
+def parse_string_field.match_37(+scrut: Maybe<&2, P.U64>, +input: List<&2, U32>, +dst: List<&2, U32>, +cur_len: P.U64) -> P.U64:
   match scrut:
     case Some{+pos}:
       parse_string_field.match_38(parse_str_at(input, pos, dst), cur_len)
     case None{}:
       cur_len
 
-def parse_string_field(+input: List<&2, U32>, +key: List<&2, U32>, dst: P.Buf, +cur_len: P.U64) -> P.U64:
+def parse_string_field(+input: List<&2, U32>, +key: List<&2, U32>, +dst: List<&2, U32>, +cur_len: P.U64) -> P.U64:
   parse_string_field.match_37(find_value(input, key), input, dst, cur_len)
 
 def parse_u32_field.match_40(+scrut: Maybe<&2, U32>, +default_val: U32) -> U32:
@@ -497,21 +500,21 @@ def parse_u8_field(+input: List<&2, U32>, +key: List<&2, U32>, +default_val: U32
 def hex_nibble.if_44(cond: Bool, +b: U32) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      Some{({10 : U32} + (b - {65 : U32} : U32) : U32)}
+      {Some{({10 : U32} + (b - {65 : U32} : U32) : U32)} : Maybe<&2, U32>}
     case False{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
 
 def hex_nibble.if_43(cond: Bool, +b: U32) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      Some{({10 : U32} + (b - {97 : U32} : U32) : U32)}
+      {Some{({10 : U32} + (b - {97 : U32} : U32) : U32)} : Maybe<&2, U32>}
     case False{}:
       hex_nibble.if_44((U32.is_ge(b, {65 : U32}) && U32.is_le(b, {70 : U32})), b)
 
 def hex_nibble.if_42(cond: Bool, +b: U32) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      Some{(b - {48 : U32} : U32)}
+      {Some{(b - {48 : U32} : U32)} : Maybe<&2, U32>}
     case False{}:
       hex_nibble.if_43((U32.is_ge(b, {97 : U32}) && U32.is_le(b, {102 : U32})), b)
 
@@ -521,16 +524,16 @@ def hex_nibble(+b: U32) -> Maybe<&2, U32>:
 def parse_hex_byte.match_46(+scrut: Maybe<&2, U32>, +h: U32) -> Maybe<&2, U32>:
   match scrut:
     case Some{+l}:
-      Some{((h * {16 : U32} : U32) + l : U32)}
+      {Some{((h * {16 : U32} : U32) + l : U32)} : Maybe<&2, U32>}
     case None{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
 
 def parse_hex_byte.match_45(+scrut: Maybe<&2, U32>, +lo: U32) -> Maybe<&2, U32>:
   match scrut:
     case Some{+h}:
       parse_hex_byte.match_46(hex_nibble(lo), h)
     case None{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
 
 def parse_hex_byte(+hi: U32, +lo: U32) -> Maybe<&2, U32>:
   parse_hex_byte.match_45(hex_nibble(hi), lo)
@@ -572,9 +575,9 @@ def apply_hex_accent.if_48(cond: Bool, +buf: List<&2, U32>, +off: U32, +props: R
 
 def apply_hex_accent(+input: List<&2, U32>, +props: RenderProps) -> Unit:
   +buf = P.List.repeat(U32, {16 : U32}, {0 : U32})
-  +len = parse_string_field(input, 0, 0, {P.U64{0, 0} : P.U64})
+  +len = parse_string_field(input, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64})
   +off = apply_hex_accent.if_47((P.U64.is_ge(len, {P.U64{0, 7} : P.U64}) && U32.is_eq(P.List.get_u32(buf, {0 : U32}), {35 : U32})))
-  apply_hex_accent.if_48(P.U64.is_lt(len, (off + {6 : U32} : U32)), buf, off, props)
+  apply_hex_accent.if_48(P.U64.is_lt(len, P.U64.from_u32((off + {6 : U32} : U32))), buf, off, props)
 
 def clamp_u32_range.if_53(cond: Bool, +hi: U32, +v: U32) -> U32:
   match cond:
@@ -645,7 +648,7 @@ def is_dsl_input.while_exit_64(+i: P.U64, +dirs: List<&2, List<&2, U32>>, +input
     case 1n+_ False{}:
       is_dsl_input.while_exit_64(i, dirs, input, pos)
     case 1n+_fuel_63 True{}:
-      +pat = 0
+      +pat = {Nil{} : List<&2, U32>}
       is_dsl_input.if_65(starts_with_bytes(input, pos, pat), i, dirs, _fuel_63, input, pos)
 
 def is_dsl_input.if_62(cond: Bool, +input: List<&2, U32>, +pos: P.U64) -> Bool:
@@ -653,7 +656,7 @@ def is_dsl_input.if_62(cond: Bool, +input: List<&2, U32>, +pos: P.U64) -> Bool:
     case True{}:
       {True{} : Bool}
     case False{}:
-      +dirs = Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, Con{0, {Nil{} : List<&2, List<&2, U32>>}}}}}}}}}}}}}}}
+      +dirs = {Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, Con{{Nil{} : List<&2, U32>}, {Nil{} : List<&2, List<&2, U32>>}}}}}}}}}}}}}}} : List<&2, List<&2, U32>>}
       +i = {P.U64{0, 0} : P.U64}
       is_dsl_input.while_63(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(List<&2, U32>, dirs))), i, dirs, input, pos)
 
@@ -662,21 +665,21 @@ def is_dsl_input.if_61(cond: Bool, +input: List<&2, U32>, +pos: P.U64) -> Bool:
     case True{}:
       {True{} : Bool}
     case False{}:
-      is_dsl_input.if_62((starts_with_bytes(input, pos, 0) && is_token_boundary(input, P.U64.add(pos, {P.U64{0, 6} : P.U64}))), input, pos)
+      is_dsl_input.if_62((starts_with_bytes(input, pos, {Nil{} : List<&2, U32>}) && is_token_boundary(input, P.U64.add(pos, {P.U64{0, 6} : P.U64}))), input, pos)
 
 def is_dsl_input.if_60(cond: Bool, +input: List<&2, U32>, +pos: P.U64) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
-      is_dsl_input.if_61((starts_with_bytes(input, pos, 0) && is_token_boundary(input, P.U64.add(pos, {P.U64{0, 6} : P.U64}))), input, pos)
+      is_dsl_input.if_61((starts_with_bytes(input, pos, {Nil{} : List<&2, U32>}) && is_token_boundary(input, P.U64.add(pos, {P.U64{0, 6} : P.U64}))), input, pos)
 
 def is_dsl_input.if_59(cond: Bool, +input: List<&2, U32>, +pos: P.U64) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
-      is_dsl_input.if_60((starts_with_bytes(input, pos, 0) && is_token_boundary(input, P.U64.add(pos, {P.U64{0, 6} : P.U64}))), input, pos)
+      is_dsl_input.if_60((starts_with_bytes(input, pos, {Nil{} : List<&2, U32>}) && is_token_boundary(input, P.U64.add(pos, {P.U64{0, 6} : P.U64}))), input, pos)
 
 def is_dsl_input.if_58(cond: Bool, +input: List<&2, U32>, +pos: P.U64) -> Bool:
   match cond:
@@ -701,27 +704,27 @@ def parse_mode.if_68(cond: Bool, +m: List<&2, U32>) -> RenderMode:
     case True{}:
       RenderMode.RawFrames{}
     case False{}:
-      parse_mode.if_69(((bytes_eq(m, 0) || bytes_eq(m, 0)) || bytes_eq(m, 0)))
+      parse_mode.if_69(((bytes_eq(m, {Nil{} : List<&2, U32>}) || bytes_eq(m, {Nil{} : List<&2, U32>})) || bytes_eq(m, {Nil{} : List<&2, U32>})))
 
 def parse_mode.if_67(cond: Bool, +m: List<&2, U32>) -> RenderMode:
   match cond:
     case True{}:
       RenderMode.Audio{}
     case False{}:
-      parse_mode.if_68((bytes_eq(m, 0) || bytes_eq(m, 0)), m)
+      parse_mode.if_68((bytes_eq(m, {Nil{} : List<&2, U32>}) || bytes_eq(m, {Nil{} : List<&2, U32>})), m)
 
 def parse_mode.if_66(cond: Bool, +buf: List<&2, U32>, +len: P.U64) -> RenderMode:
   match cond:
     case True{}:
       RenderMode.Video{}
     case False{}:
-      +slice = 0
+      +slice = {Nil{} : List<&2, U32>}
       +m = P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, slice, P.U64.to_u32(len)))
-      parse_mode.if_67(bytes_eq(m, 0), m)
+      parse_mode.if_67(bytes_eq(m, {Nil{} : List<&2, U32>}), m)
 
 def parse_mode(+input: List<&2, U32>) -> RenderMode:
   +buf = P.List.repeat(U32, {16 : U32}, {0 : U32})
-  +len = parse_string_field(input, 0, 0, {P.U64{0, 0} : P.U64})
+  +len = parse_string_field(input, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64})
   parse_mode.if_66(P.U64.is_eq(len, {P.U64{0, 0} : P.U64}), buf, len)
 
 def parse_props.if_71(cond: Bool, +p: RenderProps, +input: List<&2, U32>) -> RenderProps:
@@ -729,7 +732,7 @@ def parse_props.if_71(cond: Bool, +p: RenderProps, +input: List<&2, U32>) -> Ren
     case True{}:
       p
     case False{}:
-      _ = apply_hex_accent(input, 0)
+      _ = apply_hex_accent(input, {RenderProps{{RenderMode.Video{} : RenderMode}, {0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64}, {Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64}, {0 : U32}, {0 : U32}, {0 : U32}} : RenderProps})
       p
 
 def parse_props.if_70(cond: Bool, +p: RenderProps, +input: List<&2, U32>) -> RenderProps:

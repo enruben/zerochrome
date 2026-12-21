@@ -536,7 +536,7 @@ def cbrt_q24.if_58(cond: Bool, +g: P.I64) -> P.I64:
 def cbrt_q24.while_exit_57(+i: P.I64, +g: P.I64, +ax: P.I64, +neg: Bool) -> P.I64:
   cbrt_q24.if_58(neg, g)
 
-@unsafe def cbrt_q24.if_60(cond: Bool, +g: P.I64, +ng: P.I64, +i: P.I64, +_fuel_56: Nat, +ax: P.I64, +neg: Bool) -> P.I64:
+@unsafe def cbrt_q24.if_60(cond: Bool, +i: P.I64, +g: P.I64, +ax: P.I64, +neg: Bool, +ng: P.I64, +_fuel_56: Nat) -> P.I64:
   match cond:
     case True{}:
       cbrt_q24.while_exit_57(i, g, ax, neg)
@@ -545,13 +545,13 @@ def cbrt_q24.while_exit_57(+i: P.I64, +g: P.I64, +ax: P.I64, +neg: Bool) -> P.I6
       +i = P.I64.add(i, {P.I64{0, 1} : P.I64})
       cbrt_q24.while_56(_fuel_56, P.I64.is_lt(i, {P.I64{0, 20} : P.I64}), i, g, ax, neg)
 
-def cbrt_q24.if_59(cond: Bool, +g: P.I64, +ax: P.I64, +g2: P.I64, +i: P.I64, +_fuel_56: Nat, +neg: Bool) -> P.I64:
+def cbrt_q24.if_59(cond: Bool, +i: P.I64, +g: P.I64, +ax: P.I64, +neg: Bool, +g2: P.I64, +_fuel_56: Nat) -> P.I64:
   match cond:
     case True{}:
       cbrt_q24.while_exit_57(i, g, ax, neg)
     case False{}:
       +ng = P.I64.div(P.I64.add(P.I64.mul({P.I64{0, 2} : P.I64}, g), div_q24(ax, g2)), {P.I64{0, 3} : P.I64})
-      cbrt_q24.if_60(P.I64.is_eq(ng, g), g, ng, i, _fuel_56, ax, neg)
+      cbrt_q24.if_60(P.I64.is_eq(ng, g), i, g, ax, neg, ng, _fuel_56)
 
 @unsafe def cbrt_q24.while_56(_fuel_56: Nat, _cond: Bool, +i: P.I64, +g: P.I64, +ax: P.I64, +neg: Bool) -> P.I64:
   match _fuel_56 _cond:
@@ -561,7 +561,7 @@ def cbrt_q24.if_59(cond: Bool, +g: P.I64, +ax: P.I64, +g2: P.I64, +i: P.I64, +_f
       cbrt_q24.while_exit_57(i, g, ax, neg)
     case 1n+_fuel_56 True{}:
       +g2 = mul_q24(g, g)
-      cbrt_q24.if_59(P.I64.is_le(g2, {P.I64{0, 0} : P.I64}), g, ax, g2, i, _fuel_56, neg)
+      cbrt_q24.if_59(P.I64.is_le(g2, {P.I64{0, 0} : P.I64}), i, g, ax, neg, g2, _fuel_56)
 
 def cbrt_q24.if_53(cond: Bool, +x: P.I64) -> P.I64:
   match cond:

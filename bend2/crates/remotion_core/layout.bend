@@ -77,7 +77,7 @@ def Rect.new.if_6(cond: Bool, +h: P.I32) -> P.I32:
 def Rect.new(+x: P.I32, +y: P.I32, +w: P.I32, +h: P.I32) -> Rect:
   +cw = Rect.new.if_5(P.I32.is_lt(w, P.I32.from_u32(0)), w)
   +ch = Rect.new.if_6(P.I32.is_lt(h, P.I32.from_u32(0)), h)
-  Rect{x, y, cw, ch}
+  {Rect{x, y, cw, ch} : Rect}
 
 def Rect.right(+self: Rect) -> P.I32:
   clamp_to_i32(P.I64.add(P.I64.from_i32(Rect.get_x(self)), P.I64.from_i32(Rect.get_w(self))))

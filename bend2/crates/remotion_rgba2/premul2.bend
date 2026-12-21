@@ -31,18 +31,18 @@ def px_from_straight(+r: U32, +g: U32, +b: U32, +a: U32) -> Px:
   +rp = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(r), a64), {P.I64{0, 127} : P.I64}), {P.I64{0, 255} : P.I64})
   +gp = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(g), a64), {P.I64{0, 127} : P.I64}), {P.I64{0, 255} : P.I64})
   +bp = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(b), a64), {P.I64{0, 127} : P.I64}), {P.I64{0, 255} : P.I64})
-  Px{M_util2.clamp_u8_i64(rp), M_util2.clamp_u8_i64(gp), M_util2.clamp_u8_i64(bp), a}
+  {Px{M_util2.clamp_u8_i64(rp), M_util2.clamp_u8_i64(gp), M_util2.clamp_u8_i64(bp), a} : Px}
 
 def px_to_straight.if_1(cond: Bool, +p: Px) -> List<&2, U32>:
   match cond:
     case True{}:
-      Con{{0 : U32}, Con{{0 : U32}, Con{{0 : U32}, Con{{0 : U32}, {Nil{} : List<&2, U32>}}}}}
+      {Con{{0 : U32}, Con{{0 : U32}, Con{{0 : U32}, Con{{0 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
       +a64 = P.I64.from_u32(Px.get_a(p))
       +r = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_r(p)), {P.I64{0, 255} : P.I64}), P.I64.div(a64, {P.I64{0, 2} : P.I64})), a64)
       +g = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_g(p)), {P.I64{0, 255} : P.I64}), P.I64.div(a64, {P.I64{0, 2} : P.I64})), a64)
       +b = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_b(p)), {P.I64{0, 255} : P.I64}), P.I64.div(a64, {P.I64{0, 2} : P.I64})), a64)
-      Con{M_util2.clamp_u8_i64(r), Con{M_util2.clamp_u8_i64(g), Con{M_util2.clamp_u8_i64(b), Con{Px.get_a(p), {Nil{} : List<&2, U32>}}}}}
+      {Con{M_util2.clamp_u8_i64(r), Con{M_util2.clamp_u8_i64(g), Con{M_util2.clamp_u8_i64(b), Con{Px.get_a(p), {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
 
 def px_to_straight(+p: Px) -> List<&2, U32>:
   px_to_straight.if_1(U32.is_eq(Px.get_a(p), {0 : U32}), p)
@@ -52,7 +52,7 @@ def px_clamp_premul(+p: Px) -> Px:
   +r = M_util2.min_i64(P.I64.from_u32(Px.get_r(p)), a)
   +g = M_util2.min_i64(P.I64.from_u32(Px.get_g(p)), a)
   +b = M_util2.min_i64(P.I64.from_u32(Px.get_b(p)), a)
-  Px{P.I64.to_u32(r), P.I64.to_u32(g), P.I64.to_u32(b), Px.get_a(p)}
+  {Px{P.I64.to_u32(r), P.I64.to_u32(g), P.I64.to_u32(b), Px.get_a(p)} : Px}
 
 def px_scale_alpha(+p: Px, +opacity_q16: P.I64) -> Px:
   +op = M_util2.clamp_q16(opacity_q16)
@@ -61,7 +61,7 @@ def px_scale_alpha(+p: Px, +opacity_q16: P.I64) -> Px:
   +g64 = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_g(p)), op), {P.I64{0, 32768} : P.I64}), {P.I64{0, 65536} : P.I64})
   +b64 = P.I64.div(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_b(p)), op), {P.I64{0, 32768} : P.I64}), {P.I64{0, 65536} : P.I64})
   +ao = P.I64.from_u32(M_util2.clamp_u8_i64(a64))
-  Px{P.I64.to_u32(M_util2.min_i64(r64, ao)), P.I64.to_u32(M_util2.min_i64(g64, ao)), P.I64.to_u32(M_util2.min_i64(b64, ao)), P.I64.to_u32(ao)}
+  {Px{P.I64.to_u32(M_util2.min_i64(r64, ao)), P.I64.to_u32(M_util2.min_i64(g64, ao)), P.I64.to_u32(M_util2.min_i64(b64, ao)), P.I64.to_u32(ao)} : Px}
 
 def px_lerp(+a: Px, +b: Px, +t_q16: P.I64) -> Px:
   +t = M_util2.clamp_q16(t_q16)
@@ -71,14 +71,14 @@ def px_lerp(+a: Px, +b: Px, +t_q16: P.I64) -> Px:
   +bl = P.I64.div(P.I64.add(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_b(a)), inv), P.I64.mul(P.I64.from_u32(Px.get_b(b)), t)), {P.I64{0, 32768} : P.I64}), {P.I64{0, 65536} : P.I64})
   +al = P.I64.div(P.I64.add(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_a(a)), inv), P.I64.mul(P.I64.from_u32(Px.get_a(b)), t)), {P.I64{0, 32768} : P.I64}), {P.I64{0, 65536} : P.I64})
   +ao = P.I64.from_u32(M_util2.clamp_u8_i64(al))
-  Px{P.I64.to_u32(M_util2.min_i64(r, ao)), P.I64.to_u32(M_util2.min_i64(g, ao)), P.I64.to_u32(M_util2.min_i64(bl, ao)), P.I64.to_u32(ao)}
+  {Px{P.I64.to_u32(M_util2.min_i64(r, ao)), P.I64.to_u32(M_util2.min_i64(g, ao)), P.I64.to_u32(M_util2.min_i64(bl, ao)), P.I64.to_u32(ao)} : Px}
 
 def px_plus_lighter_px(+d: Px, +s: Px) -> Px:
   +a = M_util2.min_i64({P.I64{0, 255} : P.I64}, P.I64.add(P.I64.from_u32(Px.get_a(d)), P.I64.from_u32(Px.get_a(s))))
   +r = M_util2.min_i64(a, M_util2.min_i64({P.I64{0, 255} : P.I64}, P.I64.add(P.I64.from_u32(Px.get_r(d)), P.I64.from_u32(Px.get_r(s)))))
   +g = M_util2.min_i64(a, M_util2.min_i64({P.I64{0, 255} : P.I64}, P.I64.add(P.I64.from_u32(Px.get_g(d)), P.I64.from_u32(Px.get_g(s)))))
   +b = M_util2.min_i64(a, M_util2.min_i64({P.I64{0, 255} : P.I64}, P.I64.add(P.I64.from_u32(Px.get_b(d)), P.I64.from_u32(Px.get_b(s)))))
-  Px{P.I64.to_u32(r), P.I64.to_u32(g), P.I64.to_u32(b), P.I64.to_u32(a)}
+  {Px{P.I64.to_u32(r), P.I64.to_u32(g), P.I64.to_u32(b), P.I64.to_u32(a)} : Px}
 
 def px_plus_px(+d: Px, +s: Px) -> Px:
   +sa = P.I64.from_u32(Px.get_a(s))
@@ -87,7 +87,7 @@ def px_plus_px(+d: Px, +s: Px) -> Px:
   +r = M_util2.min_i64(a, M_util2.min_i64({P.I64{0, 255} : P.I64}, P.I64.add(P.I64.from_u32(Px.get_r(d)), P.I64.from_u32(Px.get_r(s)))))
   +g = M_util2.min_i64(a, M_util2.min_i64({P.I64{0, 255} : P.I64}, P.I64.add(P.I64.from_u32(Px.get_g(d)), P.I64.from_u32(Px.get_g(s)))))
   +b = M_util2.min_i64(a, M_util2.min_i64({P.I64{0, 255} : P.I64}, P.I64.add(P.I64.from_u32(Px.get_b(d)), P.I64.from_u32(Px.get_b(s)))))
-  Px{P.I64.to_u32(r), P.I64.to_u32(g), P.I64.to_u32(b), P.I64.to_u32(a)}
+  {Px{P.I64.to_u32(r), P.I64.to_u32(g), P.I64.to_u32(b), P.I64.to_u32(a)} : Px}
 
 def premul_over_normal(+d: Px, +s: Px) -> Px:
   +sa = P.I64.from_u32(Px.get_a(s))
@@ -96,7 +96,7 @@ def premul_over_normal(+d: Px, +s: Px) -> Px:
   +r = P.I64.div(P.I64.add(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_r(s)), {P.I64{0, 255} : P.I64}), P.I64.mul(P.I64.from_u32(Px.get_r(d)), P.I64.sub({P.I64{0, 255} : P.I64}, sa))), {P.I64{0, 127} : P.I64}), {P.I64{0, 255} : P.I64})
   +g = P.I64.div(P.I64.add(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_g(s)), {P.I64{0, 255} : P.I64}), P.I64.mul(P.I64.from_u32(Px.get_g(d)), P.I64.sub({P.I64{0, 255} : P.I64}, sa))), {P.I64{0, 127} : P.I64}), {P.I64{0, 255} : P.I64})
   +b = P.I64.div(P.I64.add(P.I64.add(P.I64.mul(P.I64.from_u32(Px.get_b(s)), {P.I64{0, 255} : P.I64}), P.I64.mul(P.I64.from_u32(Px.get_b(d)), P.I64.sub({P.I64{0, 255} : P.I64}, sa))), {P.I64{0, 127} : P.I64}), {P.I64{0, 255} : P.I64})
-  Px{P.I64.to_u32(M_util2.min_i64(r, ao)), P.I64.to_u32(M_util2.min_i64(g, ao)), P.I64.to_u32(M_util2.min_i64(b, ao)), P.I64.to_u32(ao)}
+  {Px{P.I64.to_u32(M_util2.min_i64(r, ao)), P.I64.to_u32(M_util2.min_i64(g, ao)), P.I64.to_u32(M_util2.min_i64(b, ao)), P.I64.to_u32(ao)} : Px}
 
 def blend_over_general.unpack_2(tup: P.Tup3<P.I64, P.I64, P.I64>, +da: P.I64, +sa: P.I64, +srq: P.I64, +drq: P.I64, +sgq: P.I64, +dgq: P.I64, +sbq: P.I64, +dbq: P.I64, +ao: P.I64) -> Px:
   match tup:
@@ -109,7 +109,7 @@ def blend_over_general.unpack_2(tup: P.Tup3<P.I64, P.I64, P.I64>, +da: P.I64, +s
       +r = P.I64.div(P.I64.add(rn, half), denom)
       +g = P.I64.div(P.I64.add(gn, half), denom)
       +b = P.I64.div(P.I64.add(bn, half), denom)
-      Px{P.I64.to_u32(M_util2.min_i64(r, ao)), P.I64.to_u32(M_util2.min_i64(g, ao)), P.I64.to_u32(M_util2.min_i64(b, ao)), P.I64.to_u32(ao)}
+      {Px{P.I64.to_u32(M_util2.min_i64(r, ao)), P.I64.to_u32(M_util2.min_i64(g, ao)), P.I64.to_u32(M_util2.min_i64(b, ao)), P.I64.to_u32(ao)} : Px}
 
 def blend_over_general(+d: Px, +s: Px, +blend: U32) -> Px:
   +sa = P.I64.from_u32(Px.get_a(s))

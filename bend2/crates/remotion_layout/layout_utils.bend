@@ -290,24 +290,24 @@ def fit_text.if_22(cond: Bool, +text_utf8: List<&2, U32>, +char_gids: List<&2, U
 def fit_text(+text_utf8: List<&2, U32>, +char_gids: List<&2, U32>, +advances_units: List<&2, P.I64>, +units_per_em: P.I64, +max_width_q16: P.I64, +max_font_size_q16: P.I64, +letter_spacing_q16: P.I64) -> P.I64:
   fit_text.if_22((P.I64.is_le(units_per_em, {P.I64{0, 0} : P.I64}) || P.I64.is_le(max_font_size_q16, {P.I64{0, 0} : P.I64})), text_utf8, char_gids, advances_units, units_per_em, max_font_size_q16, letter_spacing_q16, max_width_q16)
 
-def scaled_word.if_29(cond: Bool, +w: P.I64) -> U32:
+def scaled_word.if_29(cond: Bool, +w: P.I64) -> P.I64:
   match cond:
     case True{}:
-      {1073741824 : U32}
+      {P.I64{0, 1073741824} : P.I64}
     case False{}:
       w
 
-def scaled_word.if_28(cond: Bool, +w: P.I64) -> U32:
+def scaled_word.if_28(cond: Bool, +w: P.I64) -> P.I64:
   match cond:
     case True{}:
-      {0 : U32}
+      {P.I64{0, 0} : P.I64}
     case False{}:
       scaled_word.if_29(P.I64.is_gt(w, {P.I64{0, 1073741824} : P.I64}), w)
 
 def scaled_word(+w: P.I64, +font_size_q16: P.I64) -> P.I64:
   +ww = scaled_word.if_28(P.I64.is_le(w, {P.I64{0, 0} : P.I64}), w)
   +fs = nonneg(font_size_q16)
-  ((ww * fs : U32) / Q16() : U32)
+  P.I64.div(P.I64.mul(ww, fs), Q16())
 
 def wrap_word_lines.while_exit_33(+i: P.U64, +word_widths: List<&2, P.I64>, +font_size_q16: P.I64, +max_width_q16: P.I64, +lines: U32, +line_w: P.I64) -> P.Tup2<U32, Bool>:
   P.Tup2{lines, {True{} : Bool}}
@@ -381,7 +381,7 @@ def fit_text_on_n_lines.if_38(cond: Bool, +max_font_size_q16: P.I64) -> P.I64:
 def fit_text_on_n_lines.unpack_42(tup: P.Tup2<U32, Bool>, +lo: P.I64) -> FitLinesResult:
   match tup:
     case P.Tup2{+lines_final, +_}:
-      FitLinesResult{lo, lines_final}
+      {FitLinesResult{lo, lines_final} : FitLinesResult}
 
 def fit_text_on_n_lines.while_exit_41(+lo: P.I64, +hi: P.I64, +word_widths: List<&2, P.I64>, +max_width_q16: P.I64, +max_lines: U32) -> FitLinesResult:
   fit_text_on_n_lines.unpack_42(wrap_word_lines(word_widths, lo, max_width_q16), lo)
@@ -413,7 +413,7 @@ def fit_text_on_n_lines.unpack_43(tup: P.Tup2<U32, Bool>, +max_lines: U32, +lo: 
 def fit_text_on_n_lines.if_39(cond: Bool, +max_font_size_q16: P.I64, +word_widths: List<&2, P.I64>, +max_width_q16: P.I64, +max_lines: U32) -> FitLinesResult:
   match cond:
     case True{}:
-      FitLinesResult{{P.I64{0, 0} : P.I64}, {0 : U32}}
+      {FitLinesResult{{P.I64{0, 0} : P.I64}, {0 : U32}} : FitLinesResult}
     case False{}:
       +lo = {P.I64{0, 0} : P.I64}
       +hi = max_font_size_q16
@@ -423,7 +423,7 @@ def fit_text_on_n_lines.if_37(cond: Bool, +max_font_size_q16: P.I64, +max_lines:
   match cond:
     case True{}:
       +fs = fit_text_on_n_lines.if_38(P.I64.is_gt(max_font_size_q16, {P.I64{0, 0} : P.I64}), max_font_size_q16)
-      FitLinesResult{fs, {0 : U32}}
+      {FitLinesResult{fs, {0 : U32}} : FitLinesResult}
     case False{}:
       fit_text_on_n_lines.if_39(((U32.is_eq(max_lines, {0 : U32}) || P.I64.is_le(max_font_size_q16, {P.I64{0, 0} : P.I64})) || P.I64.is_lt(max_width_q16, {P.I64{0, 0} : P.I64})), max_font_size_q16, word_widths, max_width_q16, max_lines)
 
@@ -433,7 +433,7 @@ def fit_text_on_n_lines(+word_widths: List<&2, P.I64>, +max_lines: U32, +max_wid
 def fill_box_scan.while_exit_46(+i: P.U64, +word_widths: List<&2, P.I64>, +fs: P.I64, +box_width_q16: P.I64, +lines: U32, +line_w: P.I64, +cap: U32, +count: U32) -> P.Tup3<U32, U32, P.I64>:
   P.Tup3{count, lines, line_w}
 
-@unsafe def fill_box_scan.if_50(cond: Bool, +lines: U32, +line_w: P.I64, +w: P.I64, +count: U32, +i: P.U64, +word_widths: List<&2, P.I64>, +_fuel_45: Nat, +fs: P.I64, +box_width_q16: P.I64, +cap: U32) -> P.Tup3<U32, U32, P.I64>:
+@unsafe def fill_box_scan.if_50(cond: Bool, +i: P.U64, +word_widths: List<&2, P.I64>, +fs: P.I64, +box_width_q16: P.I64, +lines: U32, +line_w: P.I64, +cap: U32, +count: U32, +w: P.I64, +_fuel_45: Nat) -> P.Tup3<U32, U32, P.I64>:
   match cond:
     case True{}:
       fill_box_scan.while_exit_46(i, word_widths, fs, box_width_q16, lines, line_w, cap, count)
@@ -452,7 +452,7 @@ def fill_box_scan.while_exit_46(+i: P.U64, +word_widths: List<&2, P.I64>, +fs: P
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       fill_box_scan.while_45(_fuel_45, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(P.I64, word_widths))), i, word_widths, fs, box_width_q16, lines, line_w, cap, count)
     case False{}:
-      fill_box_scan.if_50(U32.is_ge(lines, cap), lines, line_w, w, count, i, word_widths, _fuel_45, fs, box_width_q16, cap)
+      fill_box_scan.if_50(U32.is_ge(lines, cap), i, word_widths, fs, box_width_q16, lines, line_w, cap, count, w, _fuel_45)
 
 @unsafe def fill_box_scan.if_48(cond: Bool, +lines: U32, +line_w: P.I64, +w: P.I64, +count: U32, +i: P.U64, +word_widths: List<&2, P.I64>, +_fuel_45: Nat, +fs: P.I64, +box_width_q16: P.I64, +cap: U32) -> P.Tup3<U32, U32, P.I64>:
   match cond:
@@ -465,7 +465,7 @@ def fill_box_scan.while_exit_46(+i: P.U64, +word_widths: List<&2, P.I64>, +fs: P
     case False{}:
       fill_box_scan.if_49(P.I64.is_le(P.I64.add(line_w, w), box_width_q16), line_w, w, count, i, word_widths, _fuel_45, fs, box_width_q16, lines, cap)
 
-def fill_box_scan.if_47(cond: Bool, +lines: U32, +line_w: P.I64, +w: P.I64, +box_width_q16: P.I64, +cap: U32, +count: U32, +i: P.U64, +word_widths: List<&2, P.I64>, +_fuel_45: Nat, +fs: P.I64) -> P.Tup3<U32, U32, P.I64>:
+def fill_box_scan.if_47(cond: Bool, +i: P.U64, +word_widths: List<&2, P.I64>, +fs: P.I64, +box_width_q16: P.I64, +lines: U32, +line_w: P.I64, +cap: U32, +count: U32, +w: P.I64, +_fuel_45: Nat) -> P.Tup3<U32, U32, P.I64>:
   match cond:
     case True{}:
       fill_box_scan.while_exit_46(i, word_widths, fs, box_width_q16, lines, line_w, cap, count)
@@ -480,7 +480,7 @@ def fill_box_scan.if_47(cond: Bool, +lines: U32, +line_w: P.I64, +w: P.I64, +box
       fill_box_scan.while_exit_46(i, word_widths, fs, box_width_q16, lines, line_w, cap, count)
     case 1n+_fuel_45 True{}:
       +w = scaled_word(P.List.get_i64(word_widths, P.U64.to_u32(i)), fs)
-      fill_box_scan.if_47(P.I64.is_gt(w, box_width_q16), lines, line_w, w, box_width_q16, cap, count, i, word_widths, _fuel_45, fs)
+      fill_box_scan.if_47(P.I64.is_gt(w, box_width_q16), i, word_widths, fs, box_width_q16, lines, line_w, cap, count, w, _fuel_45)
 
 def fill_box_scan(+word_widths: List<&2, P.I64>, +box_width_q16: P.I64, +fs: P.I64, +cap: U32) -> P.Tup3<U32, U32, P.I64>:
   +count = {0 : U32}
@@ -499,19 +499,19 @@ def fill_text_box.if_52(cond: Bool, +line_height_q16: P.I64) -> P.I64:
 def fill_text_box.unpack_55(tup: P.Tup3<U32, U32, P.I64>, +word_widths: List<&2, P.I64>) -> FillBoxResult:
   match tup:
     case P.Tup3{+count, +lines, +line_w}:
-      FillBoxResult{count, lines, line_w, U32.is_lt(count, P.U64.to_u32(P.U64.from_u32(P.List.len_u32(P.I64, word_widths))))}
+      {FillBoxResult{count, lines, line_w, U32.is_lt(count, P.U64.to_u32(P.U64.from_u32(P.List.len_u32(P.I64, word_widths))))} : FillBoxResult}
 
 def fill_text_box.if_54(cond: Bool, +word_widths: List<&2, P.I64>, +box_width_q16: P.I64, +fs: P.I64, +cap: U32) -> FillBoxResult:
   match cond:
     case True{}:
-      FillBoxResult{{0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {True{} : Bool}}
+      {FillBoxResult{{0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {True{} : Bool}} : FillBoxResult}
     case False{}:
       fill_text_box.unpack_55(fill_box_scan(word_widths, box_width_q16, fs, cap), word_widths)
 
 def fill_text_box.if_53(cond: Bool, +box_height_q16: P.I64, +line_h: P.I64, +max_lines: U32, +word_widths: List<&2, P.I64>, +box_width_q16: P.I64, +fs: P.I64) -> FillBoxResult:
   match cond:
     case True{}:
-      FillBoxResult{{0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {True{} : Bool}}
+      {FillBoxResult{{0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {True{} : Bool}} : FillBoxResult}
     case False{}:
       +height_lines = P.I64.to_u32(P.I64.div(box_height_q16, line_h))
       +cap = min_u32(max_lines, height_lines)
@@ -520,7 +520,7 @@ def fill_text_box.if_53(cond: Bool, +box_height_q16: P.I64, +line_h: P.I64, +max
 def fill_text_box.if_51(cond: Bool, +font_size_q16: P.I64, +line_height_q16: P.I64, +box_width_q16: P.I64, +box_height_q16: P.I64, +max_lines: U32, +word_widths: List<&2, P.I64>) -> FillBoxResult:
   match cond:
     case True{}:
-      FillBoxResult{{0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {False{} : Bool}}
+      {FillBoxResult{{0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {False{} : Bool}} : FillBoxResult}
     case False{}:
       +fs = nonneg(font_size_q16)
       +mult = fill_text_box.if_52(P.I64.is_le(line_height_q16, {P.I64{0, 0} : P.I64}), line_height_q16)

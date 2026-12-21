@@ -24,12 +24,12 @@ def CaptionCue.get_text(s: CaptionCue) -> List<&2, U32>:
       text
 
 def active_caption_index.while_exit_2(+i: P.U64, +cues: List<&2, CaptionCue>, +frame: U32) -> Maybe<&2, P.U64>:
-  None{}
+  {None{} : Maybe<&2, P.U64>}
 
 @unsafe def active_caption_index.if_3(cond: Bool, +i: P.U64, +cues: List<&2, CaptionCue>, +_fuel_1: Nat, +frame: U32) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      Some{i}
+      {Some{i} : Maybe<&2, P.U64>}
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       active_caption_index.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionCue, cues))), i, cues, frame)
@@ -41,8 +41,8 @@ def active_caption_index.while_exit_2(+i: P.U64, +cues: List<&2, CaptionCue>, +f
     case 1n+_ False{}:
       active_caption_index.while_exit_2(i, cues, frame)
     case 1n+_fuel_1 True{}:
-      +cue = 0
-      active_caption_index.if_3((U32.is_ge(frame, U32.get_start_frame(cue)) && U32.is_lt(frame, U32.get_end_frame(cue))), i, cues, _fuel_1, frame)
+      +cue = P.List.get_or(CaptionCue, cues, U32.to_nat(P.U64.to_u32(i)), {CaptionCue{{0 : U32}, {0 : U32}, {Nil{} : List<&2, U32>}} : CaptionCue})
+      active_caption_index.if_3((U32.is_ge(frame, CaptionCue.get_start_frame(cue)) && U32.is_lt(frame, CaptionCue.get_end_frame(cue))), i, cues, _fuel_1, frame)
 
 def active_caption_index(+cues: List<&2, CaptionCue>, +frame: U32) -> Maybe<&2, P.U64>:
   +i = {P.U64{0, 0} : P.U64}

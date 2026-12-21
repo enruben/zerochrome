@@ -115,10 +115,10 @@ def DEFAULT_REST_Q16() -> P.I64:
   {P.I64{0, 328} : P.I64}
 
 def spring_default_cfg() -> SpringCfg4:
-  SpringCfg4{P.I64.mul({P.I64{0, 10} : P.I64}, M_m4math.SCALE_Q16()), P.I64.mul({P.I64{0, 1} : P.I64}, M_m4math.SCALE_Q16()), P.I64.mul({P.I64{0, 100} : P.I64}, M_m4math.SCALE_Q16()), {P.I64{0, 0} : P.I64}, M_m4math.SCALE_Q16(), P.I32.from_u32(0), P.I32.from_u32(0), DEFAULT_REST_Q16(), {False{} : Bool}, {False{} : Bool}}
+  {SpringCfg4{P.I64.mul({P.I64{0, 10} : P.I64}, M_m4math.SCALE_Q16()), P.I64.mul({P.I64{0, 1} : P.I64}, M_m4math.SCALE_Q16()), P.I64.mul({P.I64{0, 100} : P.I64}, M_m4math.SCALE_Q16()), {P.I64{0, 0} : P.I64}, M_m4math.SCALE_Q16(), P.I32.from_u32(0), P.I32.from_u32(0), DEFAULT_REST_Q16(), {False{} : Bool}, {False{} : Bool}} : SpringCfg4}
 
 def zero_consts() -> SpringConsts4:
-  SpringConsts4{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_m4math.ONE_Q24(), M_m4math.ONE_Q24(), M_m4math.ONE_Q24(), {P.I64{0, 0} : P.I64}, {True{} : Bool}, {False{} : Bool}}
+  {SpringConsts4{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_m4math.ONE_Q24(), M_m4math.ONE_Q24(), M_m4math.ONE_Q24(), {P.I64{0, 0} : P.I64}, {True{} : Bool}, {False{} : Bool}} : SpringConsts4}
 
 def spring_step_ms.if_2(cond: Bool, +step: P.I64) -> P.I64:
   match cond:
@@ -151,7 +151,7 @@ def spring_build_consts.unpack_5(tup: P.Tup2<P.I64, P.I64>, +zeta: P.I64, +omega
     case P.Tup2{+sin1, +cos1}:
       +env = M_m4math.exp_q24(P.I64.neg(M_m4math.mul_q24(M_m4math.mul_q24(zeta, omega0), t)))
       +env_c = M_m4math.exp_q24(P.I64.neg(M_m4math.mul_q24(omega0, t)))
-      SpringConsts4{zeta, omega0, omega1, sin1, cos1, env, env_c, step_ms, P.I64.is_lt(zeta, M_m4math.ONE_Q24()), {True{} : Bool}}
+      {SpringConsts4{zeta, omega0, omega1, sin1, cos1, env, env_c, step_ms, P.I64.is_lt(zeta, M_m4math.ONE_Q24()), {True{} : Bool}} : SpringConsts4}
 
 def spring_build_consts.if_3(cond: Bool, +k: P.I64, +m: P.I64, +c: P.I64, +fps: U32) -> SpringConsts4:
   match cond:
@@ -501,7 +501,7 @@ def map_spring_frame(+cfg: SpringCfg4, +natural: U32, +frame_q16: P.I64) -> P.Tu
   +dproc = map_spring_frame.if_38(P.I32.is_gt(dur, P.I32.from_u32(0)), nat_frames, dp, dur)
   map_spring_frame.if_40((P.I32.is_gt(dur, P.I32.from_u32(0)) && P.I64.is_gt(dp, P.I64.mul(P.I64.from_i32(dur), M_m4math.ONE_Q24()))), dproc)
 
-def spring_q16.if_41(cond: Bool, +fps: U32, +cfg: SpringCfg4) -> U32:
+@unsafe def spring_q16.if_41(cond: Bool, +fps: U32, +cfg: SpringCfg4) -> U32:
   match cond:
     case True{}:
       measure_spring_q16(fps, cfg, {100000 : U32})
@@ -542,7 +542,7 @@ def spring_q16.unpack_42(tup: P.Tup2<P.I64, Bool>, +cfg: SpringCfg4, +fps: U32) 
     case P.Tup2{+dproc, +early_to}:
       spring_q16.if_43(early_to, cfg, dproc, fps)
 
-def spring_q16(+frame_q16: P.I64, +fps: U32, +cfg: SpringCfg4) -> P.I64:
+@unsafe def spring_q16(+frame_q16: P.I64, +fps: U32, +cfg: SpringCfg4) -> P.I64:
   +needs = (SpringCfg4.get_reverse(cfg) || P.I32.is_gt(SpringCfg4.get_duration_in_frames(cfg), P.I32.from_u32(0)))
   +natural = spring_q16.if_41(needs, fps, cfg)
   spring_q16.unpack_42(map_spring_frame(cfg, natural, frame_q16), cfg, fps)

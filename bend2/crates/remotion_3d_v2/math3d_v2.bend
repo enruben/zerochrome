@@ -75,22 +75,22 @@ def q16_div(+a: P.I64, +b: P.I64) -> P.I64:
   q16_div.if_1(P.I64.is_eq(b, {P.I64{0, 0} : P.I64}), a, b)
 
 def vec3(+x: P.I64, +y: P.I64, +z: P.I64) -> Vec3:
-  Vec3{x, y, z}
+  {Vec3{x, y, z} : Vec3}
 
 def vec3_add(+a: Vec3, +b: Vec3) -> Vec3:
-  Vec3{P.I64.add(Vec3.get_x(a), Vec3.get_x(b)), P.I64.add(Vec3.get_y(a), Vec3.get_y(b)), P.I64.add(Vec3.get_z(a), Vec3.get_z(b))}
+  {Vec3{P.I64.add(Vec3.get_x(a), Vec3.get_x(b)), P.I64.add(Vec3.get_y(a), Vec3.get_y(b)), P.I64.add(Vec3.get_z(a), Vec3.get_z(b))} : Vec3}
 
 def vec3_sub(+a: Vec3, +b: Vec3) -> Vec3:
-  Vec3{P.I64.sub(Vec3.get_x(a), Vec3.get_x(b)), P.I64.sub(Vec3.get_y(a), Vec3.get_y(b)), P.I64.sub(Vec3.get_z(a), Vec3.get_z(b))}
+  {Vec3{P.I64.sub(Vec3.get_x(a), Vec3.get_x(b)), P.I64.sub(Vec3.get_y(a), Vec3.get_y(b)), P.I64.sub(Vec3.get_z(a), Vec3.get_z(b))} : Vec3}
 
 def vec3_scale(+a: Vec3, +s: P.I64) -> Vec3:
-  Vec3{P.I64.sar(P.I64.mul(Vec3.get_x(a), s), {16 : U32}), P.I64.sar(P.I64.mul(Vec3.get_y(a), s), {16 : U32}), P.I64.sar(P.I64.mul(Vec3.get_z(a), s), {16 : U32})}
+  {Vec3{P.I64.sar(P.I64.mul(Vec3.get_x(a), s), {16 : U32}), P.I64.sar(P.I64.mul(Vec3.get_y(a), s), {16 : U32}), P.I64.sar(P.I64.mul(Vec3.get_z(a), s), {16 : U32})} : Vec3}
 
 def vec3_dot(+a: Vec3, +b: Vec3) -> P.I64:
   P.I64.sar(P.I64.add(P.I64.add(P.I64.mul(Vec3.get_x(a), Vec3.get_x(b)), P.I64.mul(Vec3.get_y(a), Vec3.get_y(b))), P.I64.mul(Vec3.get_z(a), Vec3.get_z(b))), {16 : U32})
 
 def vec3_cross(+a: Vec3, +b: Vec3) -> Vec3:
-  Vec3{P.I64.sar(P.I64.sub(P.I64.mul(Vec3.get_y(a), Vec3.get_z(b)), P.I64.mul(Vec3.get_z(a), Vec3.get_y(b))), {16 : U32}), P.I64.sar(P.I64.sub(P.I64.mul(Vec3.get_z(a), Vec3.get_x(b)), P.I64.mul(Vec3.get_x(a), Vec3.get_z(b))), {16 : U32}), P.I64.sar(P.I64.sub(P.I64.mul(Vec3.get_x(a), Vec3.get_y(b)), P.I64.mul(Vec3.get_y(a), Vec3.get_x(b))), {16 : U32})}
+  {Vec3{P.I64.sar(P.I64.sub(P.I64.mul(Vec3.get_y(a), Vec3.get_z(b)), P.I64.mul(Vec3.get_z(a), Vec3.get_y(b))), {16 : U32}), P.I64.sar(P.I64.sub(P.I64.mul(Vec3.get_z(a), Vec3.get_x(b)), P.I64.mul(Vec3.get_x(a), Vec3.get_z(b))), {16 : U32}), P.I64.sar(P.I64.sub(P.I64.mul(Vec3.get_x(a), Vec3.get_y(b)), P.I64.mul(Vec3.get_y(a), Vec3.get_x(b))), {16 : U32})} : Vec3}
 
 def abs_u64.if_2(cond: Bool, +v: P.I64) -> P.U64:
   match cond:
@@ -171,49 +171,50 @@ def vec3_len(+v: Vec3) -> P.I64:
 def vec3_normalize.if_10(cond: Bool, +v: Vec3, +len: P.I64) -> Vec3:
   match cond:
     case True{}:
-      Vec3{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, C_remotion_animate_fixed.SCALE()}
+      {Vec3{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, C_remotion_animate_fixed.SCALE()} : Vec3}
     case False{}:
       +nx = C_remotion_animate_fixed.clamp_i64(P.I64.div(P.I64.mul(Vec3.get_x(v), C_remotion_animate_fixed.SCALE()), len), P.I64.neg(C_remotion_animate_fixed.SCALE()), C_remotion_animate_fixed.SCALE())
       +ny = C_remotion_animate_fixed.clamp_i64(P.I64.div(P.I64.mul(Vec3.get_y(v), C_remotion_animate_fixed.SCALE()), len), P.I64.neg(C_remotion_animate_fixed.SCALE()), C_remotion_animate_fixed.SCALE())
       +nz = C_remotion_animate_fixed.clamp_i64(P.I64.div(P.I64.mul(Vec3.get_z(v), C_remotion_animate_fixed.SCALE()), len), P.I64.neg(C_remotion_animate_fixed.SCALE()), C_remotion_animate_fixed.SCALE())
-      Vec3{nx, ny, nz}
+      {Vec3{nx, ny, nz} : Vec3}
 
 def vec3_normalize(+v: Vec3) -> Vec3:
   +len = vec3_len(v)
   vec3_normalize.if_10(P.I64.is_le(len, {P.I64{0, 0} : P.I64}), v, len)
 
 def mat4_identity() -> Mat4:
-  Mat4{Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}
 
 def mat4_translate(+x: P.I64, +y: P.I64, +z: P.I64) -> Mat4:
-  Mat4{Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{x, Con{y, Con{z, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{x, Con{y, Con{z, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}
 
 def mat4_scale(+sx: P.I64, +sy: P.I64, +sz: P.I64) -> Mat4:
-  Mat4{Con{sx, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{sy, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{sz, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{sx, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{sy, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{sz, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}
 
 def mat4_rotate_x(+angle_turns_q16: P.I64) -> Mat4:
   +s = C_remotion_animate_trig.sin_q16(angle_turns_q16)
   +c = C_remotion_animate_trig.cos_q16(angle_turns_q16)
-  Mat4{Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{c, Con{s, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{P.I64.neg(s), Con{c, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{c, Con{s, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{P.I64.neg(s), Con{c, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}
 
 def mat4_rotate_y(+angle_turns_q16: P.I64) -> Mat4:
   +s = C_remotion_animate_trig.sin_q16(angle_turns_q16)
   +c = C_remotion_animate_trig.cos_q16(angle_turns_q16)
-  Mat4{Con{c, Con{{P.I64{0, 0} : P.I64}, Con{P.I64.neg(s), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{s, Con{{P.I64{0, 0} : P.I64}, Con{c, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{c, Con{{P.I64{0, 0} : P.I64}, Con{P.I64.neg(s), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{s, Con{{P.I64{0, 0} : P.I64}, Con{c, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}
 
 def mat4_rotate_z(+angle_turns_q16: P.I64) -> Mat4:
   +s = C_remotion_animate_trig.sin_q16(angle_turns_q16)
   +c = C_remotion_animate_trig.cos_q16(angle_turns_q16)
-  Mat4{Con{c, Con{s, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{P.I64.neg(s), Con{c, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{c, Con{s, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{P.I64.neg(s), Con{c, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}
 
 def mat4_mul.while_exit_12(+c: P.U64, +a: Mat4, +b: Mat4, +out: List<&2, P.I64>) -> Mat4:
-  Mat4{out}
+  {Mat4{out} : Mat4}
 
 @unsafe def mat4_mul.while_exit_14(+r: P.U64, +a: Mat4, +b: Mat4, +c: P.U64, +out: List<&2, P.I64>, +_fuel_11: Nat) -> Mat4:
   +c = P.U64.add(c, {P.U64{0, 1} : P.U64})
   mat4_mul.while_11(_fuel_11, P.U64.is_lt(c, {P.U64{0, 4} : P.U64}), c, a, b, out)
 
 @unsafe def mat4_mul.while_exit_16(+k: P.U64, +s: P.I64, +a: Mat4, +r: P.U64, +b: Mat4, +c: P.U64, +out: List<&2, P.I64>, +_fuel_13: Nat, +_fuel_11: Nat) -> Mat4:
+  +out = P.List.set_at(P.I64, out, U32.to_nat(P.U64.to_u32(P.U64.add(P.U64.mul(c, {P.U64{0, 4} : P.U64}), r))), s)
   +r = P.U64.add(r, {P.U64{0, 1} : P.U64})
   mat4_mul.while_13(_fuel_13, P.U64.is_lt(r, {P.U64{0, 4} : P.U64}), r, a, b, c, out, _fuel_11)
 
@@ -259,14 +260,14 @@ def mat4_transform_point4(+m: Mat4, +x: P.I64, +y: P.I64, +z: P.I64) -> Vec4:
   +oy = P.I64.add(P.I64.sar(P.I64.add(P.I64.add(P.I64.mul(P.List.get_i64(Mat4.get_m(m), {1 : U32}), x), P.I64.mul(P.List.get_i64(Mat4.get_m(m), {5 : U32}), y)), P.I64.mul(P.List.get_i64(Mat4.get_m(m), {9 : U32}), z)), {16 : U32}), P.List.get_i64(Mat4.get_m(m), {13 : U32}))
   +oz = P.I64.add(P.I64.sar(P.I64.add(P.I64.add(P.I64.mul(P.List.get_i64(Mat4.get_m(m), {2 : U32}), x), P.I64.mul(P.List.get_i64(Mat4.get_m(m), {6 : U32}), y)), P.I64.mul(P.List.get_i64(Mat4.get_m(m), {10 : U32}), z)), {16 : U32}), P.List.get_i64(Mat4.get_m(m), {14 : U32}))
   +ow = P.I64.add(P.I64.sar(P.I64.add(P.I64.add(P.I64.mul(P.List.get_i64(Mat4.get_m(m), {3 : U32}), x), P.I64.mul(P.List.get_i64(Mat4.get_m(m), {7 : U32}), y)), P.I64.mul(P.List.get_i64(Mat4.get_m(m), {11 : U32}), z)), {16 : U32}), P.List.get_i64(Mat4.get_m(m), {15 : U32}))
-  Vec4{ox, oy, oz, ow}
+  {Vec4{ox, oy, oz, ow} : Vec4}
 
 def mat4_normal_matrix.if_17(cond: Bool, +c00: P.I64, +det: P.I64, +c01: P.I64, +c02: P.I64, +c10: P.I64, +c11: P.I64, +c12: P.I64, +c20: P.I64, +c21: P.I64, +c22: P.I64) -> List<&2, P.I64>:
   match cond:
     case True{}:
-      Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}
+      {Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}} : List<&2, P.I64>}
     case False{}:
-      Con{P.I64.div(P.I64.mul(c00, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c01, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c02, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c10, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c11, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c12, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c20, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c21, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c22, C_remotion_animate_fixed.SCALE()), det), {Nil{} : List<&2, P.I64>}}}}}}}}}}
+      {Con{P.I64.div(P.I64.mul(c00, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c01, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c02, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c10, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c11, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c12, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c20, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c21, C_remotion_animate_fixed.SCALE()), det), Con{P.I64.div(P.I64.mul(c22, C_remotion_animate_fixed.SCALE()), det), {Nil{} : List<&2, P.I64>}}}}}}}}}} : List<&2, P.I64>}
 
 def mat4_normal_matrix(+m: Mat4) -> List<&2, P.I64>:
   +a00 = P.List.get_i64(Mat4.get_m(m), {0 : U32})
@@ -327,7 +328,7 @@ def mat4_perspective(+fovy_q16: P.I64, +aspect_q16: P.I64, +near_q16: P.I64, +fa
   +nf = P.I64.sub(near_q16, far_q16)
   +m10 = mat4_perspective.if_20(P.I64.is_eq(nf, {P.I64{0, 0} : P.I64}), far_q16, near_q16, nf)
   +m14 = mat4_perspective.if_21(P.I64.is_eq(nf, {P.I64{0, 0} : P.I64}), far_q16, near_q16, nf)
-  Mat4{Con{m0, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{f, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{m10, Con{P.I64.neg(C_remotion_animate_fixed.SCALE()), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{m14, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{m0, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{f, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{m10, Con{P.I64.neg(C_remotion_animate_fixed.SCALE()), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{m14, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}
 
 def mat4_look_at(+eye: Vec3, +target: Vec3, +up: Vec3) -> Mat4:
   +fwd = vec3_normalize(vec3_sub(target, eye))
@@ -336,4 +337,4 @@ def mat4_look_at(+eye: Vec3, +target: Vec3, +up: Vec3) -> Mat4:
   +tx = P.I64.neg(vec3_dot(side, eye))
   +ty = P.I64.neg(vec3_dot(up2, eye))
   +tz = vec3_dot(fwd, eye)
-  Mat4{Con{Vec3.get_x(side), Con{Vec3.get_x(up2), Con{P.I64.neg(Vec3.get_x(fwd)), Con{{P.I64{0, 0} : P.I64}, Con{Vec3.get_y(side), Con{Vec3.get_y(up2), Con{P.I64.neg(Vec3.get_y(fwd)), Con{{P.I64{0, 0} : P.I64}, Con{Vec3.get_z(side), Con{Vec3.get_z(up2), Con{P.I64.neg(Vec3.get_z(fwd)), Con{{P.I64{0, 0} : P.I64}, Con{tx, Con{ty, Con{tz, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}}}
+  {Mat4{{Con{Vec3.get_x(side), Con{Vec3.get_x(up2), Con{P.I64.neg(Vec3.get_x(fwd)), Con{{P.I64{0, 0} : P.I64}, Con{Vec3.get_y(side), Con{Vec3.get_y(up2), Con{P.I64.neg(Vec3.get_y(fwd)), Con{{P.I64{0, 0} : P.I64}, Con{Vec3.get_z(side), Con{Vec3.get_z(up2), Con{P.I64.neg(Vec3.get_z(fwd)), Con{{P.I64{0, 0} : P.I64}, Con{tx, Con{ty, Con{tz, Con{C_remotion_animate_fixed.SCALE(), {Nil{} : List<&2, P.I64>}}}}}}}}}}}}}}}}} : List<&2, P.I64>}} : Mat4}

@@ -35,7 +35,7 @@ def isqrt_u64.if_6(cond: Bool, +r: P.U64, +n: P.U64, +it: U32, +_fuel_4: Nat) ->
       isqrt_u64.if_6(P.U64.is_eq(r, {P.U64{0, 0} : P.U64}), r, n, it, _fuel_4)
 
 def isqrt_u64.while_exit_3(+x: P.U64, +shift: U32, +n: P.U64) -> P.U64:
-  +r = U32.shln({1 : U32}, U32.to_nat(shift))
+  +r = P.U64.shl({P.U64{0, 1} : P.U64}, shift)
   +it = {0 : U32}
   isqrt_u64.while_4(U32.to_nat(65536), U32.is_lt(it, {8 : U32}), it, r, n)
 
@@ -210,7 +210,7 @@ def eval_mesh_v3_hero(+u: P.I64, +v: P.I64, +ph: P.I64) -> C_remotion_render_col
   +w_scar = radial_w256(u, v, P.I64.add({P.I64{0, 100} : P.I64}, P.I64.div(sx, {P.I64{0, 2} : P.I64})), P.I64.sub({P.I64{0, 130} : P.I64}, P.I64.div(cy, {P.I64{0, 2} : P.I64})), {P.I64{0, 95} : P.I64})
   lerp_rgb(col, C_remotion_render_color.Rgba.rgb({255 : U32}, {26 : U32}, {36 : U32}), P.I64.sar(P.I64.mul(w_scar, {P.I64{0, 180} : P.I64}), {8 : U32}))
 
-def eval_mesh_purple.if_21(cond: Bool) -> U32:
+def eval_mesh_purple.if_21(cond: Bool) -> C_remotion_render_color.Rgba:
   match cond:
     case True{}:
       C_remotion_render_color.Rgba.rgb({3 : U32}, {1 : U32}, {7 : U32})
@@ -231,21 +231,21 @@ def eval_mesh_purple.if_23(cond: Bool) -> P.I64:
     case False{}:
       {P.I64{0, 40} : P.I64}
 
-def eval_mesh_purple.if_24(cond: Bool) -> U32:
+def eval_mesh_purple.if_24(cond: Bool) -> C_remotion_render_color.Rgba:
   match cond:
     case True{}:
       C_remotion_render_color.Rgba.rgb({62 : U32}, {18 : U32}, {108 : U32})
     case False{}:
       C_remotion_render_color.Rgba.rgb({82 : U32}, {30 : U32}, {148 : U32})
 
-def eval_mesh_purple.if_25(cond: Bool) -> U32:
+def eval_mesh_purple.if_25(cond: Bool) -> C_remotion_render_color.Rgba:
   match cond:
     case True{}:
       C_remotion_render_color.Rgba.rgb({48 : U32}, {14 : U32}, {92 : U32})
     case False{}:
       C_remotion_render_color.Rgba.rgb({64 : U32}, {22 : U32}, {128 : U32})
 
-def eval_mesh_purple.if_26(cond: Bool) -> U32:
+def eval_mesh_purple.if_26(cond: Bool) -> C_remotion_render_color.Rgba:
   match cond:
     case True{}:
       C_remotion_render_color.Rgba.rgb({18 : U32}, {6 : U32}, {40 : U32})
@@ -384,7 +384,7 @@ def fill_block_8x8.while_36(_fuel_36: Nat, _cond: Bool, +dx: U32, +bx: U32, +can
 
 def fill_block_8x8(+canvas: C_remotion_render_canvas.Canvas, +bx: U32, +by: U32, +c00: C_remotion_render_color.Rgba, +c10: C_remotion_render_color.Rgba, +c01: C_remotion_render_color.Rgba, +c11: C_remotion_render_color.Rgba) -> Unit:
   +w = P.U64.from_u32(C_remotion_render_canvas.Canvas.get_width(canvas))
-  +len = P.U64{0, 0}
+  +len = P.U64.from_u32(P.List.len_u32(U32, C_remotion_render_canvas.Canvas.get_pixels(canvas)))
   +r00 = P.I32.shl(P.I32.from_u32(C_remotion_render_color.Rgba.get_r(c00)), {6 : U32})
   +g00 = P.I32.shl(P.I32.from_u32(C_remotion_render_color.Rgba.get_g(c00)), {6 : U32})
   +b00 = P.I32.shl(P.I32.from_u32(C_remotion_render_color.Rgba.get_b(c00)), {6 : U32})
@@ -617,29 +617,35 @@ def write_orb_px.if_60(cond: Bool, +db: U32, +col: C_remotion_render_color.Rgba)
     case False{}:
       C_remotion_render_color.Rgba.get_b(col)
 
-def write_orb_px.if_61(cond: Bool, pixels: P.Buf, +idx: P.U64, +sr: U32, +sg: U32, +sb: U32, +a: U32, +dr: U32, +dg: U32, +db: U32) -> Unit:
+def write_orb_px.if_61(cond: Bool, +pixels: List<&2, U32>, +idx: P.U64, +sr: U32, +sg: U32, +sb: U32, +a: U32, +dr: U32, +dg: U32, +db: U32) -> Unit:
   match cond:
     case True{}:
+      +pixels = P.List.set_at(U32, pixels, U32.to_nat(P.U64.to_u32(idx)), sr)
+      +pixels = P.List.set_at(U32, pixels, U32.to_nat(P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), sg)
+      +pixels = P.List.set_at(U32, pixels, U32.to_nat(P.U64.to_u32(P.U64.add(idx, {P.U64{0, 2} : P.U64}))), sb)
       Unit{}
     case False{}:
       +inv = ({255 : U32} - a : U32)
+      +pixels = P.List.set_at(U32, pixels, U32.to_nat(P.U64.to_u32(idx)), U32.shrn((((dr * inv : U32) + (sr * a : U32) : U32) + {127 : U32} : U32), U32.to_nat({8 : U32})))
+      +pixels = P.List.set_at(U32, pixels, U32.to_nat(P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), U32.shrn((((dg * inv : U32) + (sg * a : U32) : U32) + {127 : U32} : U32), U32.to_nat({8 : U32})))
+      +pixels = P.List.set_at(U32, pixels, U32.to_nat(P.U64.to_u32(P.U64.add(idx, {P.U64{0, 2} : P.U64}))), U32.shrn((((db * inv : U32) + (sb * a : U32) : U32) + {127 : U32} : U32), U32.to_nat({8 : U32})))
       Unit{}
 
-def write_orb_px.if_57(cond: Bool, pixels: P.Buf, +idx: P.U64, +screen_mode: Bool, +col: C_remotion_render_color.Rgba, +a: U32) -> Unit:
+def write_orb_px.if_57(cond: Bool, +pixels: List<&2, U32>, +idx: P.U64, +screen_mode: Bool, +col: C_remotion_render_color.Rgba, +a: U32) -> Unit:
   match cond:
     case True{}:
       Unit{}
     case False{}:
-      +dr = 0
-      +dg = 0
-      +db = 0
+      +dr = P.List.get_u32(pixels, P.U64.to_u32(idx))
+      +dg = P.List.get_u32(pixels, P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64})))
+      +db = P.List.get_u32(pixels, P.U64.to_u32(P.U64.add(idx, {P.U64{0, 2} : P.U64})))
       +sr = write_orb_px.if_58(screen_mode, dr, col)
       +sg = write_orb_px.if_59(screen_mode, dg, col)
       +sb = write_orb_px.if_60(screen_mode, db, col)
       write_orb_px.if_61(U32.is_ge(a, {255 : U32}), pixels, idx, sr, sg, sb, a, dr, dg, db)
 
-def write_orb_px(pixels: P.Buf, +idx: P.U64, +col: C_remotion_render_color.Rgba, +a: U32, +screen_mode: Bool) -> Unit:
-  write_orb_px.if_57((P.U64.is_ge(P.U64.add(idx, {P.U64{0, 2} : P.U64}), P.U64{0, 0}) || U32.is_eq(a, {0 : U32})), pixels, idx, screen_mode, col, a)
+def write_orb_px(+pixels: List<&2, U32>, +idx: P.U64, +col: C_remotion_render_color.Rgba, +a: U32, +screen_mode: Bool) -> Unit:
+  write_orb_px.if_57((P.U64.is_ge(P.U64.add(idx, {P.U64{0, 2} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, pixels))) || U32.is_eq(a, {0 : U32})), pixels, idx, screen_mode, col, a)
 
 def draw_orb_pixel.if_62(cond: Bool) -> U32:
   match cond:
@@ -658,10 +664,10 @@ def draw_orb_pixel.if_65(cond: Bool, +rn: P.I64) -> P.I64:
 def draw_orb_pixel.if_66(cond: Bool, +outer_lim: U32, +rn: P.I64, +alpha: U32, +canvas: C_remotion_render_canvas.Canvas, +idx: P.U64, +palette: U32) -> Unit:
   match cond:
     case True{}:
-      +inv = (outer_lim - rn : U32)
+      +inv = (outer_lim - P.I64.to_u32(rn) : U32)
       +norm = ((inv * {256 : U32} : U32) / (outer_lim - {218 : U32} : U32) : U32)
       +fall = U32.shrn((norm * norm : U32), U32.to_nat({8 : U32}))
-      +ga = P.I64.to_u32(C_remotion_animate_fixed.clamp_i64(P.I64.div(P.I64.mul(P.I64.sar(P.I64.mul(P.I64.from_u32(alpha), fall), {8 : U32}), {P.I64{0, 96} : P.I64}), {P.I64{0, 256} : P.I64}), {P.I64{0, 0} : P.I64}, {P.I64{0, 255} : P.I64}))
+      +ga = P.I64.to_u32(C_remotion_animate_fixed.clamp_i64(P.I64.div(P.I64.mul(P.I64.sar(P.I64.mul(P.I64.from_u32(alpha), P.I64.from_u32(fall)), {8 : U32}), {P.I64{0, 96} : P.I64}), {P.I64{0, 256} : P.I64}), {P.I64{0, 0} : P.I64}, {P.I64{0, 255} : P.I64}))
       write_orb_px(C_remotion_render_canvas.Canvas.get_pixels(canvas), idx, orb_glow_tint(palette), ga, {True{} : Bool})
     case False{}:
       Unit{}
@@ -669,10 +675,10 @@ def draw_orb_pixel.if_66(cond: Bool, +outer_lim: U32, +rn: P.I64, +alpha: U32, +
 def draw_orb_pixel.if_67(cond: Bool, +outer_lim: U32, +rn: P.I64, +alpha: U32, +canvas: C_remotion_render_canvas.Canvas, +idx: P.U64, +palette: U32) -> Unit:
   match cond:
     case True{}:
-      +inv = (outer_lim - rn : U32)
+      +inv = (outer_lim - P.I64.to_u32(rn) : U32)
       +norm = ((inv * {256 : U32} : U32) / (outer_lim - {218 : U32} : U32) : U32)
       +fall = U32.shrn((norm * norm : U32), U32.to_nat({8 : U32}))
-      +ga = P.I64.to_u32(C_remotion_animate_fixed.clamp_i64(P.I64.div(P.I64.mul(P.I64.sar(P.I64.mul(P.I64.from_u32(alpha), fall), {8 : U32}), {P.I64{0, 96} : P.I64}), {P.I64{0, 256} : P.I64}), {P.I64{0, 0} : P.I64}, {P.I64{0, 255} : P.I64}))
+      +ga = P.I64.to_u32(C_remotion_animate_fixed.clamp_i64(P.I64.div(P.I64.mul(P.I64.sar(P.I64.mul(P.I64.from_u32(alpha), P.I64.from_u32(fall)), {8 : U32}), {P.I64{0, 96} : P.I64}), {P.I64{0, 256} : P.I64}), {P.I64{0, 0} : P.I64}, {P.I64{0, 255} : P.I64}))
       write_orb_px(C_remotion_render_canvas.Canvas.get_pixels(canvas), idx, orb_glow_tint(palette), ga, {True{} : Bool})
     case False{}:
       Unit{}
@@ -699,7 +705,7 @@ def draw_orb_pixel.if_63(cond: Bool, +py: P.I32, +canvas: C_remotion_render_canv
 
 def draw_orb_pixel(+canvas: C_remotion_render_canvas.Canvas, +px: P.I32, +py: P.I32, +dx: P.I64, +dy: P.I64, +rn: P.I64, +rot_q16: P.I64, +palette: U32, +alpha: U32, +soft_edge: U32) -> Unit:
   +outer_lim = draw_orb_pixel.if_62(U32.is_ne(soft_edge, {0 : U32}))
-  draw_orb_pixel.if_63(P.I64.is_ge(rn, outer_lim), py, canvas, px, rn, dy, dx, rot_q16, palette, soft_edge, alpha, outer_lim)
+  draw_orb_pixel.if_63(P.I64.is_ge(rn, P.I64.from_u32(outer_lim)), py, canvas, px, rn, dy, dx, rot_q16, palette, soft_edge, alpha, outer_lim)
 
 def draw_pinwheel_orb.if_69(cond: Bool, +r64: P.I64) -> P.I64:
   match cond:
@@ -772,9 +778,9 @@ def blend_pixel_additive_fast.if_77(cond: Bool, +col: C_remotion_render_color.Rg
   match cond:
     case True{}:
       +a = C_remotion_render_color.Rgba.get_a(col)
-      +r = (0 + U32.shrn((C_remotion_render_color.Rgba.get_r(col) * a : U32), U32.to_nat({8 : U32})) : U32)
-      +g = (0 + U32.shrn((C_remotion_render_color.Rgba.get_g(col) * a : U32), U32.to_nat({8 : U32})) : U32)
-      +b = (0 + U32.shrn((C_remotion_render_color.Rgba.get_b(col) * a : U32), U32.to_nat({8 : U32})) : U32)
+      +r = (P.List.get_u32(C_remotion_render_canvas.Canvas.get_pixels(canvas), P.U64.to_u32(idx)) + U32.shrn((C_remotion_render_color.Rgba.get_r(col) * a : U32), U32.to_nat({8 : U32})) : U32)
+      +g = (P.List.get_u32(C_remotion_render_canvas.Canvas.get_pixels(canvas), P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))) + U32.shrn((C_remotion_render_color.Rgba.get_g(col) * a : U32), U32.to_nat({8 : U32})) : U32)
+      +b = (P.List.get_u32(C_remotion_render_canvas.Canvas.get_pixels(canvas), P.U64.to_u32(P.U64.add(idx, {P.U64{0, 2} : P.U64}))) + U32.shrn((C_remotion_render_color.Rgba.get_b(col) * a : U32), U32.to_nat({8 : U32})) : U32)
       Unit{}
     case False{}:
       Unit{}
@@ -785,7 +791,7 @@ def blend_pixel_additive_fast.if_76(cond: Bool, +uy: U32, +canvas: C_remotion_re
       Unit{}
     case False{}:
       +idx = P.U64.mul(P.U64.add(P.U64.mul(P.U64.from_u32(uy), P.U64.from_u32(C_remotion_render_canvas.Canvas.get_width(canvas))), P.U64.from_u32(ux)), {P.U64{0, 3} : P.U64})
-      blend_pixel_additive_fast.if_77(P.U64.is_lt(P.U64.add(idx, {P.U64{0, 2} : P.U64}), P.U64{0, 0}), col, canvas, idx)
+      blend_pixel_additive_fast.if_77(P.U64.is_lt(P.U64.add(idx, {P.U64{0, 2} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, C_remotion_render_canvas.Canvas.get_pixels(canvas)))), col, canvas, idx)
 
 def blend_pixel_additive_fast.if_75(cond: Bool, +x: P.I32, +y: P.I32, +canvas: C_remotion_render_canvas.Canvas, +col: C_remotion_render_color.Rgba) -> Unit:
   match cond:

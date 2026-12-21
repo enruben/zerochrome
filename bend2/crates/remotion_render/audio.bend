@@ -288,10 +288,10 @@ def mix_clip_frame.if_26(cond: Bool, +clip: AudioClip) -> P.I64:
     case False{}:
       P.I64.from_i32(AudioClip.get_amp(clip))
 
-def mix_clip_frame.while_exit_28(+s: P.U64, +count: P.U64, out_stereo: P.Buf, +base_s: P.I64, +clip: AudioClip, +total_s: P.I64, +sr_i: P.I64, +spf_i: P.I64, +seed_base: U32, +clamped_amp: P.I64, +left_gain: P.I64, +pan: P.I64) -> Unit:
+def mix_clip_frame.while_exit_28(+s: P.U64, +count: P.U64, +out_stereo: List<&2, P.I32>, +base_s: P.I64, +clip: AudioClip, +total_s: P.I64, +sr_i: P.I64, +spf_i: P.I64, +seed_base: U32, +clamped_amp: P.I64, +left_gain: P.I64, +pan: P.I64) -> Unit:
   Unit{}
 
-@unsafe def mix_clip_frame.if_29(cond: Bool, +base_s: P.I64, +s: P.U64, +clip: AudioClip, +total_s: P.I64, +sr_i: P.I64, +spf_i: P.I64, +seed_base: U32, +clamped_amp: P.I64, +left_gain: P.I64, +pan: P.I64, out_stereo: P.Buf, +idx: P.U64, +count: P.U64, +_fuel_27: Nat) -> Unit:
+@unsafe def mix_clip_frame.if_29(cond: Bool, +base_s: P.I64, +s: P.U64, +clip: AudioClip, +total_s: P.I64, +sr_i: P.I64, +spf_i: P.I64, +seed_base: U32, +clamped_amp: P.I64, +left_gain: P.I64, +pan: P.I64, +out_stereo: List<&2, P.I32>, +idx: P.U64, +count: P.U64, +_fuel_27: Nat) -> Unit:
   match cond:
     case True{}:
       +local_s = P.I64.add(base_s, P.I64.from_u64(s))
@@ -301,13 +301,15 @@ def mix_clip_frame.while_exit_28(+s: P.U64, +count: P.U64, out_stereo: P.Buf, +b
       +mono = P.I64.div(P.I64.mul(P.I64.div(P.I64.mul(wave, clamped_amp), C_remotion_animate_fixed.SCALE()), env), C_remotion_animate_fixed.SCALE())
       +l = clamp_i16(P.I64.div(P.I64.mul(mono, left_gain), C_remotion_animate_fixed.SCALE()))
       +r = clamp_i16(P.I64.div(P.I64.mul(mono, pan), C_remotion_animate_fixed.SCALE()))
+      +out_stereo = P.List.set_at(P.I32, out_stereo, U32.to_nat(P.U64.to_u32(idx)), mix_clamp_i16(P.List.get_i32(out_stereo, P.U64.to_u32(idx)), l))
+      +out_stereo = P.List.set_at(P.I32, out_stereo, U32.to_nat(P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), mix_clamp_i16(P.List.get_i32(out_stereo, P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), r))
       +s = P.U64.add(s, {P.U64{0, 1} : P.U64})
       mix_clip_frame.while_27(_fuel_27, P.U64.is_lt(s, count), s, count, out_stereo, base_s, clip, total_s, sr_i, spf_i, seed_base, clamped_amp, left_gain, pan)
     case False{}:
       +s = P.U64.add(s, {P.U64{0, 1} : P.U64})
       mix_clip_frame.while_27(_fuel_27, P.U64.is_lt(s, count), s, count, out_stereo, base_s, clip, total_s, sr_i, spf_i, seed_base, clamped_amp, left_gain, pan)
 
-@unsafe def mix_clip_frame.while_27(_fuel_27: Nat, _cond: Bool, +s: P.U64, +count: P.U64, out_stereo: P.Buf, +base_s: P.I64, +clip: AudioClip, +total_s: P.I64, +sr_i: P.I64, +spf_i: P.I64, +seed_base: U32, +clamped_amp: P.I64, +left_gain: P.I64, +pan: P.I64) -> Unit:
+@unsafe def mix_clip_frame.while_27(_fuel_27: Nat, _cond: Bool, +s: P.U64, +count: P.U64, +out_stereo: List<&2, P.I32>, +base_s: P.I64, +clip: AudioClip, +total_s: P.I64, +sr_i: P.I64, +spf_i: P.I64, +seed_base: U32, +clamped_amp: P.I64, +left_gain: P.I64, +pan: P.I64) -> Unit:
   match _fuel_27 _cond:
     case 0n _:
       mix_clip_frame.while_exit_28(s, count, out_stereo, base_s, clip, total_s, sr_i, spf_i, seed_base, clamped_amp, left_gain, pan)
@@ -315,9 +317,9 @@ def mix_clip_frame.while_exit_28(+s: P.U64, +count: P.U64, out_stereo: P.Buf, +b
       mix_clip_frame.while_exit_28(s, count, out_stereo, base_s, clip, total_s, sr_i, spf_i, seed_base, clamped_amp, left_gain, pan)
     case 1n+_fuel_27 True{}:
       +idx = P.U64.mul(s, {P.U64{0, 2} : P.U64})
-      mix_clip_frame.if_29(P.U64.is_lt(P.U64.add(idx, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), base_s, s, clip, total_s, sr_i, spf_i, seed_base, clamped_amp, left_gain, pan, out_stereo, idx, count, _fuel_27)
+      mix_clip_frame.if_29(P.U64.is_lt(P.U64.add(idx, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I32, out_stereo))), base_s, s, clip, total_s, sr_i, spf_i, seed_base, clamped_amp, left_gain, pan, out_stereo, idx, count, _fuel_27)
 
-def mix_clip_frame.if_25(cond: Bool, +clip: AudioClip, +spf: P.U64, +local_frame: U32, +sample_rate: U32, +count: P.U64, out_stereo: P.Buf) -> Unit:
+def mix_clip_frame.if_25(cond: Bool, +clip: AudioClip, +spf: P.U64, +local_frame: U32, +sample_rate: U32, +count: P.U64, +out_stereo: List<&2, P.I32>) -> Unit:
   match cond:
     case True{}:
       Unit{}
@@ -333,7 +335,7 @@ def mix_clip_frame.if_25(cond: Bool, +clip: AudioClip, +spf: P.U64, +local_frame
       +s = {P.U64{0, 0} : P.U64}
       mix_clip_frame.while_27(U32.to_nat(65536), P.U64.is_lt(s, count), s, count, out_stereo, base_s, clip, total_s, sr_i, spf_i, seed_base, clamped_amp, left_gain, pan)
 
-def mix_clip_frame(+clip: AudioClip, +local_frame: U32, +count: P.U64, +spf: P.U64, +sample_rate: U32, out_stereo: P.Buf) -> Unit:
+def mix_clip_frame(+clip: AudioClip, +local_frame: U32, +count: P.U64, +spf: P.U64, +sample_rate: U32, +out_stereo: List<&2, P.I32>) -> Unit:
   mix_clip_frame.if_25(((P.I32.is_le(AudioClip.get_amp(clip), P.I32.from_u32(0)) || U32.is_eq(AudioClip.get_duration_frames(clip), {0 : U32})) || U32.is_eq(sample_rate, {0 : U32})), clip, spf, local_frame, sample_rate, count, out_stereo)
 
 def render_audio_frame.if_30(cond: Bool, +sample_rate: U32, +fps: U32) -> P.U64:
@@ -350,13 +352,13 @@ def render_audio_frame.if_31(cond: Bool, +samples_per_frame: P.U64, +max_frames:
     case False{}:
       max_frames
 
-def render_audio_frame.while_exit_36(+ci: P.U64, +clips: List<&2, AudioClip>, +frame: U32, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, out_stereo: P.Buf, +total_i16: P.U64) -> P.U64:
+def render_audio_frame.while_exit_36(+ci: P.U64, +clips: List<&2, AudioClip>, +frame: U32, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, +out_stereo: List<&2, P.I32>, +total_i16: P.U64) -> P.U64:
   total_i16
 
-@unsafe def render_audio_frame.if_37(cond: Bool, +frame: U32, +clip: U32, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, out_stereo: P.Buf, +ci: P.U64, +clips: List<&2, AudioClip>, +_fuel_35: Nat, +total_i16: P.U64) -> P.U64:
+@unsafe def render_audio_frame.if_37(cond: Bool, +frame: U32, +clip: AudioClip, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, +out_stereo: List<&2, P.I32>, +ci: P.U64, +clips: List<&2, AudioClip>, +_fuel_35: Nat, +total_i16: P.U64) -> P.U64:
   match cond:
     case True{}:
-      +local_frame = (frame - U32.get_start_frame(clip) : U32)
+      +local_frame = (frame - AudioClip.get_start_frame(clip) : U32)
       _ = mix_clip_frame(clip, local_frame, count, samples_per_frame, sample_rate, out_stereo)
       +ci = P.U64.add(ci, {P.U64{0, 1} : P.U64})
       render_audio_frame.while_35(_fuel_35, P.U64.is_lt(ci, P.U64.from_u32(P.List.len_u32(AudioClip, clips))), ci, clips, frame, count, samples_per_frame, sample_rate, out_stereo, total_i16)
@@ -364,17 +366,17 @@ def render_audio_frame.while_exit_36(+ci: P.U64, +clips: List<&2, AudioClip>, +f
       +ci = P.U64.add(ci, {P.U64{0, 1} : P.U64})
       render_audio_frame.while_35(_fuel_35, P.U64.is_lt(ci, P.U64.from_u32(P.List.len_u32(AudioClip, clips))), ci, clips, frame, count, samples_per_frame, sample_rate, out_stereo, total_i16)
 
-@unsafe def render_audio_frame.while_35(_fuel_35: Nat, _cond: Bool, +ci: P.U64, +clips: List<&2, AudioClip>, +frame: U32, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, out_stereo: P.Buf, +total_i16: P.U64) -> P.U64:
+@unsafe def render_audio_frame.while_35(_fuel_35: Nat, _cond: Bool, +ci: P.U64, +clips: List<&2, AudioClip>, +frame: U32, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, +out_stereo: List<&2, P.I32>, +total_i16: P.U64) -> P.U64:
   match _fuel_35 _cond:
     case 0n _:
       render_audio_frame.while_exit_36(ci, clips, frame, count, samples_per_frame, sample_rate, out_stereo, total_i16)
     case 1n+_ False{}:
       render_audio_frame.while_exit_36(ci, clips, frame, count, samples_per_frame, sample_rate, out_stereo, total_i16)
     case 1n+_fuel_35 True{}:
-      +clip = 0
-      render_audio_frame.if_37((U32.is_ge(frame, U32.get_start_frame(clip)) && U32.is_lt((frame - U32.get_start_frame(clip) : U32), U32.get_duration_frames(clip))), frame, clip, count, samples_per_frame, sample_rate, out_stereo, ci, clips, _fuel_35, total_i16)
+      +clip = P.List.get_or(AudioClip, clips, U32.to_nat(P.U64.to_u32(ci)), {AudioClip{{0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}, {0 : U32}, {0 : U32}, {AudioWaveform.Sine{} : AudioWaveform}, {P.I64{0, 0} : P.I64}} : AudioClip})
+      render_audio_frame.if_37((U32.is_ge(frame, AudioClip.get_start_frame(clip)) && U32.is_lt((frame - AudioClip.get_start_frame(clip) : U32), AudioClip.get_duration_frames(clip))), frame, clip, count, samples_per_frame, sample_rate, out_stereo, ci, clips, _fuel_35, total_i16)
 
-def render_audio_frame.if_34(cond: Bool, +total_i16: P.U64, +clips: List<&2, AudioClip>, +frame: U32, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, out_stereo: P.Buf) -> P.U64:
+def render_audio_frame.if_34(cond: Bool, +total_i16: P.U64, +clips: List<&2, AudioClip>, +frame: U32, +count: P.U64, +samples_per_frame: P.U64, +sample_rate: U32, +out_stereo: List<&2, P.I32>) -> P.U64:
   match cond:
     case True{}:
       total_i16
@@ -382,23 +384,24 @@ def render_audio_frame.if_34(cond: Bool, +total_i16: P.U64, +clips: List<&2, Aud
       +ci = {P.U64{0, 0} : P.U64}
       render_audio_frame.while_35(U32.to_nat(65536), P.U64.is_lt(ci, P.U64.from_u32(P.List.len_u32(AudioClip, clips))), ci, clips, frame, count, samples_per_frame, sample_rate, out_stereo, total_i16)
 
-def render_audio_frame.while_exit_33(+z: P.U64, +total_i16: P.U64, out_stereo: P.Buf, +count: P.U64, +sample_rate: U32, +clips: List<&2, AudioClip>, +frame: U32, +samples_per_frame: P.U64) -> P.U64:
+def render_audio_frame.while_exit_33(+z: P.U64, +total_i16: P.U64, +out_stereo: List<&2, P.I32>, +count: P.U64, +sample_rate: U32, +clips: List<&2, AudioClip>, +frame: U32, +samples_per_frame: P.U64) -> P.U64:
   render_audio_frame.if_34((P.U64.is_eq(count, {P.U64{0, 0} : P.U64}) || U32.is_eq(sample_rate, {0 : U32})), total_i16, clips, frame, count, samples_per_frame, sample_rate, out_stereo)
 
-def render_audio_frame.while_32(_fuel_32: Nat, _cond: Bool, +z: P.U64, +total_i16: P.U64, out_stereo: P.Buf, +count: P.U64, +sample_rate: U32, +clips: List<&2, AudioClip>, +frame: U32, +samples_per_frame: P.U64) -> P.U64:
+def render_audio_frame.while_32(_fuel_32: Nat, _cond: Bool, +z: P.U64, +total_i16: P.U64, +out_stereo: List<&2, P.I32>, +count: P.U64, +sample_rate: U32, +clips: List<&2, AudioClip>, +frame: U32, +samples_per_frame: P.U64) -> P.U64:
   match _fuel_32 _cond:
     case 0n _:
       render_audio_frame.while_exit_33(z, total_i16, out_stereo, count, sample_rate, clips, frame, samples_per_frame)
     case 1n+_ False{}:
       render_audio_frame.while_exit_33(z, total_i16, out_stereo, count, sample_rate, clips, frame, samples_per_frame)
     case 1n+_fuel_32 True{}:
+      +out_stereo = P.List.set_at(P.I32, out_stereo, U32.to_nat(P.U64.to_u32(z)), P.I32.from_u32(0))
       +z = P.U64.add(z, {P.U64{0, 1} : P.U64})
-      render_audio_frame.while_32(_fuel_32, (P.U64.is_lt(z, total_i16) && P.U64.is_lt(z, P.U64{0, 0})), z, total_i16, out_stereo, count, sample_rate, clips, frame, samples_per_frame)
+      render_audio_frame.while_32(_fuel_32, (P.U64.is_lt(z, total_i16) && P.U64.is_lt(z, P.U64.from_u32(P.List.len_u32(P.I32, out_stereo)))), z, total_i16, out_stereo, count, sample_rate, clips, frame, samples_per_frame)
 
-def render_audio_frame(+frame: U32, +fps: U32, +sample_rate: U32, +clips: List<&2, AudioClip>, out_stereo: P.Buf) -> P.U64:
+def render_audio_frame(+frame: U32, +fps: U32, +sample_rate: U32, +clips: List<&2, AudioClip>, +out_stereo: List<&2, P.I32>) -> P.U64:
   +samples_per_frame = render_audio_frame.if_30(U32.is_eq(fps, {0 : U32}), sample_rate, fps)
-  +max_frames = P.U64.div(P.U64{0, 0}, {P.U64{0, 2} : P.U64})
+  +max_frames = P.U64.div(P.U64.from_u32(P.List.len_u32(P.I32, out_stereo)), {P.U64{0, 2} : P.U64})
   +count = render_audio_frame.if_31(P.U64.is_lt(samples_per_frame, max_frames), samples_per_frame, max_frames)
   +total_i16 = P.U64.mul(count, {P.U64{0, 2} : P.U64})
   +z = {P.U64{0, 0} : P.U64}
-  render_audio_frame.while_32(U32.to_nat(65536), (P.U64.is_lt(z, total_i16) && P.U64.is_lt(z, P.U64{0, 0})), z, total_i16, out_stereo, count, sample_rate, clips, frame, samples_per_frame)
+  render_audio_frame.while_32(U32.to_nat(65536), (P.U64.is_lt(z, total_i16) && P.U64.is_lt(z, P.U64.from_u32(P.List.len_u32(P.I32, out_stereo)))), z, total_i16, out_stereo, count, sample_rate, clips, frame, samples_per_frame)

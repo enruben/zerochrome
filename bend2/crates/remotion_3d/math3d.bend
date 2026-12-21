@@ -28,13 +28,13 @@ def NEAR_CLIP_Q16() -> P.I64:
   {P.I64{0, 4096} : P.I64}
 
 def vec3(+x: P.I64, +y: P.I64, +z: P.I64) -> Vec3:
-  Vec3{x, y, z}
+  {Vec3{x, y, z} : Vec3}
 
 def add3(+a: Vec3, +b: Vec3) -> Vec3:
-  Vec3{P.I64.add(Vec3.get_x(a), Vec3.get_x(b)), P.I64.add(Vec3.get_y(a), Vec3.get_y(b)), P.I64.add(Vec3.get_z(a), Vec3.get_z(b))}
+  {Vec3{P.I64.add(Vec3.get_x(a), Vec3.get_x(b)), P.I64.add(Vec3.get_y(a), Vec3.get_y(b)), P.I64.add(Vec3.get_z(a), Vec3.get_z(b))} : Vec3}
 
 def sub3(+a: Vec3, +b: Vec3) -> Vec3:
-  Vec3{P.I64.sub(Vec3.get_x(a), Vec3.get_x(b)), P.I64.sub(Vec3.get_y(a), Vec3.get_y(b)), P.I64.sub(Vec3.get_z(a), Vec3.get_z(b))}
+  {Vec3{P.I64.sub(Vec3.get_x(a), Vec3.get_x(b)), P.I64.sub(Vec3.get_y(a), Vec3.get_y(b)), P.I64.sub(Vec3.get_z(a), Vec3.get_z(b))} : Vec3}
 
 def mul_q16_safe.if_1(cond: Bool, +a: P.I64, +b: P.I64) -> P.I64:
   match cond:
@@ -62,7 +62,7 @@ def dot3(+a: Vec3, +b: Vec3) -> P.I64:
   dot3.if_2((in_safe_range(a) && in_safe_range(b)), a, b)
 
 def cross3(+a: Vec3, +b: Vec3) -> Vec3:
-  Vec3{P.I64.sub(mul_q16_safe(Vec3.get_y(a), Vec3.get_z(b)), mul_q16_safe(Vec3.get_z(a), Vec3.get_y(b))), P.I64.sub(mul_q16_safe(Vec3.get_z(a), Vec3.get_x(b)), mul_q16_safe(Vec3.get_x(a), Vec3.get_z(b))), P.I64.sub(mul_q16_safe(Vec3.get_x(a), Vec3.get_y(b)), mul_q16_safe(Vec3.get_y(a), Vec3.get_x(b)))}
+  {Vec3{P.I64.sub(mul_q16_safe(Vec3.get_y(a), Vec3.get_z(b)), mul_q16_safe(Vec3.get_z(a), Vec3.get_y(b))), P.I64.sub(mul_q16_safe(Vec3.get_z(a), Vec3.get_x(b)), mul_q16_safe(Vec3.get_x(a), Vec3.get_z(b))), P.I64.sub(mul_q16_safe(Vec3.get_x(a), Vec3.get_y(b)), mul_q16_safe(Vec3.get_y(a), Vec3.get_x(b)))} : Vec3}
 
 def isqrt_u64.while_exit_7(+bit: P.U64, +rem: P.U64, +res: P.U64) -> P.U64:
   res
@@ -150,9 +150,9 @@ def len3_q16(+v: Vec3) -> P.I64:
 def normalize3.if_15(cond: Bool, +vx: P.I64, +d: P.I64, +vy: P.I64, +vz: P.I64) -> Vec3:
   match cond:
     case True{}:
-      Vec3{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, C_remotion_animate_fixed.SCALE()}
+      {Vec3{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, C_remotion_animate_fixed.SCALE()} : Vec3}
     case False{}:
-      Vec3{P.I64.div(P.I64.mul(vx, C_remotion_animate_fixed.SCALE()), d), P.I64.div(P.I64.mul(vy, C_remotion_animate_fixed.SCALE()), d), P.I64.div(P.I64.mul(vz, C_remotion_animate_fixed.SCALE()), d)}
+      {Vec3{P.I64.div(P.I64.mul(vx, C_remotion_animate_fixed.SCALE()), d), P.I64.div(P.I64.mul(vy, C_remotion_animate_fixed.SCALE()), d), P.I64.div(P.I64.mul(vz, C_remotion_animate_fixed.SCALE()), d)} : Vec3}
 
 def normalize3.while_exit_14(+d: P.I64, +vx: P.I64, +vy: P.I64, +vz: P.I64) -> Vec3:
   normalize3.if_15(P.I64.is_le(d, {P.I64{0, 0} : P.I64}), vx, d, vy, vz)
@@ -173,7 +173,7 @@ def normalize3.while_13(_fuel_13: Nat, _cond: Bool, +d: P.I64, +vx: P.I64, +vy: 
 def normalize3.if_12(cond: Bool, +v: Vec3, +len: P.I64) -> Vec3:
   match cond:
     case True{}:
-      Vec3{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, C_remotion_animate_fixed.SCALE()}
+      {Vec3{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, C_remotion_animate_fixed.SCALE()} : Vec3}
     case False{}:
       +vx = Vec3.get_x(v)
       +vy = Vec3.get_y(v)
@@ -198,7 +198,7 @@ def rotate_xyz(+v: Vec3, +rx_q16: P.I64, +ry_q16: P.I64, +rz_q16: P.I64) -> Vec3
   +cz = C_remotion_animate_trig.cos_q16(rz_q16)
   +x3 = P.I64.sub(mul_q16_safe(x2, cz), mul_q16_safe(y1, sz))
   +y3 = P.I64.add(mul_q16_safe(x2, sz), mul_q16_safe(y1, cz))
-  Vec3{x3, y3, z2}
+  {Vec3{x3, y3, z2} : Vec3}
 
 def proj_axis.if_17(cond: Bool, +coord: P.I64, +focal: P.I64, +d: P.I64) -> P.I64:
   match cond:
@@ -223,13 +223,13 @@ def proj_axis(+coord: P.I64, +focal: P.I64, +denom: P.I64) -> P.I64:
 def project_point.if_18(cond: Bool, +cx: P.I32, +v: Vec3, +focal: P.I64, +denom: P.I64, +cy: P.I32) -> Maybe<&2, P.Tup2<P.I32, P.I32>>:
   match cond:
     case True{}:
-      None{}
+      {None{} : Maybe<&2, P.Tup2<P.I32, P.I32>>}
     case False{}:
       +sx = P.I64.add(P.I64.from_i32(cx), proj_axis(Vec3.get_x(v), focal, denom))
       +sy = P.I64.sub(P.I64.from_i32(cy), proj_axis(Vec3.get_y(v), focal, denom))
       +px = P.I64.to_i32(C_remotion_animate_fixed.clamp_i64(sx, {P.I64{4294967295, 4294934528} : P.I64}, {P.I64{0, 32767} : P.I64}))
       +py = P.I64.to_i32(C_remotion_animate_fixed.clamp_i64(sy, {P.I64{4294967295, 4294934528} : P.I64}, {P.I64{0, 32767} : P.I64}))
-      Some{P.Tup2{px, py}}
+      {Some{P.Tup2{px, py}} : Maybe<&2, P.Tup2<P.I32, P.I32>>}
 
 def project_point(+v: Vec3, +cx: P.I32, +cy: P.I32, +focal: P.I64, +cam_z: P.I64) -> Maybe<&2, P.Tup2<P.I32, P.I32>>:
   +denom = P.I64.add(Vec3.get_z(v), cam_z)

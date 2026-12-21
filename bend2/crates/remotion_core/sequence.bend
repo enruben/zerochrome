@@ -36,19 +36,19 @@ def Freeze.get_frame(s: Freeze) -> U32:
       frame
 
 def Sequence.new(+from: U32, +duration_in_frames: U32) -> Sequence:
-  Sequence{from, duration_in_frames}
+  {Sequence{from, duration_in_frames} : Sequence}
 
 def Sequence.local_frame.if_2(cond: Bool, +local: U32) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      Some{local}
+      {Some{local} : Maybe<&2, U32>}
     case False{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
 
 def Sequence.local_frame.if_1(cond: Bool, +global_frame: U32, +self: Sequence) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
     case False{}:
       +local = (global_frame - Sequence.get_from(self) : U32)
       Sequence.local_frame.if_2(U32.is_lt(local, Sequence.get_duration_in_frames(self)), local)
@@ -70,19 +70,19 @@ def Sequence.end_frame(+self: Sequence) -> U32:
   (Sequence.get_from(self) + Sequence.get_duration_in_frames(self) : U32)
 
 def Loop.new(+duration_in_frames: U32, +times: U32) -> Loop:
-  Loop{duration_in_frames, times}
+  {Loop{duration_in_frames, times} : Loop}
 
 def Loop.loop_frame.if_5(cond: Bool, +frame: U32, +self: Loop) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
     case False{}:
-      Some{(frame % Loop.get_duration_in_frames(self) : U32)}
+      {Some{(frame % Loop.get_duration_in_frames(self) : U32)} : Maybe<&2, U32>}
 
 def Loop.loop_frame.if_4(cond: Bool, +self: Loop, +frame: U32) -> Maybe<&2, U32>:
   match cond:
     case True{}:
-      None{}
+      {None{} : Maybe<&2, U32>}
     case False{}:
       Loop.loop_frame.if_5((U32.is_gt(Loop.get_times(self), {0 : U32}) && U32.is_ge((frame / Loop.get_duration_in_frames(self) : U32), Loop.get_times(self))), frame, self)
 
@@ -90,7 +90,7 @@ def Loop.loop_frame(+self: Loop, +frame: U32) -> Maybe<&2, U32>:
   Loop.loop_frame.if_4(U32.is_eq(Loop.get_duration_in_frames(self), {0 : U32}), self, frame)
 
 def Freeze.new(+frame: U32) -> Freeze:
-  Freeze{frame}
+  {Freeze{frame} : Freeze}
 
 def Freeze.frozen_frame(+self: Freeze, +_global_frame: U32) -> U32:
   Freeze.get_frame(self)

@@ -43,7 +43,7 @@ def JMarker.get_ok(s: JMarker) -> Bool:
       ok
 
 def jb_new(+pos: P.U64) -> JBitReader:
-  JBitReader{pos, {0 : U32}, {0 : U32}, {False{} : Bool}}
+  {JBitReader{pos, {0 : U32}, {0 : U32}, {False{} : Bool}} : JBitReader}
 
 def jb_align(+jb: JBitReader) -> Unit:
   Unit{}
@@ -94,7 +94,7 @@ def jb_get_bits.if_12(cond: Bool, +jb: JBitReader, +val: U32) -> U32:
     case True{}:
       val
     case False{}:
-      +kmask = P.U64.sub(P.U64.shl({P.U64{0, 1} : P.U64}, P.U64.from_u32(JBitReader.get_nbits(jb))), {P.U64{0, 1} : P.U64})
+      +kmask = (U32.shln({1 : U32}, U32.to_nat(P.U64.to_u32(P.U64.from_u32(JBitReader.get_nbits(jb))))) - {1 : U32} : U32)
       val
 
 def jb_get_bits.if_11(cond: Bool, +jb: JBitReader, +n: U32) -> U32:
@@ -103,8 +103,8 @@ def jb_get_bits.if_11(cond: Bool, +jb: JBitReader, +n: U32) -> U32:
       {0 : U32}
     case False{}:
       +shift = (JBitReader.get_nbits(jb) - n : U32)
-      +mask = P.U64.sub(P.U64.shl({P.U64{0, 1} : P.U64}, P.U64.from_u32(n)), {P.U64{0, 1} : P.U64})
-      +val = U32.and(U32.shrn(JBitReader.get_bits(jb), U32.to_nat(P.U64.from_u32(shift))), mask)
+      +mask = (U32.shln({1 : U32}, U32.to_nat(P.U64.to_u32(P.U64.from_u32(n)))) - {1 : U32} : U32)
+      +val = U32.and(U32.shrn(JBitReader.get_bits(jb), U32.to_nat(P.U64.to_u32(P.U64.from_u32(shift)))), mask)
       jb_get_bits.if_12(U32.is_eq(JBitReader.get_nbits(jb), {0 : U32}), jb, val)
 
 def jb_get_bits.while_exit_10(+jb: JBitReader, +n: U32, +src: List<&2, U32>) -> U32:
@@ -147,7 +147,7 @@ def jb_get_bits(+jb: JBitReader, +src: List<&2, U32>, +n: U32) -> U32:
 def jpeg_extend.if_14(cond: Bool, +s: U32, +v: P.I32) -> P.I32:
   match cond:
     case True{}:
-      +p = P.U64.shl({P.U64{0, 1} : P.U64}, P.U64.from_u32(s))
+      +p = P.I32.shl(P.I32.from_u32(1), P.U64.to_u32(P.U64.from_u32(s)))
       P.I32.add(P.I32.sub(v, p), P.I32.from_u32(1))
     case False{}:
       v
@@ -157,7 +157,7 @@ def jpeg_extend.if_13(cond: Bool, +s: U32, +v: P.I32) -> P.I32:
     case True{}:
       P.I32.from_u32(0)
     case False{}:
-      +half = P.U64.shl({P.U64{0, 1} : P.U64}, P.U64.from_u32((s - {1 : U32} : U32)))
+      +half = P.I32.shl(P.I32.from_u32(1), P.U64.to_u32(P.U64.from_u32((s - {1 : U32} : U32))))
       jpeg_extend.if_14(P.I32.is_lt(v, half), s, v)
 
 def jpeg_extend(+v: P.I32, +s: U32) -> P.I32:
@@ -218,19 +218,19 @@ def huff_decode_br(+jb: JBitReader, +src: List<&2, U32>, +huff: List<&2, P.I32>,
   huff_decode_br.if_15(P.U64.is_gt(P.U64.add(base, {P.U64{0, 273} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I32, huff))), jb, src, huff, base)
 
 def jb_next_marker.while_exit_22(+p: P.U64, +src: List<&2, U32>, +guard: P.U64) -> JMarker:
-  JMarker{P.I32.neg(P.I32.from_u32(1)), p, {False{} : Bool}}
+  {JMarker{P.I32.neg(P.I32.from_u32(1)), p, {False{} : Bool}} : JMarker}
 
 def jb_next_marker.if_27(cond: Bool, +p: P.U64, +m: P.I32) -> JMarker:
   match cond:
     case True{}:
-      JMarker{P.I32.neg(P.I32.from_u32(1)), p, {False{} : Bool}}
+      {JMarker{P.I32.neg(P.I32.from_u32(1)), p, {False{} : Bool}} : JMarker}
     case False{}:
-      JMarker{m, p, {True{} : Bool}}
+      {JMarker{m, p, {True{} : Bool}} : JMarker}
 
 def jb_next_marker.if_26(cond: Bool, +p: P.U64, +src: List<&2, U32>) -> JMarker:
   match cond:
     case True{}:
-      JMarker{P.I32.neg(P.I32.from_u32(1)), p, {False{} : Bool}}
+      {JMarker{P.I32.neg(P.I32.from_u32(1)), p, {False{} : Bool}} : JMarker}
     case False{}:
       +m = P.I32.from_u32(P.List.get_u32(src, P.U64.to_u32(p)))
       +p = P.U64.add(p, {P.U64{0, 1} : P.U64})

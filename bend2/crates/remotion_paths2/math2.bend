@@ -89,21 +89,21 @@ def qmul(+a: P.I64, +b: P.I64) -> P.I64:
   +p = P.I64.mul(a, b)
   qmul.if_6(P.I64.is_ge(p, {P.I64{0, 0} : P.I64}), p)
 
-def qdiv.if_9(cond: Bool) -> U32:
+def qdiv.if_9(cond: Bool) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
       {False{} : Bool}
 
-def qdiv.if_10(cond: Bool) -> U32:
+def qdiv.if_10(cond: Bool) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
       {False{} : Bool}
 
-def qdiv.if_8(cond: Bool, +b: P.I64) -> U32:
+def qdiv.if_8(cond: Bool, +b: P.I64) -> Bool:
   match cond:
     case True{}:
       qdiv.if_9(P.I64.is_gt(b, {P.I64{0, 0} : P.I64}))
@@ -297,42 +297,42 @@ def atan_ratio_rad(+r: P.I64) -> P.I64:
 def rad_to_turn_q16(+rad_q16: P.I64) -> P.I64:
   P.I64.div(P.I64.mul(rad_q16, RAD_TO_TURN_NUM()), RAD_TO_TURN_SHIFT())
 
-def qatan2_turn.if_29(cond: Bool, +ay: P.I64, +ax: P.I64) -> U32:
+def qatan2_turn.if_29(cond: Bool, +ay: P.I64, +ax: P.I64) -> P.I64:
   match cond:
     case True{}:
       QTR_Q16()
     case False{}:
       rad_to_turn_q16(atan_ratio_rad(qdiv(ay, ax)))
 
-def qatan2_turn.if_30(cond: Bool, +ax: P.I64, +ay: P.I64) -> U32:
+def qatan2_turn.if_30(cond: Bool, +ax: P.I64, +ay: P.I64) -> P.I64:
   match cond:
     case True{}:
-      {0 : U32}
+      {P.I64{0, 0} : P.I64}
     case False{}:
       P.I64.sub(QTR_Q16(), rad_to_turn_q16(atan_ratio_rad(qdiv(ax, ay))))
 
-def qatan2_turn.if_28(cond: Bool, +ax: P.I64, +ay: P.I64) -> U32:
+def qatan2_turn.if_28(cond: Bool, +ax: P.I64, +ay: P.I64) -> P.I64:
   match cond:
     case True{}:
       qatan2_turn.if_29(P.I64.is_eq(ax, {P.I64{0, 0} : P.I64}), ay, ax)
     case False{}:
       qatan2_turn.if_30(P.I64.is_eq(ay, {P.I64{0, 0} : P.I64}), ax, ay)
 
-def qatan2_turn.if_32(cond: Bool, +a: U32) -> P.I64:
+def qatan2_turn.if_32(cond: Bool, +a: P.I64) -> P.I64:
   match cond:
     case True{}:
       a
     case False{}:
-      (0 - a : U32)
+      P.I64.neg(a)
 
-def qatan2_turn.if_33(cond: Bool, +a: U32) -> P.I64:
+def qatan2_turn.if_33(cond: Bool, +a: P.I64) -> P.I64:
   match cond:
     case True{}:
       P.I64.sub(HALF_Q16(), a)
     case False{}:
       P.I64.add(P.I64.neg(HALF_Q16()), a)
 
-def qatan2_turn.if_31(cond: Bool, +y: P.I64, +a: U32) -> P.I64:
+def qatan2_turn.if_31(cond: Bool, +y: P.I64, +a: P.I64) -> P.I64:
   match cond:
     case True{}:
       qatan2_turn.if_32(P.I64.is_ge(y, {P.I64{0, 0} : P.I64}), a)

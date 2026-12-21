@@ -79,14 +79,14 @@ def freeze_eval.if_4(cond: Bool, +fz: Freeze, +frame_q16: P.I64) -> P.I64:
 def freeze_eval(+fz: Freeze, +frame_q16: P.I64) -> P.I64:
   freeze_eval.if_4(Freeze.get_active(fz), fz, frame_q16)
 
-def series_starts.if_5(cond: Bool, +durations: List<&2, P.I64>, out: P.Buf) -> P.U64:
+def series_starts.if_5(cond: Bool, +durations: List<&2, P.I64>, +out: List<&2, P.I64>) -> P.U64:
   match cond:
     case True{}:
       P.U64.from_u32(P.List.len_u32(P.I64, durations))
     case False{}:
-      P.U64{0, 0}
+      P.U64.from_u32(P.List.len_u32(P.I64, out))
 
-def series_starts.while_exit_7(+i: P.U64, +count: P.U64, +offsets: List<&2, P.I64>, +cursor: P.I64, out: P.Buf, +durations: List<&2, P.I64>) -> P.U64:
+def series_starts.while_exit_7(+i: P.U64, +count: P.U64, +offsets: List<&2, P.I64>, +cursor: P.I64, +out: List<&2, P.I64>, +durations: List<&2, P.I64>) -> P.U64:
   count
 
 def series_starts.if_8(cond: Bool, +offsets: List<&2, P.I64>, +i: P.U64) -> P.I64:
@@ -96,7 +96,7 @@ def series_starts.if_8(cond: Bool, +offsets: List<&2, P.I64>, +i: P.U64) -> P.I6
     case False{}:
       {P.I64{0, 0} : P.I64}
 
-def series_starts.while_6(_fuel_6: Nat, _cond: Bool, +i: P.U64, +count: P.U64, +offsets: List<&2, P.I64>, +cursor: P.I64, out: P.Buf, +durations: List<&2, P.I64>) -> P.U64:
+def series_starts.while_6(_fuel_6: Nat, _cond: Bool, +i: P.U64, +count: P.U64, +offsets: List<&2, P.I64>, +cursor: P.I64, +out: List<&2, P.I64>, +durations: List<&2, P.I64>) -> P.U64:
   match _fuel_6 _cond:
     case 0n _:
       series_starts.while_exit_7(i, count, offsets, cursor, out, durations)
@@ -105,12 +105,13 @@ def series_starts.while_6(_fuel_6: Nat, _cond: Bool, +i: P.U64, +count: P.U64, +
     case 1n+_fuel_6 True{}:
       +off = series_starts.if_8(P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(P.I64, offsets))), offsets, i)
       +start = P.I64.add(cursor, off)
+      +out = P.List.set_at(P.I64, out, U32.to_nat(P.U64.to_u32(i)), start)
       +cursor = P.I64.add(start, P.List.get_i64(durations, P.U64.to_u32(i)))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       series_starts.while_6(_fuel_6, P.U64.is_lt(i, count), i, count, offsets, cursor, out, durations)
 
-def series_starts(+durations: List<&2, P.I64>, +offsets: List<&2, P.I64>, out: P.Buf) -> P.U64:
-  +count = series_starts.if_5(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, durations)), P.U64{0, 0}), durations, out)
+def series_starts(+durations: List<&2, P.I64>, +offsets: List<&2, P.I64>, +out: List<&2, P.I64>) -> P.U64:
+  +count = series_starts.if_5(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, durations)), P.U64.from_u32(P.List.len_u32(P.I64, out))), durations, out)
   +cursor = {P.I64{0, 0} : P.I64}
   +i = {P.U64{0, 0} : P.U64}
   series_starts.while_6(U32.to_nat(65536), P.U64.is_lt(i, count), i, count, offsets, cursor, out, durations)
@@ -199,14 +200,14 @@ def series_local.if_13(cond: Bool, +index: P.U64, +offsets: List<&2, P.I64>, +du
 def series_local(+durations: List<&2, P.I64>, +offsets: List<&2, P.I64>, +index: P.U64, +global_q16: P.I64) -> P.Tup2<Bool, P.I64>:
   series_local.if_13(P.U64.is_ge(index, P.U64.from_u32(P.List.len_u32(P.I64, durations))), index, offsets, durations, global_q16)
 
-def transition_offsets.if_18(cond: Bool, +durations: List<&2, P.I64>, out: P.Buf) -> P.U64:
+def transition_offsets.if_18(cond: Bool, +durations: List<&2, P.I64>, +out: List<&2, P.I64>) -> P.U64:
   match cond:
     case True{}:
       P.U64.from_u32(P.List.len_u32(P.I64, durations))
     case False{}:
-      P.U64{0, 0}
+      P.U64.from_u32(P.List.len_u32(P.I64, out))
 
-def transition_offsets.while_exit_21(+i: P.U64, +count: P.U64, +overlaps: List<&2, P.I64>, out: P.Buf, +durations: List<&2, P.I64>) -> P.U64:
+def transition_offsets.while_exit_21(+i: P.U64, +count: P.U64, +overlaps: List<&2, P.I64>, +out: List<&2, P.I64>, +durations: List<&2, P.I64>) -> P.U64:
   count
 
 def transition_offsets.if_22(cond: Bool, +overlaps: List<&2, P.I64>, +i: P.U64) -> P.I64:
@@ -216,7 +217,7 @@ def transition_offsets.if_22(cond: Bool, +overlaps: List<&2, P.I64>, +i: P.U64) 
     case False{}:
       {P.I64{0, 0} : P.I64}
 
-def transition_offsets.while_20(_fuel_20: Nat, _cond: Bool, +i: P.U64, +count: P.U64, +overlaps: List<&2, P.I64>, out: P.Buf, +durations: List<&2, P.I64>) -> P.U64:
+def transition_offsets.while_20(_fuel_20: Nat, _cond: Bool, +i: P.U64, +count: P.U64, +overlaps: List<&2, P.I64>, +out: List<&2, P.I64>, +durations: List<&2, P.I64>) -> P.U64:
   match _fuel_20 _cond:
     case 0n _:
       transition_offsets.while_exit_21(i, count, overlaps, out, durations)
@@ -224,19 +225,21 @@ def transition_offsets.while_20(_fuel_20: Nat, _cond: Bool, +i: P.U64, +count: P
       transition_offsets.while_exit_21(i, count, overlaps, out, durations)
     case 1n+_fuel_20 True{}:
       +ov = transition_offsets.if_22(P.U64.is_lt(P.U64.sub(i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I64, overlaps))), overlaps, i)
+      +out = P.List.set_at(P.I64, out, U32.to_nat(P.U64.to_u32(i)), P.I64.sub(P.I64.add(P.List.get_i64(out, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64}))), P.List.get_i64(durations, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64})))), ov))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       transition_offsets.while_20(_fuel_20, P.U64.is_lt(i, count), i, count, overlaps, out, durations)
 
-def transition_offsets.if_19(cond: Bool, out: P.Buf, +count: P.U64, +overlaps: List<&2, P.I64>, +durations: List<&2, P.I64>) -> P.U64:
+def transition_offsets.if_19(cond: Bool, +out: List<&2, P.I64>, +count: P.U64, +overlaps: List<&2, P.I64>, +durations: List<&2, P.I64>) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
     case False{}:
+      +out = P.List.set_at(P.I64, out, U32.to_nat({0 : U32}), {P.I64{0, 0} : P.I64})
       +i = {P.U64{0, 1} : P.U64}
       transition_offsets.while_20(U32.to_nat(65536), P.U64.is_lt(i, count), i, count, overlaps, out, durations)
 
-def transition_offsets(+durations: List<&2, P.I64>, +overlaps: List<&2, P.I64>, out: P.Buf) -> P.U64:
-  +count = transition_offsets.if_18(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, durations)), P.U64{0, 0}), durations, out)
+def transition_offsets(+durations: List<&2, P.I64>, +overlaps: List<&2, P.I64>, +out: List<&2, P.I64>) -> P.U64:
+  +count = transition_offsets.if_18(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, durations)), P.U64.from_u32(P.List.len_u32(P.I64, out))), durations, out)
   transition_offsets.if_19(P.U64.is_eq(count, {P.U64{0, 0} : P.U64}), out, count, overlaps, durations)
 
 def transition_total_duration.if_25(cond: Bool, +durations: List<&2, P.I64>) -> P.U64:

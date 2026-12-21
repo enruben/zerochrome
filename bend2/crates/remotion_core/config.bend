@@ -38,7 +38,7 @@ def Composition.get_config(s: Composition) -> VideoConfig:
       config
 
 def VideoConfig.new(+width: U32, +height: U32, +fps: U32, +duration_in_frames: U32) -> VideoConfig:
-  VideoConfig{width, height, fps, duration_in_frames}
+  {VideoConfig{width, height, fps, duration_in_frames} : VideoConfig}
 
 def VideoConfig.pixel_count(+self: VideoConfig) -> P.U64:
   P.U64.mul(P.U64.from_u32(VideoConfig.get_width(self)), P.U64.from_u32(VideoConfig.get_height(self)))
@@ -53,4 +53,4 @@ def VideoConfig.is_valid_frame(+self: VideoConfig, +frame: U32) -> Bool:
   U32.is_lt(frame, VideoConfig.get_duration_in_frames(self))
 
 def Composition.new(+id_hash: U32, +config: VideoConfig) -> Composition:
-  Composition{id_hash, config}
+  {Composition{id_hash, config} : Composition}

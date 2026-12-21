@@ -83,21 +83,21 @@ def cos_q16(+angle_turns_q16: P.I64) -> P.I64:
   sin_q16(P.I64.add(a, QUARTER_TURN_Q16()))
 
 def Transform2D.identity() -> Transform2D:
-  Transform2D{M_fixed.SCALE(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_fixed.SCALE(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+  {Transform2D{M_fixed.SCALE(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_fixed.SCALE(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Transform2D}
 
 def Transform2D.translate(+dx: P.I64, +dy: P.I64) -> Transform2D:
-  Transform2D{M_fixed.SCALE(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_fixed.SCALE(), dx, dy}
+  {Transform2D{M_fixed.SCALE(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_fixed.SCALE(), dx, dy} : Transform2D}
 
 def Transform2D.scale(+sx_q16: P.I64, +sy_q16: P.I64) -> Transform2D:
-  Transform2D{sx_q16, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, sy_q16, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+  {Transform2D{sx_q16, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, sy_q16, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Transform2D}
 
 def Transform2D.rotate(+angle_turns_q16: P.I64) -> Transform2D:
   +cs = cos_q16(angle_turns_q16)
   +sn = sin_q16(angle_turns_q16)
-  Transform2D{cs, P.I64.neg(sn), sn, cs, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+  {Transform2D{cs, P.I64.neg(sn), sn, cs, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Transform2D}
 
 def Transform2D.compose(+self: Transform2D, +other: Transform2D) -> Transform2D:
-  Transform2D{P.I64.add(M_fixed.mul_q16(Transform2D.get_a(self), Transform2D.get_a(other)), M_fixed.mul_q16(Transform2D.get_b(self), Transform2D.get_c(other))), P.I64.add(M_fixed.mul_q16(Transform2D.get_a(self), Transform2D.get_b(other)), M_fixed.mul_q16(Transform2D.get_b(self), Transform2D.get_d(other))), P.I64.add(M_fixed.mul_q16(Transform2D.get_c(self), Transform2D.get_a(other)), M_fixed.mul_q16(Transform2D.get_d(self), Transform2D.get_c(other))), P.I64.add(M_fixed.mul_q16(Transform2D.get_c(self), Transform2D.get_b(other)), M_fixed.mul_q16(Transform2D.get_d(self), Transform2D.get_d(other))), P.I64.add(P.I64.add(M_fixed.mul_q16(Transform2D.get_a(self), Transform2D.get_tx(other)), M_fixed.mul_q16(Transform2D.get_b(self), Transform2D.get_ty(other))), Transform2D.get_tx(self)), P.I64.add(P.I64.add(M_fixed.mul_q16(Transform2D.get_c(self), Transform2D.get_tx(other)), M_fixed.mul_q16(Transform2D.get_d(self), Transform2D.get_ty(other))), Transform2D.get_ty(self))}
+  {Transform2D{P.I64.add(M_fixed.mul_q16(Transform2D.get_a(self), Transform2D.get_a(other)), M_fixed.mul_q16(Transform2D.get_b(self), Transform2D.get_c(other))), P.I64.add(M_fixed.mul_q16(Transform2D.get_a(self), Transform2D.get_b(other)), M_fixed.mul_q16(Transform2D.get_b(self), Transform2D.get_d(other))), P.I64.add(M_fixed.mul_q16(Transform2D.get_c(self), Transform2D.get_a(other)), M_fixed.mul_q16(Transform2D.get_d(self), Transform2D.get_c(other))), P.I64.add(M_fixed.mul_q16(Transform2D.get_c(self), Transform2D.get_b(other)), M_fixed.mul_q16(Transform2D.get_d(self), Transform2D.get_d(other))), P.I64.add(P.I64.add(M_fixed.mul_q16(Transform2D.get_a(self), Transform2D.get_tx(other)), M_fixed.mul_q16(Transform2D.get_b(self), Transform2D.get_ty(other))), Transform2D.get_tx(self)), P.I64.add(P.I64.add(M_fixed.mul_q16(Transform2D.get_c(self), Transform2D.get_tx(other)), M_fixed.mul_q16(Transform2D.get_d(self), Transform2D.get_ty(other))), Transform2D.get_ty(self))} : Transform2D}
 
 def Transform2D.apply_i32(+self: Transform2D, +x: P.I32, +y: P.I32) -> P.Tup2<P.I32, P.I32>:
   +xi = P.I64.from_i32(x)

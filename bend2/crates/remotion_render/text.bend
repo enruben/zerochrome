@@ -5,10 +5,10 @@ import ./color.bend as M_color
 import ./shapes.bend as M_shapes
 
 def FONT_UPPER() -> List<&2, P.U64>:
-  0
+  {Nil{} : List<&2, P.U64>}
 
 def FONT_DIGITS() -> List<&2, P.U64>:
-  0
+  {Nil{} : List<&2, P.U64>}
 
 def glyph_symbol.if_8(cond: Bool) -> P.U64:
   match cond:
@@ -117,7 +117,7 @@ def draw_char.while_exit_15(+row: P.I32, +bits: P.U64, +canvas: M_canvas.Canvas,
     case 1n+_ False{}:
       draw_char.while_exit_18(col, row_bits, canvas, x, scale, y, row, color, _fuel_14, bits)
     case 1n+_fuel_17 True{}:
-      +mask = P.U64.shl({P.U64{0, 1} : P.U64}, P.I64.to_u64(P.I64.from_i32(P.I32.sub(P.I32.from_u32(4), col))))
+      +mask = P.U64.shl({P.U64{0, 1} : P.U64}, P.U64.to_u32(P.I64.to_u64(P.I64.from_i32(P.I32.sub(P.I32.from_u32(4), col)))))
       draw_char.if_19(P.U64.is_ne(P.U64.and(row_bits, mask), {P.U64{0, 0} : P.U64}), canvas, x, col, scale, y, row, color, _fuel_17, row_bits, _fuel_14, bits)
 
 @unsafe def draw_char.if_16(cond: Bool, +row_bits: P.U64, +canvas: M_canvas.Canvas, +x: P.I32, +scale: P.I32, +y: P.I32, +row: P.I32, +color: M_color.Rgba, +_fuel_14: Nat, +bits: P.U64) -> Unit:
@@ -136,7 +136,7 @@ def draw_char.while_exit_15(+row: P.I32, +bits: P.U64, +canvas: M_canvas.Canvas,
     case 1n+_ False{}:
       draw_char.while_exit_15(row, bits, canvas, x, scale, y, color)
     case 1n+_fuel_14 True{}:
-      +row_bits = P.U64.and(P.U64.shr(bits, P.U64.mul(P.I64.to_u64(P.I64.from_i32(row)), {P.U64{0, 8} : P.U64})), {P.U64{0, 31} : P.U64})
+      +row_bits = P.U64.and(P.U64.shr(bits, P.U64.to_u32(P.U64.mul(P.I64.to_u64(P.I64.from_i32(row)), {P.U64{0, 8} : P.U64}))), {P.U64{0, 31} : P.U64})
       draw_char.if_16(P.U64.is_ne(row_bits, {P.U64{0, 0} : P.U64}), row_bits, canvas, x, scale, y, row, color, _fuel_14, bits)
 
 def draw_char.if_13(cond: Bool, +bits: P.U64, +canvas: M_canvas.Canvas, +x: P.I32, +scale: P.I32, +y: P.I32, +color: M_color.Rgba) -> Unit:
@@ -244,6 +244,7 @@ def draw_u32.while_28(_fuel_28: Nat, _cond: Bool, +n: U32, +pos: P.U64, +buf: Li
       draw_u32.while_exit_29(n, pos, buf, scale, x, canvas, y, color)
     case 1n+_fuel_28 True{}:
       +pos = P.U64.sub(pos, {P.U64{0, 1} : P.U64})
+      +buf = P.List.set_at(U32, buf, U32.to_nat(P.U64.to_u32(pos)), ({48 : U32} + (n % {10 : U32} : U32) : U32))
       +n = (n / {10 : U32} : U32)
       draw_u32.while_28(_fuel_28, (U32.is_gt(n, {0 : U32}) && P.U64.is_gt(pos, {P.U64{0, 0} : P.U64})), n, pos, buf, scale, x, canvas, y, color)
 
@@ -251,6 +252,7 @@ def draw_u32.if_25(cond: Bool, +pos: P.U64, +buf: List<&2, U32>, +scale: P.I32, 
   match cond:
     case True{}:
       +pos = {P.U64{0, 9} : P.U64}
+      +buf = P.List.set_at(U32, buf, U32.to_nat({9 : U32}), {48 : U32})
       +advance = P.I32.mul(P.I32.from_u32(6), scale)
       +i = pos
       +cx = x
@@ -345,8 +347,8 @@ def glyph_bit.if_40(cond: Bool, +bits: P.U64, +row: P.I32, +col: P.I32) -> Bool:
     case True{}:
       {False{} : Bool}
     case False{}:
-      +row_bits = P.U64.and(P.U64.shr(bits, P.U64.mul(P.I64.to_u64(P.I64.from_i32(row)), {P.U64{0, 8} : P.U64})), {P.U64{0, 31} : P.U64})
-      P.U64.is_ne(P.U64.and(row_bits, P.U64.shl({P.U64{0, 1} : P.U64}, P.I64.to_u64(P.I64.from_i32(P.I32.sub(P.I32.from_u32(4), col))))), {P.U64{0, 0} : P.U64})
+      +row_bits = P.U64.and(P.U64.shr(bits, P.U64.to_u32(P.U64.mul(P.I64.to_u64(P.I64.from_i32(row)), {P.U64{0, 8} : P.U64}))), {P.U64{0, 31} : P.U64})
+      P.U64.is_ne(P.U64.and(row_bits, P.U64.shl({P.U64{0, 1} : P.U64}, P.U64.to_u32(P.I64.to_u64(P.I64.from_i32(P.I32.sub(P.I32.from_u32(4), col)))))), {P.U64{0, 0} : P.U64})
 
 def glyph_bit(+bits: P.U64, +col: P.I32, +row: P.I32) -> Bool:
   glyph_bit.if_40((((P.I32.is_lt(col, P.I32.from_u32(0)) || P.I32.is_ge(col, P.I32.from_u32(5))) || P.I32.is_lt(row, P.I32.from_u32(0))) || P.I32.is_ge(row, P.I32.from_u32(7))), bits, row, col)
@@ -635,31 +637,31 @@ def draw_text_centered_smooth(+canvas: M_canvas.Canvas, +text: List<&2, U32>, +c
 def find_wrap_end.while_exit_77(+k: P.U64, +start: P.U64, +text: List<&2, U32>, +limit: P.U64) -> P.U64:
   limit
 
-def find_wrap_end.if_81(cond: Bool, +end: P.U64) -> P.U64:
+def find_wrap_end.if_81(cond: Bool, +end: P.U64, +k: P.U64, +start: P.U64, +text: List<&2, U32>, +limit: P.U64) -> P.U64:
   match cond:
     case True{}:
       end
     case False{}:
       find_wrap_end.while_exit_77(k, start, text, limit)
 
-def find_wrap_end.while_exit_80(+end: P.U64, +start: P.U64, +text: List<&2, U32>) -> P.U64:
-  find_wrap_end.if_81(P.U64.is_gt(end, start), end)
+def find_wrap_end.while_exit_80(+end: P.U64, +start: P.U64, +text: List<&2, U32>, +k: P.U64, +limit: P.U64) -> P.U64:
+  find_wrap_end.if_81(P.U64.is_gt(end, start), end, k, start, text, limit)
 
-def find_wrap_end.while_79(_fuel_79: Nat, _cond: Bool, +end: P.U64, +start: P.U64, +text: List<&2, U32>) -> P.U64:
+def find_wrap_end.while_79(_fuel_79: Nat, _cond: Bool, +end: P.U64, +start: P.U64, +text: List<&2, U32>, +k: P.U64, +limit: P.U64) -> P.U64:
   match _fuel_79 _cond:
     case 0n _:
-      find_wrap_end.while_exit_80(end, start, text)
+      find_wrap_end.while_exit_80(end, start, text, k, limit)
     case 1n+_ False{}:
-      find_wrap_end.while_exit_80(end, start, text)
+      find_wrap_end.while_exit_80(end, start, text, k, limit)
     case 1n+_fuel_79 True{}:
       +end = P.U64.sub(end, {P.U64{0, 1} : P.U64})
-      find_wrap_end.while_79(_fuel_79, (P.U64.is_gt(end, start) && U32.is_eq(P.List.get_u32(text, P.U64.to_u32(P.U64.sub(end, {P.U64{0, 1} : P.U64}))), {32 : U32})), end, start, text)
+      find_wrap_end.while_79(_fuel_79, (P.U64.is_gt(end, start) && U32.is_eq(P.List.get_u32(text, P.U64.to_u32(P.U64.sub(end, {P.U64{0, 1} : P.U64}))), {32 : U32})), end, start, text, k, limit)
 
-@unsafe def find_wrap_end.if_78(cond: Bool, +k: P.U64, +start: P.U64, +text: List<&2, U32>, +_fuel_76: Nat, +limit: P.U64) -> P.U64:
+@unsafe def find_wrap_end.if_78(cond: Bool, +k: P.U64, +start: P.U64, +text: List<&2, U32>, +limit: P.U64, +_fuel_76: Nat) -> P.U64:
   match cond:
     case True{}:
       +end = P.U64.sub(k, {P.U64{0, 1} : P.U64})
-      find_wrap_end.while_79(U32.to_nat(65536), (P.U64.is_gt(end, start) && U32.is_eq(P.List.get_u32(text, P.U64.to_u32(P.U64.sub(end, {P.U64{0, 1} : P.U64}))), {32 : U32})), end, start, text)
+      find_wrap_end.while_79(U32.to_nat(65536), (P.U64.is_gt(end, start) && U32.is_eq(P.List.get_u32(text, P.U64.to_u32(P.U64.sub(end, {P.U64{0, 1} : P.U64}))), {32 : U32})), end, start, text, k, limit)
     case False{}:
       +k = P.U64.sub(k, {P.U64{0, 1} : P.U64})
       find_wrap_end.while_76(_fuel_76, P.U64.is_gt(k, start), k, start, text, limit)
@@ -671,7 +673,7 @@ def find_wrap_end.while_79(_fuel_79: Nat, _cond: Bool, +end: P.U64, +start: P.U6
     case 1n+_ False{}:
       find_wrap_end.while_exit_77(k, start, text, limit)
     case 1n+_fuel_76 True{}:
-      find_wrap_end.if_78(U32.is_eq(P.List.get_u32(text, P.U64.to_u32(P.U64.sub(k, {P.U64{0, 1} : P.U64}))), {32 : U32}), k, start, text, _fuel_76, limit)
+      find_wrap_end.if_78(U32.is_eq(P.List.get_u32(text, P.U64.to_u32(P.U64.sub(k, {P.U64{0, 1} : P.U64}))), {32 : U32}), k, start, text, limit, _fuel_76)
 
 def find_wrap_end.if_75(cond: Bool, +limit: P.U64, +start: P.U64, +text: List<&2, U32>) -> P.U64:
   match cond:

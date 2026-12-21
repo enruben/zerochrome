@@ -95,62 +95,69 @@ def eval_cubic_1d(+p0: P.I32, +p1: P.I32, +p2: P.I32, +p3: P.I32, +t: P.I64) -> 
 def count_path_segments.while_exit_2(+i: P.U64, +cmds: List<&2, PathCmd>, +has_subpath: Bool, +total: P.U64) -> P.U64:
   total
 
-def count_path_segments.if_4(cond: Bool, +total: P.U64) -> P.U64:
+@unsafe def count_path_segments.if_4(cond: Bool, +total: P.U64, +i: P.U64, +cmds: List<&2, PathCmd>, +_fuel_1: Nat, +has_subpath: Bool) -> P.U64:
   match cond:
     case True{}:
       +total = P.U64.add(total, {P.U64{0, 1} : P.U64})
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
     case False{}:
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
 
-def count_path_segments.if_5(cond: Bool, +total: P.U64) -> P.U64:
+@unsafe def count_path_segments.if_5(cond: Bool, +total: P.U64, +i: P.U64, +cmds: List<&2, PathCmd>, +_fuel_1: Nat, +has_subpath: Bool) -> P.U64:
   match cond:
     case True{}:
       +total = P.U64.add(total, P.I64.to_u64(QUAD_STEPS()))
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
     case False{}:
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
 
-def count_path_segments.if_6(cond: Bool, +total: P.U64) -> P.U64:
+@unsafe def count_path_segments.if_6(cond: Bool, +total: P.U64, +i: P.U64, +cmds: List<&2, PathCmd>, +_fuel_1: Nat, +has_subpath: Bool) -> P.U64:
   match cond:
     case True{}:
       +total = P.U64.add(total, P.I64.to_u64(CUBIC_STEPS()))
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
     case False{}:
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
 
-def count_path_segments.if_7(cond: Bool, +total: P.U64) -> P.U64:
+@unsafe def count_path_segments.if_7(cond: Bool, +total: P.U64, +i: P.U64, +cmds: List<&2, PathCmd>, +_fuel_1: Nat, +has_subpath: Bool) -> P.U64:
   match cond:
     case True{}:
       +total = P.U64.add(total, {P.U64{0, 1} : P.U64})
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
     case False{}:
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
 
-def count_path_segments.match_3(+scrut: U32, +has_subpath: Bool, +total: P.U64) -> P.U64:
+@unsafe def count_path_segments.match_3(+scrut: PathCmd, +has_subpath: Bool, +i: P.U64, +cmds: List<&2, PathCmd>, +_fuel_1: Nat, +total: P.U64) -> P.U64:
   match scrut:
     case PathCmd.MoveTo{_, _}:
       +has_subpath = {True{} : Bool}
-      Unit{}
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
     case PathCmd.LineTo{_, _}:
-      count_path_segments.if_4(has_subpath, total)
+      count_path_segments.if_4(has_subpath, total, i, cmds, _fuel_1, has_subpath)
     case PathCmd.QuadTo{_, _, _, _}:
-      count_path_segments.if_5(has_subpath, total)
+      count_path_segments.if_5(has_subpath, total, i, cmds, _fuel_1, has_subpath)
     case PathCmd.CubicTo{_, _, _, _, _, _}:
-      count_path_segments.if_6(has_subpath, total)
+      count_path_segments.if_6(has_subpath, total, i, cmds, _fuel_1, has_subpath)
     case PathCmd.Close{}:
-      count_path_segments.if_7(has_subpath, total)
+      count_path_segments.if_7(has_subpath, total, i, cmds, _fuel_1, has_subpath)
 
-def count_path_segments.while_1(_fuel_1: Nat, _cond: Bool, +i: P.U64, +cmds: List<&2, PathCmd>, +has_subpath: Bool, +total: P.U64) -> P.U64:
+@unsafe def count_path_segments.while_1(_fuel_1: Nat, _cond: Bool, +i: P.U64, +cmds: List<&2, PathCmd>, +has_subpath: Bool, +total: P.U64) -> P.U64:
   match _fuel_1 _cond:
     case 0n _:
       count_path_segments.while_exit_2(i, cmds, has_subpath, total)
     case 1n+_ False{}:
       count_path_segments.while_exit_2(i, cmds, has_subpath, total)
     case 1n+_fuel_1 True{}:
-      _ = count_path_segments.match_3(0, has_subpath, total)
-      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      count_path_segments.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, has_subpath, total)
+      count_path_segments.match_3(P.List.get_or(PathCmd, cmds, U32.to_nat(P.U64.to_u32(i)), {PathCmd.MoveTo{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}} : PathCmd}), has_subpath, i, cmds, _fuel_1, total)
 
 def count_path_segments(+cmds: List<&2, PathCmd>) -> P.U64:
   +total = {P.U64{0, 0} : P.U64}
@@ -259,52 +266,51 @@ def draw_cubic_segs(+canvas: M_canvas.Canvas, +x0: P.I32, +y0: P.I32, +c1x: P.I3
   +k = {P.I64{0, 1} : P.I64}
   draw_cubic_segs.while_14(U32.to_nat(65536), P.I64.is_le(k, CUBIC_STEPS()), k, x3, x0, c1x, c2x, y3, y0, c1y, c2y, canvas, px, py, idx, cfg)
 
-def step_path_cmd.if_19(cond: Bool, +canvas: M_canvas.Canvas, +cur: PathCursor, +cfg: StrokeCfg) -> PathCursor:
+def step_path_cmd.if_19(cond: Bool, +canvas: M_canvas.Canvas, +cur: PathCursor, +x: P.I32, +y: P.I32, +cfg: StrokeCfg) -> PathCursor:
   match cond:
     case True{}:
       _ = emit_segment(canvas, PathCursor.get_cur_x(cur), PathCursor.get_cur_y(cur), x, y, PathCursor.get_idx(cur), cfg)
-      Unit{}
+      cur
     case False{}:
-      Unit{}
+      cur
 
-def step_path_cmd.if_20(cond: Bool, +cur: PathCursor, +canvas: M_canvas.Canvas, +cfg: StrokeCfg) -> PathCursor:
+def step_path_cmd.if_20(cond: Bool, +cur: PathCursor, +canvas: M_canvas.Canvas, +cx: P.I32, +cy: P.I32, +x: P.I32, +y: P.I32, +cfg: StrokeCfg) -> PathCursor:
   match cond:
     case True{}:
-      Unit{}
+      cur
     case False{}:
-      Unit{}
+      cur
 
-def step_path_cmd.if_21(cond: Bool, +cur: PathCursor, +canvas: M_canvas.Canvas, +cfg: StrokeCfg) -> PathCursor:
+def step_path_cmd.if_21(cond: Bool, +cur: PathCursor, +canvas: M_canvas.Canvas, +c1x: P.I32, +c1y: P.I32, +c2x: P.I32, +c2y: P.I32, +x: P.I32, +y: P.I32, +cfg: StrokeCfg) -> PathCursor:
   match cond:
     case True{}:
-      Unit{}
+      cur
     case False{}:
-      Unit{}
+      cur
 
 def step_path_cmd.if_22(cond: Bool, +canvas: M_canvas.Canvas, +cur: PathCursor, +cfg: StrokeCfg) -> PathCursor:
   match cond:
     case True{}:
       _ = emit_segment(canvas, PathCursor.get_cur_x(cur), PathCursor.get_cur_y(cur), PathCursor.get_start_x(cur), PathCursor.get_start_y(cur), PathCursor.get_idx(cur), cfg)
-      Unit{}
+      cur
     case False{}:
-      Unit{}
+      cur
 
 def step_path_cmd.match_18(+scrut: PathCmd, +cur: PathCursor, +canvas: M_canvas.Canvas, +cfg: StrokeCfg) -> PathCursor:
   match scrut:
     case PathCmd.MoveTo{+x, +y}:
-      Unit{}
+      cur
     case PathCmd.LineTo{+x, +y}:
-      step_path_cmd.if_19(PathCursor.get_has_subpath(cur), canvas, cur, cfg)
+      step_path_cmd.if_19(PathCursor.get_has_subpath(cur), canvas, cur, x, y, cfg)
     case PathCmd.QuadTo{+cx, +cy, +x, +y}:
-      step_path_cmd.if_20(PathCursor.get_has_subpath(cur), cur, canvas, cfg)
+      step_path_cmd.if_20(PathCursor.get_has_subpath(cur), cur, canvas, cx, cy, x, y, cfg)
     case PathCmd.CubicTo{+c1x, +c1y, +c2x, +c2y, +x, +y}:
-      step_path_cmd.if_21(PathCursor.get_has_subpath(cur), cur, canvas, cfg)
+      step_path_cmd.if_21(PathCursor.get_has_subpath(cur), cur, canvas, c1x, c1y, c2x, c2y, x, y, cfg)
     case PathCmd.Close{}:
       step_path_cmd.if_22(PathCursor.get_has_subpath(cur), canvas, cur, cfg)
 
 def step_path_cmd(+canvas: M_canvas.Canvas, +cur: PathCursor, +cmd: PathCmd, +cfg: StrokeCfg) -> PathCursor:
-  _ = step_path_cmd.match_18(cmd, cur, canvas, cfg)
-  cur
+  step_path_cmd.match_18(cmd, cur, canvas, cfg)
 
 def draw_path_stroke.while_exit_26(+i: P.U64, +cmds: List<&2, PathCmd>, +cur: PathCursor, +canvas: M_canvas.Canvas, +cfg: StrokeCfg) -> Unit:
   Unit{}
@@ -316,7 +322,7 @@ def draw_path_stroke.while_25(_fuel_25: Nat, _cond: Bool, +i: P.U64, +cmds: List
     case 1n+_ False{}:
       draw_path_stroke.while_exit_26(i, cmds, cur, canvas, cfg)
     case 1n+_fuel_25 True{}:
-      +cur = step_path_cmd(canvas, cur, 0, cfg)
+      +cur = step_path_cmd(canvas, cur, P.List.get_or(PathCmd, cmds, U32.to_nat(P.U64.to_u32(i)), {PathCmd.MoveTo{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}} : PathCmd}), cfg)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       draw_path_stroke.while_25(_fuel_25, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, cur, canvas, cfg)
 
@@ -327,8 +333,8 @@ def draw_path_stroke.if_24(cond: Bool, +total_segs: P.U64, +p: P.I64, +thickness
     case False{}:
       +scaled = P.I64.mul(P.I64.from_u64(total_segs), p)
       +full_segs = P.I64.to_u64(P.I64.div(scaled, C_remotion_animate_fixed.SCALE()))
-      +cfg = StrokeCfg{thickness, color, full_segs, P.I64.sub(scaled, P.I64.mul(P.I64.from_u64(full_segs), C_remotion_animate_fixed.SCALE()))}
-      +cur = PathCursor{P.I32.from_u32(0), P.I32.from_u32(0), P.I32.from_u32(0), P.I32.from_u32(0), {False{} : Bool}, {P.U64{0, 0} : P.U64}}
+      +cfg = {StrokeCfg{thickness, color, full_segs, P.I64.sub(scaled, P.I64.mul(P.I64.from_u64(full_segs), C_remotion_animate_fixed.SCALE()))} : StrokeCfg}
+      +cur = {PathCursor{P.I32.from_u32(0), P.I32.from_u32(0), P.I32.from_u32(0), P.I32.from_u32(0), {False{} : Bool}, {P.U64{0, 0} : P.U64}} : PathCursor}
       +i = {P.U64{0, 0} : P.U64}
       draw_path_stroke.while_25(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(PathCmd, cmds))), i, cmds, cur, canvas, cfg)
 

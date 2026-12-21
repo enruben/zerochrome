@@ -35,16 +35,16 @@ def VEL_EPSILON() -> P.I64:
   {P.I64{0, 1310} : P.I64}
 
 def SpringConfig.default_config() -> SpringConfig:
-  SpringConfig{P.I64.mul({P.I64{0, 10} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 100} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {False{} : Bool}}
+  {SpringConfig{P.I64.mul({P.I64{0, 10} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 100} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {False{} : Bool}} : SpringConfig}
 
 def SpringConfig.snappy() -> SpringConfig:
-  SpringConfig{P.I64.mul({P.I64{0, 14} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 180} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {False{} : Bool}}
+  {SpringConfig{P.I64.mul({P.I64{0, 14} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 180} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {False{} : Bool}} : SpringConfig}
 
 def SpringConfig.bouncy() -> SpringConfig:
-  SpringConfig{P.I64.mul({P.I64{0, 8} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 140} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {False{} : Bool}}
+  {SpringConfig{P.I64.mul({P.I64{0, 8} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 140} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {False{} : Bool}} : SpringConfig}
 
 def SpringConfig.smooth() -> SpringConfig:
-  SpringConfig{P.I64.mul({P.I64{0, 20} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 100} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {True{} : Bool}}
+  {SpringConfig{P.I64.mul({P.I64{0, 20} : P.I64}, M_fixed.SCALE()), P.I64.mul({P.I64{0, 100} : P.I64}, M_fixed.SCALE()), M_fixed.SCALE(), {True{} : Bool}} : SpringConfig}
 
 def abs_i64.if_1(cond: Bool, +x: P.I64) -> P.I64:
   match cond:

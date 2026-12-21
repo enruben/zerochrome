@@ -101,45 +101,50 @@ def bez_slope(+t: P.I64, +a1: P.I64, +a2: P.I64) -> P.I64:
   +c = P.I64.mul({P.I64{0, 3} : P.I64}, a1)
   P.I64.add(P.I64.add(P.I64.mul({P.I64{0, 3} : P.I64}, M_m4math.mul_q24(a, M_m4math.mul_q24(t, t))), P.I64.mul({P.I64{0, 2} : P.I64}, M_m4math.mul_q24(b, t))), c)
 
-def bez_samples.if_3(cond: Bool, +s: List<&2, U32>) -> List<&2, P.I64>:
+def bez_samples.if_3(cond: Bool, +s: List<&2, P.I64>) -> List<&2, P.I64>:
   match cond:
     case True{}:
+      +s = P.List.set_at(P.I64, s, U32.to_nat({10 : U32}), P.List.get_i64(s, {9 : U32}))
       s
     case False{}:
       s
 
-def bez_samples.while_exit_2(+i: P.U64, +x1: P.I64, +x2: P.I64, +s: List<&2, U32>) -> List<&2, P.I64>:
-  bez_samples.if_3(U32.is_lt(P.List.get_u32(s, {10 : U32}), P.List.get_u32(s, {9 : U32})), s)
+def bez_samples.while_exit_2(+i: P.U64, +x1: P.I64, +x2: P.I64, +s: List<&2, P.I64>) -> List<&2, P.I64>:
+  bez_samples.if_3(P.I64.is_lt(P.List.get_i64(s, {10 : U32}), P.List.get_i64(s, {9 : U32})), s)
 
-@unsafe def bez_samples.if_5(cond: Bool, +s: List<&2, U32>, +i: P.U64, +_fuel_1: Nat, +x1: P.I64, +x2: P.I64, +v: P.I64) -> List<&2, P.I64>:
+@unsafe def bez_samples.if_5(cond: Bool, +s: List<&2, P.I64>, +i: P.U64, +_fuel_1: Nat, +x1: P.I64, +x2: P.I64, +v: P.I64) -> List<&2, P.I64>:
   match cond:
     case True{}:
+      +s = P.List.set_at(P.I64, s, U32.to_nat(P.U64.to_u32(i)), P.List.get_i64(s, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64}))))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       bez_samples.while_1(_fuel_1, P.U64.is_lt(i, {P.U64{0, 10} : P.U64}), i, x1, x2, s)
     case False{}:
+      +s = P.List.set_at(P.I64, s, U32.to_nat(P.U64.to_u32(i)), v)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       bez_samples.while_1(_fuel_1, P.U64.is_lt(i, {P.U64{0, 10} : P.U64}), i, x1, x2, s)
 
-@unsafe def bez_samples.if_6(cond: Bool, +s: List<&2, U32>, +i: P.U64, +_fuel_1: Nat, +x1: P.I64, +x2: P.I64, +v: P.I64) -> List<&2, P.I64>:
+@unsafe def bez_samples.if_6(cond: Bool, +s: List<&2, P.I64>, +i: P.U64, +_fuel_1: Nat, +x1: P.I64, +x2: P.I64, +v: P.I64) -> List<&2, P.I64>:
   match cond:
     case True{}:
+      +s = P.List.set_at(P.I64, s, U32.to_nat(P.U64.to_u32(i)), P.List.get_i64(s, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64}))))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       bez_samples.while_1(_fuel_1, P.U64.is_lt(i, {P.U64{0, 10} : P.U64}), i, x1, x2, s)
     case False{}:
+      +s = P.List.set_at(P.I64, s, U32.to_nat(P.U64.to_u32(i)), v)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       bez_samples.while_1(_fuel_1, P.U64.is_lt(i, {P.U64{0, 10} : P.U64}), i, x1, x2, s)
 
-def bez_samples.if_4(cond: Bool, +ti: P.I64, +x1: P.I64, +x2: P.I64, +s: List<&2, U32>, +i: P.U64, +_fuel_1: Nat) -> List<&2, P.I64>:
+def bez_samples.if_4(cond: Bool, +ti: P.I64, +x1: P.I64, +x2: P.I64, +s: List<&2, P.I64>, +i: P.U64, +_fuel_1: Nat) -> List<&2, P.I64>:
   match cond:
     case True{}:
       +ti = M_m4math.ONE_Q24()
       +v = bez_calc(ti, x1, x2)
-      bez_samples.if_5(P.I64.is_lt(v, P.List.get_u32(s, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64})))), s, i, _fuel_1, x1, x2, v)
+      bez_samples.if_5(P.I64.is_lt(v, P.List.get_i64(s, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64})))), s, i, _fuel_1, x1, x2, v)
     case False{}:
       +v = bez_calc(ti, x1, x2)
-      bez_samples.if_6(P.I64.is_lt(v, P.List.get_u32(s, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64})))), s, i, _fuel_1, x1, x2, v)
+      bez_samples.if_6(P.I64.is_lt(v, P.List.get_i64(s, P.U64.to_u32(P.U64.sub(i, {P.U64{0, 1} : P.U64})))), s, i, _fuel_1, x1, x2, v)
 
-@unsafe def bez_samples.while_1(_fuel_1: Nat, _cond: Bool, +i: P.U64, +x1: P.I64, +x2: P.I64, +s: List<&2, U32>) -> List<&2, P.I64>:
+@unsafe def bez_samples.while_1(_fuel_1: Nat, _cond: Bool, +i: P.U64, +x1: P.I64, +x2: P.I64, +s: List<&2, P.I64>) -> List<&2, P.I64>:
   match _fuel_1 _cond:
     case 0n _:
       bez_samples.while_exit_2(i, x1, x2, s)
@@ -150,7 +155,9 @@ def bez_samples.if_4(cond: Bool, +ti: P.I64, +x1: P.I64, +x2: P.I64, +s: List<&2
       bez_samples.if_4(P.I64.is_gt(ti, M_m4math.ONE_Q24()), ti, x1, x2, s, i, _fuel_1)
 
 def bez_samples(+x1: P.I64, +x2: P.I64) -> List<&2, P.I64>:
-  +s = P.List.repeat(U32, {11 : U32}, {0 : U32})
+  +s = P.List.repeat(P.I64, {11 : U32}, {P.I64{0, 0} : P.I64})
+  +s = P.List.set_at(P.I64, s, U32.to_nat({0 : U32}), {P.I64{0, 0} : P.I64})
+  +s = P.List.set_at(P.I64, s, U32.to_nat({10 : U32}), M_m4math.ONE_Q24())
   +i = {P.U64{0, 1} : P.U64}
   bez_samples.while_1(U32.to_nat(65536), P.U64.is_lt(i, {P.U64{0, 10} : P.U64}), i, x1, x2, s)
 

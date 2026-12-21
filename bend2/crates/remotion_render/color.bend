@@ -33,13 +33,13 @@ type BlendMode is Data:
   BlendMode.Overlay{}
 
 def Rgba.rgb(+r: U32, +g: U32, +b: U32) -> Rgba:
-  Rgba{r, g, b, {255 : U32}}
+  {Rgba{r, g, b, {255 : U32}} : Rgba}
 
 def Rgba.rgba(+r: U32, +g: U32, +b: U32, +a: U32) -> Rgba:
-  Rgba{r, g, b, a}
+  {Rgba{r, g, b, a} : Rgba}
 
 def Rgba.with_alpha(+self: Rgba, +a: U32) -> Rgba:
-  Rgba{Rgba.get_r(self), Rgba.get_g(self), Rgba.get_b(self), a}
+  {Rgba{Rgba.get_r(self), Rgba.get_g(self), Rgba.get_b(self), a} : Rgba}
 
 def blend_u8(+dst: U32, +src: U32, +alpha: U32) -> U32:
   +a = alpha
@@ -83,12 +83,12 @@ def source_over.if_4(cond: Bool, +src: Rgba, +sa: U32, +dst: Rgba, +da_scaled: U
       +r = ((((Rgba.get_r(src) * sa : U32) + (Rgba.get_r(dst) * da_scaled : U32) : U32) + (out_a / {2 : U32} : U32) : U32) / out_a : U32)
       +g = ((((Rgba.get_g(src) * sa : U32) + (Rgba.get_g(dst) * da_scaled : U32) : U32) + (out_a / {2 : U32} : U32) : U32) / out_a : U32)
       +b = ((((Rgba.get_b(src) * sa : U32) + (Rgba.get_b(dst) * da_scaled : U32) : U32) + (out_a / {2 : U32} : U32) : U32) / out_a : U32)
-      Rgba{source_over.if_5(U32.is_gt(r, {255 : U32}), r), source_over.if_6(U32.is_gt(g, {255 : U32}), g), source_over.if_7(U32.is_gt(b, {255 : U32}), b), source_over.if_8(U32.is_gt(out_a, {255 : U32}), out_a)}
+      {Rgba{source_over.if_5(U32.is_gt(r, {255 : U32}), r), source_over.if_6(U32.is_gt(g, {255 : U32}), g), source_over.if_7(U32.is_gt(b, {255 : U32}), b), source_over.if_8(U32.is_gt(out_a, {255 : U32}), out_a)} : Rgba}
 
 def source_over.if_3(cond: Bool, +dst: Rgba, +src: Rgba) -> Rgba:
   match cond:
     case True{}:
-      Rgba{blend_u8(Rgba.get_r(dst), Rgba.get_r(src), Rgba.get_a(src)), blend_u8(Rgba.get_g(dst), Rgba.get_g(src), Rgba.get_a(src)), blend_u8(Rgba.get_b(dst), Rgba.get_b(src), Rgba.get_a(src)), {255 : U32}}
+      {Rgba{blend_u8(Rgba.get_r(dst), Rgba.get_r(src), Rgba.get_a(src)), blend_u8(Rgba.get_g(dst), Rgba.get_g(src), Rgba.get_a(src)), blend_u8(Rgba.get_b(dst), Rgba.get_b(src), Rgba.get_a(src)), {255 : U32}} : Rgba}
     case False{}:
       +sa = Rgba.get_a(src)
       +da = Rgba.get_a(dst)
@@ -116,7 +116,7 @@ def source_over(+dst: Rgba, +src: Rgba) -> Rgba:
 def lerp_color.unpack_9(tup: P.Tup4<U32, U32, U32, U32>) -> Rgba:
   match tup:
     case P.Tup4{+r, +g, +bl, +al}:
-      Rgba{r, g, bl, al}
+      {Rgba{r, g, bl, al} : Rgba}
 
 def lerp_color(+a: Rgba, +b: Rgba, +t_q16: P.I64) -> Rgba:
   lerp_color.unpack_9(C_remotion_animate_interpolate.interpolate_rgba(Rgba.get_r(a), Rgba.get_g(a), Rgba.get_b(a), Rgba.get_a(a), Rgba.get_r(b), Rgba.get_g(b), Rgba.get_b(b), Rgba.get_a(b), t_q16))
@@ -180,9 +180,9 @@ def blend_mode.if_16(cond: Bool, +dst: Rgba, +src: Rgba) -> U32:
 def blend_mode.if_17(cond: Bool, +mr: U32, +mg: U32, +mb: U32, +out_a: U32, +dst: Rgba, +src: Rgba) -> Rgba:
   match cond:
     case True{}:
-      Rgba{mr, mg, mb, out_a}
+      {Rgba{mr, mg, mb, out_a} : Rgba}
     case False{}:
-      Rgba{blend_u8(Rgba.get_r(dst), mr, Rgba.get_a(src)), blend_u8(Rgba.get_g(dst), mg, Rgba.get_a(src)), blend_u8(Rgba.get_b(dst), mb, Rgba.get_a(src)), out_a}
+      {Rgba{blend_u8(Rgba.get_r(dst), mr, Rgba.get_a(src)), blend_u8(Rgba.get_g(dst), mg, Rgba.get_a(src)), blend_u8(Rgba.get_b(dst), mb, Rgba.get_a(src)), out_a} : Rgba}
 
 def blend_mode.if_15(cond: Bool, +dst: Rgba, +src: Rgba, +mode: BlendMode) -> Rgba:
   match cond:

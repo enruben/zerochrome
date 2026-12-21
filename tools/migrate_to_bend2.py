@@ -725,6 +725,31 @@ class Parser:
 # 3. Bend2 Code Generator
 # ============================================================================
 
+def int_suffix_ty(s):
+    s = s.replace("_", "")
+    for suf, bty in (("i64", "P.I64"), ("isize", "P.I64"), ("u64", "P.U64"), ("usize", "P.U64"),
+                     ("i32", "P.I32"), ("i16", "P.I32"), ("i8", "P.I32"),
+                     ("u32", "U32"), ("u16", "U32"), ("u8", "U32")):
+        if s.endswith(suf):
+            return bty
+    return None
+
+def split_top_commas(s):
+    parts, depth, cur = [], 0, []
+    for ch in s:
+        if ch == "<":
+            depth += 1
+        elif ch == ">":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(ch)
+    if cur:
+        parts.append("".join(cur).strip())
+    return parts
+
 def parse_int_val(s):
     s = s.replace("_", "")
     m = re.match(r"^(0x[0-9a-fA-F]+|0b[01]+|[0-9]+)", s)
@@ -752,10 +777,11 @@ def emit_int_const(val, bty):
 
 
 class BendGen:
-    def __init__(self, crate_name, mod_name, rel_prim_path):
+    def __init__(self, crate_name, mod_name, rel_prim_path, crate_sym_index=None):
         self.crate_name = crate_name
         self.mod_name = mod_name
         self.rel_prim_path = rel_prim_path
+        self.crate_sym_index = crate_sym_index or {}
         self.imports = []
         self.imported_syms = {}
         self.structs = {}
@@ -801,7 +827,8 @@ class BendGen:
             elem = self.map_type(ty[1])
             return f"List<&2, {elem}>" if self.is_data_type(elem) else "P.Buf"
         if kind == "mut_slice":
-            return "P.Buf"
+            elem = self.map_type(ty[1])
+            return f"List<&2, {elem}>" if self.is_data_type(elem) else "P.Buf"
         if kind in ("ref", "ref_mut", "val"):
             inner = ty[1]
             if isinstance(inner, str):
@@ -853,6 +880,18 @@ class BendGen:
                     self.imported_syms[local] = f"{alias}.{orig}"
             elif isinstance(last, str):
                 self.imported_syms[last] = f"{alias}.{last}"
+        elif clean[0].startswith("remotion_") and len(clean) == 2:
+            other_crate = clean[0]
+            last = clean[1]
+            pairs = last[1] if (isinstance(last, tuple) and last[0] == "group") else ([(last, last)] if isinstance(last, str) else [])
+            for orig, local in pairs:
+                target_mod = self.crate_sym_index.get((other_crate, orig))
+                if target_mod:
+                    alias = f"C_{other_crate}_{target_mod}"
+                    imp_path = f"../{other_crate}/{target_mod}.bend"
+                    if (imp_path, alias) not in self.imports:
+                        self.imports.append((imp_path, alias))
+                    self.imported_syms[local] = f"{alias}.{orig}"
 
     def generate(self, items, external_sigs=None):
         self.external_sigs = external_sigs or {}
@@ -971,9 +1010,16 @@ class BendGen:
             env[pname] = bty
             prefix = "+" if self.is_data_type(bty) else ""
             pstrs.append(f"{prefix}{pname}: {bty}")
+        defs_start = len(self.top_defs)
         body_lines = self.gen_block_lines(body, env, rbty)
         indented = "\n".join("  " + ln for ln in body_lines)
-        self.top_defs.append(f"def {fname}({', '.join(pstrs)}) -> {rbty}:\n{indented}\n")
+        self_rec = (f"{fname}(" in indented) or any(f"{fname}(" in d for d in self.top_defs[defs_start:])
+        if self_rec:
+            for idx in range(defs_start, len(self.top_defs)):
+                if f"{fname}(" in self.top_defs[idx] and not self.top_defs[idx].startswith("@unsafe "):
+                    self.top_defs[idx] = "@unsafe " + self.top_defs[idx]
+        u_pref = "@unsafe " if self_rec else ""
+        self.top_defs.append(f"{u_pref}def {fname}({', '.join(pstrs)}) -> {rbty}:\n{indented}\n")
 
     def topo_sort_fns(self, all_fns, fn_map):
         fn_set = set(all_fns)
@@ -1031,6 +1077,19 @@ class BendGen:
                 if nm in env and nm not in seen:
                     seen.add(nm)
                     used.append((nm, env[nm]))
+            elif k == "continue" and getattr(self, "loop_cont_stack", None):
+                _, c_fuel, c_cond, c_vars = self.loop_cont_stack[-1]
+                for nm in [c_fuel] + list(c_vars):
+                    if nm in env and nm not in seen:
+                        seen.add(nm)
+                        used.append((nm, env[nm]))
+                walk(c_cond)
+            elif k == "break" and getattr(self, "loop_exit_stack", None):
+                _, e_vars = self.loop_exit_stack[-1]
+                for nm in e_vars:
+                    if nm in env and nm not in seen:
+                        seen.add(nm)
+                        used.append((nm, env[nm]))
             else:
                 for ch in n[1:]:
                     if isinstance(ch, tuple):
@@ -1049,7 +1108,8 @@ class BendGen:
         if not stmts:
             if tail is None:
                 return ["Unit{}"]
-            code, _ = self.gen_expr(tail, env, expected_ty=ret_ty)
+            code, cty = self.gen_expr(tail, env, expected_ty=ret_ty)
+            code = self.emit_cast(code, cty, ret_ty)
             return [code]
 
         st = stmts[0]
@@ -1057,9 +1117,29 @@ class BendGen:
         sk = st[0]
 
         if sk == "let":
-            _, _, pat, ty, val = st
+            _, is_mut, pat, ty, val = st
+            if val[0] in ("if", "match") and self.has_return(val):
+                def bind_branch(b):
+                    if self.block_always_returns(b):
+                        return b
+                    if b is not None and b[0] == "if" and self.has_return(b):
+                        return ("block", [("let", is_mut, pat, ty, b)] + rest, tail)
+                    if b is not None and b[0] == "block" and b[2] is not None:
+                        return ("block", list(b[1]) + [("let", is_mut, pat, ty, b[2])] + rest, tail)
+                    return ("block", [("let", is_mut, pat, ty, b)] + rest, tail)
+                if val[0] == "if":
+                    _, cond, tb, eb = val
+                    cond_code, _ = self.gen_expr(cond, env, expected_ty="Bool")
+                    return [self.emit_if_helper(cond_code, bind_branch(tb), bind_branch(eb), env, ret_ty)]
+                else:
+                    _, scrut, arms = val
+                    new_arms = [(p, bind_branch(b)) for p, b in arms]
+                    code, _ = self.gen_match(("match", scrut, new_arms), env, expected_ty=ret_ty)
+                    return [code]
             exp_ty = self.map_type(ty) if ty is not None else None
             vcode, vty = self.gen_expr(val, env, expected_ty=exp_ty)
+            if exp_ty is not None:
+                vcode = self.emit_cast(vcode, vty, exp_ty)
             actual_ty = exp_ty or vty
             if pat[0] == "var":
                 vname = pat[1]
@@ -1070,7 +1150,7 @@ class BendGen:
             else:
                 names = pat[1]
                 if actual_ty.startswith("P.Tup") and "<" in actual_ty:
-                    vparts = [s.strip() for s in actual_ty[actual_ty.index("<")+1:-1].split(",")]
+                    vparts = split_top_commas(actual_ty[actual_ty.index("<")+1:-1])
                 elif " & " in actual_ty:
                     vparts = [s.strip("() ") for s in actual_ty.split(" & ")]
                 else:
@@ -1109,19 +1189,36 @@ class BendGen:
                 vname = lhs[1]
                 vty = env.get(vname, "U32")
                 if op == "=":
-                    rcode, _ = self.gen_expr(rhs, env, expected_ty=vty)
+                    rcode, rty = self.gen_expr(rhs, env, expected_ty=vty)
                 else:
                     bin_op = op[:-1]
-                    rcode, _ = self.gen_expr(("bin", bin_op, lhs, rhs), env, expected_ty=vty)
+                    rcode, rty = self.gen_expr(("bin", bin_op, lhs, rhs), env, expected_ty=vty)
+                rcode = self.emit_cast(rcode, rty, vty)
                 prefix = "+" if self.is_data_type(vty) else ""
                 rest_lines = self.gen_stmts_lines(rest, tail, env, ret_ty)
                 return [f"{prefix}{vname} = {rcode}"] + rest_lines
+            if lhs[0] == "index" and lhs[1][0] == "ident":
+                vname = lhs[1][1]
+                aty = env.get(vname, "")
+                if aty.startswith("List<&2, "):
+                    elem = aty[len("List<&2, "):-1]
+                    ic, ity = self.gen_expr(lhs[2], env)
+                    i_u32 = self.emit_cast(ic, ity, "U32")
+                    if op == "=":
+                        rcode, rty = self.gen_expr(rhs, env, expected_ty=elem)
+                    else:
+                        bin_op = op[:-1]
+                        rcode, rty = self.gen_expr(("bin", bin_op, lhs, rhs), env, expected_ty=elem)
+                    rcode = self.emit_cast(rcode, rty, elem)
+                    rest_lines = self.gen_stmts_lines(rest, tail, env, ret_ty)
+                    return [f"+{vname} = P.List.set_at({elem}, {vname}, U32.to_nat({i_u32}), {rcode})"] + rest_lines
             return self.gen_stmts_lines(rest, tail, env, ret_ty)
 
         if sk == "return":
             if st[1] is None:
                 return ["Unit{}"]
-            code, _ = self.gen_expr(st[1], env, expected_ty=ret_ty)
+            code, cty = self.gen_expr(st[1], env, expected_ty=ret_ty)
+            code = self.emit_cast(code, cty, ret_ty)
             return [code]
 
         if sk == "expr":
@@ -1149,20 +1246,19 @@ class BendGen:
                     return [self.emit_if_helper(cond_code, append_cont(then_b), append_cont(else_b), env, ret_ty)]
             if e[0] == "match":
                 _, scrut, arms = e
-                has_ret = any(self.node_returns(b) for _, b in arms)
-                if has_ret and (rest or tail is not None):
-                    new_arms = []
-                    for pat, b in arms:
-                        if self.node_returns(b):
-                            new_arms.append((pat, b))
-                        else:
-                            new_arms.append((pat, ("block", rest, tail)))
+                if rest or tail is not None:
+                    def append_arm_cont(b):
+                        if self.block_always_returns(b):
+                            return b
+                        if b[0] == "block":
+                            bst = list(b[1]) + ([("expr", b[2])] if b[2] is not None else []) + rest
+                            return ("block", bst, tail)
+                        return ("block", [("expr", b)] + rest, tail)
+                    new_arms = [(pat, append_arm_cont(b)) for pat, b in arms]
                     code, _ = self.gen_match(("match", scrut, new_arms), env, expected_ty=ret_ty)
                     return [code]
                 code, _ = self.gen_match(e, env, expected_ty=ret_ty)
-                if not rest and tail is None:
-                    return [code]
-                return [f"_ = {code}"] + self.gen_stmts_lines(rest, tail, env, ret_ty)
+                return [code]
             code, _ = self.gen_expr(e, env)
             if not rest and tail is None:
                 return [code]
@@ -1218,22 +1314,17 @@ class BendGen:
             recurse_call = ("while_rec", loop_name, cond, ("ident", fuel_var), [("ident", n) for n, _ in fv_all])
             loop_env = dict(sub_env)
             loop_env[fuel_var] = "Nat"
-            # Check if body contains nested helpers that call loop_name (break/if inside while)
-            # If body has break/continue inside an if, mark loop @unsafe only if needed;
-            # Actually break calls exit_name (already emitted ABOVE!), so break needs ZERO @unsafe!
-            # Only if an if/match inside body calls loop_name directly does it need @unsafe.
+            defs_start = len(self.top_defs)
             t_lines = self.gen_stmts_lines(body_stmts, recurse_call, loop_env, ret_ty)
             self.loop_exit_stack.pop()
             self.loop_cont_stack.pop()
 
             t_str = "\n".join("      " + l for l in t_lines)
             loop_pstrs = [f"{fuel_var}: Nat", "_cond: Bool"] + pstrs
-            # Check if any helper emitted during body calls loop_name (self-recursion via helper)
-            needs_unsafe = any(loop_name in d for d in self.top_defs[-12:])
+            needs_unsafe = any(loop_name in d for d in self.top_defs[defs_start:])
             u_pref = "@unsafe " if needs_unsafe else ""
             if needs_unsafe:
-                # Mark those helpers @unsafe too
-                for idx in range(max(0, len(self.top_defs) - 12), len(self.top_defs)):
+                for idx in range(defs_start, len(self.top_defs)):
                     if loop_name in self.top_defs[idx] and not self.top_defs[idx].startswith("@unsafe "):
                         self.top_defs[idx] = "@unsafe " + self.top_defs[idx]
             self.top_defs.append(
@@ -1271,6 +1362,20 @@ class BendGen:
             return all(self.block_always_returns(b) for _, b in node[2])
         return False
 
+    def has_return(self, node):
+        if not isinstance(node, tuple):
+            return False
+        if node[0] in ("return", "return_expr"):
+            return True
+        for ch in node[1:]:
+            if isinstance(ch, tuple) and self.has_return(ch):
+                return True
+            if isinstance(ch, list):
+                for x in ch:
+                    if isinstance(x, tuple) and self.has_return(x):
+                        return True
+        return False
+
     def node_returns(self, node):
         if node is None:
             return False
@@ -1304,15 +1409,25 @@ class BendGen:
         if node[0] == "block":
             return self.gen_block_lines(node, env, ret_ty)
         if node[0] == "return_expr":
-            c, _ = self.gen_expr(node[1], env, expected_ty=ret_ty)
-            return [c]
-        c, _ = self.gen_expr(node, env, expected_ty=ret_ty)
-        return [c]
+            c, cty = self.gen_expr(node[1], env, expected_ty=ret_ty)
+            return [self.emit_cast(c, cty, ret_ty)]
+        c, cty = self.gen_expr(node, env, expected_ty=ret_ty)
+        return [self.emit_cast(c, cty, ret_ty)]
 
     def gen_match(self, node, env, expected_ty=None):
         _, scrut, arms = node
         scode, sty = self.gen_expr(scrut, env)
-        ret_ty = expected_ty or "U32"
+        ret_ty = expected_ty
+        if ret_ty is None:
+            for pat, body in arms:
+                _, pb = self.gen_pattern(pat, sty)
+                aenv = dict(env)
+                aenv.update(pb)
+                t = self.infer_branch_ty(body, aenv)
+                if t:
+                    ret_ty = t
+                    break
+        ret_ty = ret_ty or "U32"
         fv = self.collect_free_vars(("arms", arms), env)
         hname = self.fresh_helper("match")
         spref = "+" if self.is_data_type(sty) else ""
@@ -1353,19 +1468,41 @@ class BendGen:
             if nm in ("Ok", "Err") and len(sub) == 1:
                 bn = "Done" if nm == "Ok" else "Fail"
                 v = sub[0][1] if sub[0][0] == "path_pat" else "_"
-                return (f"{bn}{{+{v}}}" if v != "_" else f"{bn}{{_}}"), ({v: "U32"} if v != "_" else {})
+                inner_ty = "U32"
+                if sty.startswith("Result<") and sty.endswith(">"):
+                    rparts = split_top_commas(sty[len("Result<"):-1])
+                    if len(rparts) == 4:
+                        inner_ty = rparts[3] if nm == "Ok" else rparts[2]
+                pref = "+" if self.is_data_type(inner_ty) else ""
+                return (f"{bn}{{{pref}{v}}}" if v != "_" else f"{bn}{{_}}"), ({v: inner_ty} if v != "_" else {})
             if nm == "Some" and len(sub) == 1:
                 v = sub[0][1] if sub[0][0] == "path_pat" else "_"
-                return f"Some{{+{v}}}" if v != "_" else "Some{_}", ({v: "U32"} if v != "_" else {})
+                inner_ty = "U32"
+                if sty.startswith("Maybe<&2, ") and sty.endswith(">"):
+                    inner_ty = sty[len("Maybe<&2, "):-1]
+                pref = "+" if self.is_data_type(inner_ty) else ""
+                return (f"Some{{{pref}{v}}}" if v != "_" else "Some{_}"), ({v: inner_ty} if v != "_" else {})
             parts = nm.split("::")
-            cname = f"{self.imported_syms.get(parts[0], parts[0])}.{parts[1]}" if len(parts) == 2 else nm
+            ename = self.imported_syms.get(parts[0], parts[0]) if len(parts) == 2 else sty
+            vname = parts[1] if len(parts) == 2 else nm
+            cname = f"{ename}.{vname}" if len(parts) == 2 else nm
+            vfields = []
+            if ename in self.enums:
+                for vn, vf in self.enums[ename]:
+                    if vn == vname:
+                        vfields = vf
+                        break
             sstrs = []
-            for sp in sub:
+            bindings = {}
+            for idx, sp in enumerate(sub):
                 if sp[0] == "path_pat":
-                    sstrs.append(f"+{sp[1]}")
+                    ft = vfields[idx][1] if idx < len(vfields) else "U32"
+                    pref = "+" if self.is_data_type(ft) else ""
+                    sstrs.append(f"{pref}{sp[1]}")
+                    bindings[sp[1]] = ft
                 else:
                     sstrs.append("_")
-            return f"{cname}{{{', '.join(sstrs)}}}", {}
+            return f"{cname}{{{', '.join(sstrs)}}}", bindings
         return "_", {}
 
     def gen_expr(self, node, env, expected_ty=None):
@@ -1399,7 +1536,7 @@ class BendGen:
             res = f"{{Nil{{}} : List<&2, {elem_ty}>}}"
             for c in reversed(ecodes):
                 res = f"Con{{{c}, {res}}}"
-            return res, f"List<&2, {elem_ty}>"
+            return f"{{{res} : List<&2, {elem_ty}>}}", f"List<&2, {elem_ty}>"
 
         if k == "arr_repeat":
             val_n, cnt_n = node[1], node[2]
@@ -1417,13 +1554,17 @@ class BendGen:
             exp_parts = [None] * len(elems)
             if expected_ty and expected_ty.startswith("P.Tup") and "<" in expected_ty:
                 inner = expected_ty[expected_ty.index("<")+1:-1]
-                exp_parts = [s.strip() for s in inner.split(",")]
+                exp_parts = split_top_commas(inner)
             elif expected_ty and " & " in expected_ty:
                 exp_parts = [s.strip("() ") for s in expected_ty.split(" & ")]
             ecodes = []
             etys = []
             for i, el in enumerate(elems):
-                ec, et = self.gen_expr(el, env, expected_ty=exp_parts[i] if i < len(exp_parts) else None)
+                eexp = exp_parts[i] if i < len(exp_parts) else None
+                ec, et = self.gen_expr(el, env, expected_ty=eexp)
+                if eexp is not None:
+                    ec = self.emit_cast(ec, et, eexp)
+                    et = eexp
                 ecodes.append(ec)
                 etys.append(et)
             if len(elems) in (2, 3, 4) and all(self.is_data_type(x) for x in etys):
@@ -1447,13 +1588,14 @@ class BendGen:
 
         if k == "int":
             val = parse_int_val(node[1])
-            ty = expected_ty or "U32"
+            ty = expected_ty or int_suffix_ty(node[1]) or "U32"
             return emit_int_const(val, ty), ty
 
         if k == "ident":
             nm = node[1]
             if nm == "None":
-                return "None{}", expected_ty or "Maybe<&2, U32>"
+                rty = expected_ty or "Maybe<&2, U32>"
+                return f"{{None{{}} : {rty}}}", rty
             if nm in env:
                 return nm, env[nm]
             if nm in self.consts:
@@ -1477,7 +1619,7 @@ class BendGen:
             op, inner = node[1], node[2]
             if op == "-" and inner[0] == "int":
                 val = -parse_int_val(inner[1])
-                ty = expected_ty or "P.I64"
+                ty = expected_ty or int_suffix_ty(inner[1]) or "P.I64"
                 return emit_int_const(val, ty), ty
             ic, ity = self.gen_expr(inner, env, expected_ty=expected_ty)
             if op == "-":
@@ -1509,9 +1651,11 @@ class BendGen:
             op_ty = self.infer_operand_ty(l, r, env, expected_ty if op not in ("==", "!=", "<", "<=", ">", ">=") else None)
             lc, lty = self.gen_expr(l, env, expected_ty=op_ty)
             if op in ("<<", ">>"):
-                rc, _ = self.gen_expr(r, env, expected_ty="U32")
+                rc, rty = self.gen_expr(r, env, expected_ty="U32")
+                rc = self.emit_cast(rc, rty, "U32")
             else:
                 rc, rty = self.gen_expr(r, env, expected_ty=lty)
+                rc = self.emit_cast(rc, rty, lty)
             return self.emit_binop(op, lc, rc, lty)
 
         if k == "index":
@@ -1529,7 +1673,10 @@ class BendGen:
                     return f"P.List.get_i64({ac}, {i_u32})", "P.I64"
                 if elem == "P.U64":
                     return f"P.List.get_u64({ac}, {i_u32})", "P.U64"
-            return "0", expected_ty or "U32"
+                if self.is_data_type(elem):
+                    return f"P.List.get_or({elem}, {ac}, U32.to_nat({i_u32}), {self.default_val(elem)})", elem
+            dt = expected_ty or "U32"
+            return self.default_val(dt), dt
 
         if k == "field":
             obj, fname = node[1], node[2]
@@ -1572,11 +1719,12 @@ class BendGen:
             if ordered:
                 fvals = []
                 for fn, ft in ordered:
-                    fc, _ = self.gen_expr(fmap[fn], env, expected_ty=ft)
+                    fc, fty = self.gen_expr(fmap[fn], env, expected_ty=ft)
+                    fc = self.emit_cast(fc, fty, ft)
                     fvals.append(fc)
-                return f"{resolved}{{{', '.join(fvals)}}}", resolved
+                return f"{{{resolved}{{{', '.join(fvals)}}} : {resolved}}}", resolved
             fvals = [self.gen_expr(fv, env)[0] for _, fv in fields]
-            return f"{resolved}{{{', '.join(fvals)}}}", resolved
+            return f"{{{resolved}{{{', '.join(fvals)}}} : {resolved}}}", resolved
 
         if k == "call":
             callee, args = node[1], node[2]
@@ -1585,13 +1733,15 @@ class BendGen:
                 if cname in ("Ok", "Err") and len(args) == 1:
                     bn = "Done" if cname == "Ok" else "Fail"
                     ac, aty = self.gen_expr(args[0], env)
-                    return f"{bn}{{{ac}}}", expected_ty or f"Result<&2, &2, U32, {aty}>"
+                    rty = expected_ty or f"Result<&2, &2, U32, {aty}>"
+                    return f"{{{bn}{{{ac}}} : {rty}}}", rty
                 if cname == "Some" and len(args) == 1:
                     inner_exp = None
                     if expected_ty and expected_ty.startswith("Maybe<&2, "):
                         inner_exp = expected_ty[len("Maybe<&2, "):-1]
                     ac, aty = self.gen_expr(args[0], env, expected_ty=inner_exp)
-                    return f"Some{{{ac}}}", expected_ty or f"Maybe<&2, {aty}>"
+                    rty = expected_ty or f"Maybe<&2, {aty}>"
+                    return f"{{Some{{{ac}}} : {rty}}}", rty
                 if "::" in cname:
                     parts = cname.split("::")
                     base = self.imported_syms.get(parts[0], parts[0])
@@ -1604,7 +1754,9 @@ class BendGen:
                 acodes = []
                 for i, a in enumerate(args):
                     aexp = sig[0][i] if (sig and i < len(sig[0])) else None
-                    ac, _ = self.gen_expr(a, env, expected_ty=aexp)
+                    ac, aty = self.gen_expr(a, env, expected_ty=aexp)
+                    if aexp is not None:
+                        ac = self.emit_cast(ac, aty, aexp)
                     acodes.append(ac)
                 rty = sig[1] if sig else (expected_ty or "U32")
                 return f"{resolved}({', '.join(acodes)})", rty
@@ -1639,7 +1791,7 @@ class BendGen:
                 if oty == "P.I32":
                     return f"P.I32.abs({oc})", "P.I32"
                 return oc, oty
-            if mname == "split_at" and oty.startswith("List<&2, "):
+            if mname in ("split_at", "split_at_mut") and oty.startswith("List<&2, "):
                 elem = oty[len("List<&2, "):-1]
                 ac, aty = self.gen_expr(args[0], env)
                 a_u32 = self.emit_cast(ac, aty, "U32")
@@ -1648,7 +1800,7 @@ class BendGen:
                 if oty.startswith("List<&2, "):
                     elem = oty[len("List<&2, "):-1]
                     return f"P.U64.from_u32(P.List.len_u32({elem}, {oc}))", "P.U64"
-                return "P.U64{0, 0}", "P.U64"
+                return "{P.U64{0, 0} : P.U64}", "P.U64"
             if mname in ("min", "max"):
                 ac, _ = self.gen_expr(args[0], env, expected_ty=oty)
                 return f"{oty}.{mname}({oc}, {ac})", oty
@@ -1659,7 +1811,9 @@ class BendGen:
             acodes = [oc]
             for i, a in enumerate(args):
                 aexp = sig[0][i + 1] if (sig and (i + 1) < len(sig[0])) else None
-                ac, _ = self.gen_expr(a, env, expected_ty=aexp)
+                ac, aty = self.gen_expr(a, env, expected_ty=aexp)
+                if aexp is not None:
+                    ac = self.emit_cast(ac, aty, aexp)
                 acodes.append(ac)
             rty = sig[1] if sig else (expected_ty or "U32")
             return f"{resolved}({', '.join(acodes)})", rty
@@ -1685,7 +1839,42 @@ class BendGen:
             self.top_defs.append(f"{'@unsafe ' if self.in_unsafe else ''}def {hname}({', '.join(pstrs)}) -> {rty}:\n{ind}\n")
             return f"{hname}({', '.join(n for n, _ in fv)})", rty
 
-        return "0", expected_ty or "U32"
+        dt = expected_ty or "U32"
+        return self.default_val(dt), dt
+
+    def default_val(self, bty, depth=0):
+        if depth > 4:
+            return "{0 : U32}"
+        if bty == "U32":
+            return "{0 : U32}"
+        if bty == "P.I32":
+            return "{P.I32{0} : P.I32}"
+        if bty == "P.U64":
+            return "{P.U64{0, 0} : P.U64}"
+        if bty == "P.I64":
+            return "{P.I64{0, 0} : P.I64}"
+        if bty == "Bool":
+            return "{False{} : Bool}"
+        if bty == "Unit":
+            return "Unit{}"
+        if bty.startswith("List<&2, "):
+            return f"{{Nil{{}} : {bty}}}"
+        if bty.startswith("Maybe<&2, "):
+            return f"{{None{{}} : {bty}}}"
+        if bty in self.structs:
+            fvals = ", ".join(self.default_val(ft, depth + 1) for _, ft in self.structs[bty])
+            return f"{{{bty}{{{fvals}}} : {bty}}}"
+        if bty in self.external_sigs and self.external_sigs[bty][0] == "struct":
+            fvals = ", ".join(self.default_val(ft, depth + 1) for _, ft in self.external_sigs[bty][1])
+            return f"{{{bty}{{{fvals}}} : {bty}}}"
+        if bty in self.enums and self.enums[bty]:
+            vn, vf = self.enums[bty][0]
+            fvals = ", ".join(self.default_val(ft, depth + 1) for _, ft in vf)
+            return f"{{{bty}.{vn}{{{fvals}}} : {bty}}}"
+        if bty in self.external_sigs and self.external_sigs[bty][0] == "enum" and self.external_sigs[bty][1]:
+            vn = self.external_sigs[bty][1][0]
+            return f"{{{bty}.{vn}{{}} : {bty}}}"
+        return "{0 : U32}"
 
     def infer_branch_ty(self, b, env):
         if b is None:
@@ -1698,6 +1887,8 @@ class BendGen:
         k = n[0]
         if k == "bool":
             return "Bool"
+        if k == "int":
+            return int_suffix_ty(n[1])
         if k == "ident":
             nm = n[1]
             if nm in env:
@@ -1732,7 +1923,7 @@ class BendGen:
         if k == "mcall":
             if n[2] == "len":
                 return "P.U64"
-            if n[2] == "split_at":
+            if n[2] in ("split_at", "split_at_mut"):
                 oty = self.infer_expr_ty(n[1], env)
                 if oty and oty.startswith("List<&2, "):
                     return f"P.Tup2<{oty}, {oty}>"
@@ -1748,7 +1939,12 @@ class BendGen:
             return None
         if k == "call" and n[1][0] == "ident":
             cname = n[1][1]
-            resolved = self.imported_syms.get(cname, cname.replace("::", "."))
+            if "::" in cname:
+                parts = cname.split("::")
+                base = self.imported_syms.get(parts[0], parts[0])
+                resolved = f"{base}.{parts[1]}"
+            else:
+                resolved = self.imported_syms.get(cname, cname)
             if resolved in self.fns:
                 return self.fns[resolved][1]
             if resolved in self.external_sigs and self.external_sigs[resolved][0] == "fn":
@@ -1757,6 +1953,40 @@ class BendGen:
             if n[1] in ("==", "!=", "<", "<=", ">", ">=", "&&", "||"):
                 return "Bool"
             return self.infer_expr_ty(n[2], env) or self.infer_expr_ty(n[3], env)
+        if k == "un" and n[1] == "!":
+            return self.infer_expr_ty(n[2], env) or "Bool"
+        if k == "if":
+            return self.infer_branch_ty(n[2], env) or self.infer_branch_ty(n[3], env)
+        if k == "block":
+            if n[2] is not None:
+                return self.infer_expr_ty(n[2], env)
+            return None
+        if k == "match":
+            for _, arm_b in n[2]:
+                t = self.infer_branch_ty(arm_b, env)
+                if t:
+                    return t
+            return None
+        if k == "struct_lit":
+            return self.imported_syms.get(n[1], n[1])
+        if k == "arr_lit" and n[1]:
+            et = self.infer_expr_ty(n[1][0], env)
+            if et:
+                return f"List<&2, {et}>"
+        if k == "arr_repeat":
+            et = self.infer_expr_ty(n[1], env)
+            if et:
+                return f"List<&2, {et}>"
+        if k == "tuple":
+            pts = [self.infer_expr_ty(e, env) or "U32" for e in n[1]]
+            if len(pts) in (2, 3, 4) and all(self.is_data_type(x) for x in pts):
+                return f"P.Tup{len(pts)}<{', '.join(pts)}>"
+        if k == "ident" and "::" in n[1]:
+            parts = n[1].split("::")
+            if parts[0] in self.enums:
+                return parts[0]
+            if parts[0] in self.imported_syms:
+                return self.imported_syms[parts[0]]
         return None
 
     def infer_operand_ty(self, l, r, env, expected_ty):
@@ -1866,7 +2096,8 @@ def main():
     parsed_files = []
     parse_errors = []
 
-    # Pass 1: parse all files and extract exported signatures across all crates
+    # Pass 1a: parse all files and index crate-level symbols for re-export resolution
+    crate_sym_index = {}
     for crate in crates:
         for rt_path in sorted(glob.glob(f"crates/{crate}/src/*.rt")):
             mod_name = os.path.splitext(os.path.basename(rt_path))[0]
@@ -1875,32 +2106,40 @@ def main():
             try:
                 src = open(rt_path, "r", errors="replace").read()
                 items = Parser(tokenize(src), filename=rt_path).parse_file()
-                probe = BendGen(crate, mod_name, "../../rt/prim.bend")
-                for it in items:
-                    if it[0] == "use":
-                        probe.register_use(it[2])
-                exps = {}
-                for it in items:
-                    if it[0] == "struct":
-                        exps[it[2]] = ("struct", [(fn, probe.map_type(ft)) for fn, ft in it[3]])
-                    elif it[0] == "enum":
-                        exps[it[2]] = ("enum", [vn for vn, _ in it[3]])
-                    elif it[0] == "const":
-                        exps[it[2]] = ("const", probe.map_type(it[3]))
-                    elif it[0] == "fn":
-                        fname = f"{it[2]}.{it[3]}" if it[2] else it[3]
-                        exps[fname] = ("fn", ([probe.map_type(pt) for _, pt in it[4]], probe.map_type(it[5])))
-                    elif it[0] == "impl":
-                        tgt = it[1]
-                        for m in it[2]:
-                            if m[0] == "fn":
-                                exps[f"{tgt}.{m[3]}"] = ("fn", ([probe.map_type(pt) for _, pt in m[4]], probe.map_type(m[5])))
-                            elif m[0] == "const":
-                                exps[f"{tgt}.{m[2]}"] = ("const", probe.map_type(m[3]))
-                mod_exports[(crate, mod_name)] = exps
                 parsed_files.append((crate, mod_name, rt_path, items))
+                for it in items:
+                    if it[0] in ("struct", "enum", "const"):
+                        crate_sym_index.setdefault((crate, it[2]), mod_name)
+                    elif it[0] == "fn" and not it[2]:
+                        crate_sym_index.setdefault((crate, it[3]), mod_name)
             except Exception as e:
                 parse_errors.append((rt_path, str(e)))
+
+    # Pass 1b: extract exported signatures across all crates
+    for crate, mod_name, rt_path, items in parsed_files:
+        probe = BendGen(crate, mod_name, "../../rt/prim.bend", crate_sym_index=crate_sym_index)
+        for it in items:
+            if it[0] == "use":
+                probe.register_use(it[2])
+        exps = {}
+        for it in items:
+            if it[0] == "struct":
+                exps[it[2]] = ("struct", [(fn, probe.map_type(ft)) for fn, ft in it[3]])
+            elif it[0] == "enum":
+                exps[it[2]] = ("enum", [vn for vn, _ in it[3]])
+            elif it[0] == "const":
+                exps[it[2]] = ("const", probe.map_type(it[3]))
+            elif it[0] == "fn":
+                fname = f"{it[2]}.{it[3]}" if it[2] else it[3]
+                exps[fname] = ("fn", ([probe.map_type(pt) for _, pt in it[4]], probe.map_type(it[5])))
+            elif it[0] == "impl":
+                tgt = it[1]
+                for m in it[2]:
+                    if m[0] == "fn":
+                        exps[f"{tgt}.{m[3]}"] = ("fn", ([probe.map_type(pt) for _, pt in m[4]], probe.map_type(m[5])))
+                    elif m[0] == "const":
+                        exps[f"{tgt}.{m[2]}"] = ("const", probe.map_type(m[3]))
+        mod_exports[(crate, mod_name)] = exps
 
     # Pass 2: generate all .bend files with complete cross-crate signature table
     generated = []
@@ -1929,7 +2168,7 @@ def main():
                 else:
                     ext[f"{alias}.{k}"] = v
         try:
-            gen = BendGen(crate, mod_name, "../../rt/prim.bend")
+            gen = BendGen(crate, mod_name, "../../rt/prim.bend", crate_sym_index=crate_sym_index)
             bend_src = gen.generate(items, external_sigs=ext)
             os.makedirs(os.path.dirname(out_path), exist_ok=True)
             with open(out_path, "w") as f:

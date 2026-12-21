@@ -6,22 +6,23 @@ import ./math3d_v2.bend as M_math3d_v2
 def SHADOW_Z_FAR() -> P.I32:
   P.I32.from_u32(1073741823)
 
-def shadow_zbuf_clear.while_exit_2(+i: P.U64, zbuf: P.Buf) -> Unit:
+def shadow_zbuf_clear.while_exit_2(+i: P.U64, +zbuf: List<&2, P.I32>) -> Unit:
   Unit{}
 
-def shadow_zbuf_clear.while_1(_fuel_1: Nat, _cond: Bool, +i: P.U64, zbuf: P.Buf) -> Unit:
+def shadow_zbuf_clear.while_1(_fuel_1: Nat, _cond: Bool, +i: P.U64, +zbuf: List<&2, P.I32>) -> Unit:
   match _fuel_1 _cond:
     case 0n _:
       shadow_zbuf_clear.while_exit_2(i, zbuf)
     case 1n+_ False{}:
       shadow_zbuf_clear.while_exit_2(i, zbuf)
     case 1n+_fuel_1 True{}:
+      +zbuf = P.List.set_at(P.I32, zbuf, U32.to_nat(P.U64.to_u32(i)), SHADOW_Z_FAR())
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      shadow_zbuf_clear.while_1(_fuel_1, P.U64.is_lt(i, P.U64{0, 0}), i, zbuf)
+      shadow_zbuf_clear.while_1(_fuel_1, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(P.I32, zbuf))), i, zbuf)
 
-def shadow_zbuf_clear(zbuf: P.Buf) -> Unit:
+def shadow_zbuf_clear(+zbuf: List<&2, P.I32>) -> Unit:
   +i = {P.U64{0, 0} : P.U64}
-  shadow_zbuf_clear.while_1(U32.to_nat(65536), P.U64.is_lt(i, P.U64{0, 0}), i, zbuf)
+  shadow_zbuf_clear.while_1(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(P.I32, zbuf))), i, zbuf)
 
 def shadow_tap.if_4(cond: Bool) -> P.I64:
   match cond:

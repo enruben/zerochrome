@@ -83,7 +83,7 @@ def grade_warm_film(+r: P.I64, +g: P.I64, +b: P.I64) -> P.Tup3<U32, U32, U32>:
   +nb = P.I64.sub(sb, P.I64.div(P.I64.mul(l, {P.I64{0, 14} : P.I64}), {P.I64{0, 255} : P.I64}))
   P.Tup3{clamp_u8_i64(nr), clamp_u8_i64(ng), clamp_u8_i64(nb)}
 
-def grade_noir_mono.if_3(cond: Bool, +c: P.I64) -> U32:
+def grade_noir_mono.if_3(cond: Bool, +c: P.I64) -> P.I64:
   match cond:
     case True{}:
       P.I64.mul(P.I64.sub(c, {P.I64{0, 128} : P.I64}), {P.I64{0, 2} : P.I64})
@@ -93,10 +93,10 @@ def grade_noir_mono.if_3(cond: Bool, +c: P.I64) -> U32:
 def grade_noir_mono(+r: P.I64, +g: P.I64, +b: P.I64) -> P.Tup3<U32, U32, U32>:
   +l = P.I64.div(P.I64.add(P.I64.add(P.I64.mul(r, {P.I64{0, 90} : P.I64}), P.I64.mul(g, {P.I64{0, 135} : P.I64})), P.I64.mul(b, {P.I64{0, 31} : P.I64})), {P.I64{0, 256} : P.I64})
   +c = s_curve(l, {P.I64{0, 64} : P.I64})
-  +mid = ({255 : U32} - grade_noir_mono.if_3(P.I64.is_gt(c, {P.I64{0, 128} : P.I64}), c) : U32)
-  +nr = P.I64.sub(c, ((mid * {3 : U32} : U32) / {255 : U32} : U32))
+  +mid = P.I64.sub({P.I64{0, 255} : P.I64}, grade_noir_mono.if_3(P.I64.is_gt(c, {P.I64{0, 128} : P.I64}), c))
+  +nr = P.I64.sub(c, P.I64.div(P.I64.mul(mid, {P.I64{0, 3} : P.I64}), {P.I64{0, 255} : P.I64}))
   +ng = c
-  +nb = P.I64.add(c, ((mid * {6 : U32} : U32) / {255 : U32} : U32))
+  +nb = P.I64.add(c, P.I64.div(P.I64.mul(mid, {P.I64{0, 6} : P.I64}), {P.I64{0, 255} : P.I64}))
   P.Tup3{clamp_u8_i64(nr), clamp_u8_i64(ng), clamp_u8_i64(nb)}
 
 def grade_pixel.match_4(+scrut: LutPreset, +r: U32, +g: U32, +b: U32, +ri: P.I64, +gi: P.I64, +bi: P.I64) -> P.Tup3<U32, U32, U32>:
@@ -180,7 +180,7 @@ def apply_lut_and_vignette.while_exit_12(+py: P.I64, +h: P.I64, +canvas: C_remot
 @unsafe def apply_lut_and_vignette.if_15(cond: Bool, +canvas: C_remotion_render_canvas.Canvas, +idx: P.U64, +preset: LutPreset, +px: P.I64, +py: P.I64, +cx: P.I64, +cy: P.I64, +rx: P.I64, +ry: P.I64, +vig: P.I64, +w: P.I64, +_fuel_13: Nat, +row_base: P.U64, +plen: P.U64, +h: P.I64, +_fuel_11: Nat) -> Unit:
   match cond:
     case True{}:
-      apply_lut_and_vignette.unpack_16(grade_pixel(0, 0, 0, preset), px, py, cx, cy, rx, ry, vig, canvas, idx, w, _fuel_13, row_base, plen, preset, h, _fuel_11)
+      apply_lut_and_vignette.unpack_16(grade_pixel(P.List.get_u32(C_remotion_render_canvas.Canvas.get_pixels(canvas), P.U64.to_u32(idx)), P.List.get_u32(C_remotion_render_canvas.Canvas.get_pixels(canvas), P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), P.List.get_u32(C_remotion_render_canvas.Canvas.get_pixels(canvas), P.U64.to_u32(P.U64.add(idx, {P.U64{0, 2} : P.U64}))), preset), px, py, cx, cy, rx, ry, vig, canvas, idx, w, _fuel_13, row_base, plen, preset, h, _fuel_11)
     case False{}:
       +px = P.I64.add(px, {P.I64{0, 1} : P.I64})
       apply_lut_and_vignette.while_13(_fuel_13, P.I64.is_lt(px, w), px, w, row_base, plen, canvas, preset, py, cx, cy, rx, ry, vig, h, _fuel_11)
@@ -218,7 +218,7 @@ def apply_lut_and_vignette.if_7(cond: Bool, +canvas: C_remotion_render_canvas.Ca
       +rx = apply_lut_and_vignette.if_8(P.I64.is_lt(cx, {P.I64{0, 1} : P.I64}), cx)
       +ry = apply_lut_and_vignette.if_9(P.I64.is_lt(cy, {P.I64{0, 1} : P.I64}), cy)
       +vig = apply_lut_and_vignette.if_10(U32.is_gt(vignette_pct, {100 : U32}), vignette_pct)
-      +plen = P.U64{0, 0}
+      +plen = P.U64.from_u32(P.List.len_u32(U32, C_remotion_render_canvas.Canvas.get_pixels(canvas)))
       +py = {P.I64{0, 0} : P.I64}
       apply_lut_and_vignette.while_11(U32.to_nat(65536), P.I64.is_lt(py, h), py, h, canvas, w, plen, preset, cx, cy, rx, ry, vig)
 

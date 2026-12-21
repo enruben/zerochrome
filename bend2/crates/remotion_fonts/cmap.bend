@@ -89,7 +89,7 @@ def select_cmap_subtable.while_exit_10(+i: U32, +n: U32, +base: P.U64, +bytes: L
   match cond:
     case True{}:
       +best_score = score
-      +best = CmapSub{P.U64.to_u32(off), format, platform, encoding, {True{} : Bool}}
+      +best = {CmapSub{P.U64.to_u32(off), format, platform, encoding, {True{} : Bool}} : CmapSub}
       +i = (i + {1 : U32} : U32)
       select_cmap_subtable.while_9(_fuel_9, (U32.is_lt(i, n) && U32.is_lt(i, {512 : U32})), i, n, base, bytes, cmap_off, best_score, best)
     case False{}:
@@ -107,7 +107,7 @@ def select_cmap_subtable.while_exit_10(+i: U32, +n: U32, +base: P.U64, +bytes: L
       +i = (i + {1 : U32} : U32)
       select_cmap_subtable.while_9(_fuel_9, (U32.is_lt(i, n) && U32.is_lt(i, {512 : U32})), i, n, base, bytes, cmap_off, best_score, best)
 
-def select_cmap_subtable.if_11(cond: Bool, +bytes: List<&2, U32>, +rec: P.U64, +cmap_off: U32, +best_score: U32, +best: CmapSub, +i: U32, +n: U32, +_fuel_9: Nat, +base: P.U64) -> CmapSub:
+def select_cmap_subtable.if_11(cond: Bool, +i: U32, +n: U32, +base: P.U64, +bytes: List<&2, U32>, +cmap_off: U32, +best_score: U32, +best: CmapSub, +rec: P.U64, +_fuel_9: Nat) -> CmapSub:
   match cond:
     case True{}:
       select_cmap_subtable.while_exit_10(i, n, base, bytes, cmap_off, best_score, best)
@@ -126,7 +126,7 @@ def select_cmap_subtable.if_11(cond: Bool, +bytes: List<&2, U32>, +rec: P.U64, +
       select_cmap_subtable.while_exit_10(i, n, base, bytes, cmap_off, best_score, best)
     case 1n+_fuel_9 True{}:
       +rec = P.U64.add(P.U64.add(base, {P.U64{0, 4} : P.U64}), P.U64.mul(P.U64.from_u32(i), {P.U64{0, 8} : P.U64}))
-      select_cmap_subtable.if_11((P.U64.is_ge(rec, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), rec), {P.U64{0, 8} : P.U64})), bytes, rec, cmap_off, best_score, best, i, n, _fuel_9, base)
+      select_cmap_subtable.if_11((P.U64.is_ge(rec, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), rec), {P.U64{0, 8} : P.U64})), i, n, base, bytes, cmap_off, best_score, best, rec, _fuel_9)
 
 def select_cmap_subtable.if_8(cond: Bool, +best: CmapSub, +bytes: List<&2, U32>, +base: P.U64, +cmap_off: U32) -> CmapSub:
   match cond:
@@ -140,7 +140,7 @@ def select_cmap_subtable.if_8(cond: Bool, +best: CmapSub, +bytes: List<&2, U32>,
 
 def select_cmap_subtable(+bytes: List<&2, U32>, +cmap_off: U32) -> CmapSub:
   +base = P.U64.from_u32(cmap_off)
-  +best = CmapSub{{0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {False{} : Bool}}
+  +best = {CmapSub{{0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {False{} : Bool}} : CmapSub}
   select_cmap_subtable.if_8((P.U64.is_ge(base, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), base), {P.U64{0, 4} : P.U64})), best, bytes, base, cmap_off)
 
 def lookup_format4.while_exit_19(+i: P.U64, +seg: P.U64, +bytes: List<&2, U32>, +end_off: P.U64, +cp: U32, +start_off: P.U64, +delta_off: P.U64, +range_off: P.U64) -> U32:

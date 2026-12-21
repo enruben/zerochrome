@@ -11,7 +11,7 @@ def Q824_FULL_SCALE() -> P.I64:
   P.I64.mul({P.I64{0, 32767} : P.I64}, {P.I64{0, 256} : P.I64})
 
 def SINC8_Q15() -> List<&2, P.I32>:
-  0
+  {Nil{} : List<&2, P.I32>}
 
 def clamp_i16_val.if_2(cond: Bool, +v: P.I64) -> P.I32:
   match cond:
@@ -278,17 +278,19 @@ def track_gains_q16(+volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, 
   +vol = track_gains_q16.if_29(P.U64.is_gt(P.U64.from_u32(P.List.len_u32(P.I64, volume_curve)), {P.U64{0, 0} : P.U64}), volume_curve, s, out_sr, fps_num, fps_den, default_volume_q16)
   P.Tup2{P.I64.div(P.I64.mul(vol, pl), {P.I64{0, 65536} : P.I64}), P.I64.div(P.I64.mul(vol, pr), {P.I64{0, 65536} : P.I64})}
 
-def mix_pcm_track.while_exit_36(+s: P.U64, +s1: P.U64, out: P.Buf, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, +mixed: P.U64) -> P.U64:
+def mix_pcm_track.while_exit_36(+s: P.U64, +s1: P.U64, +out: List<&2, P.I64>, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, +mixed: P.U64) -> P.U64:
   mixed
 
-@unsafe def mix_pcm_track.unpack_39(tup: P.Tup2<P.I64, P.I64>, out: P.Buf, +out_i: P.U64, +s824: P.I64, +mixed: P.U64, +s: P.U64, +s1: P.U64, +_fuel_35: Nat, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64) -> P.U64:
+@unsafe def mix_pcm_track.unpack_39(tup: P.Tup2<P.I64, P.I64>, +out: List<&2, P.I64>, +out_i: P.U64, +s824: P.I64, +mixed: P.U64, +s: P.U64, +s1: P.U64, +_fuel_35: Nat, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64) -> P.U64:
   match tup:
     case P.Tup2{+gl, +gr}:
+      +out = P.List.set_at(P.I64, out, U32.to_nat(P.U64.to_u32(out_i)), P.I64.add(P.List.get_i64(out, P.U64.to_u32(out_i)), P.I64.div(P.I64.mul(s824, gl), {P.I64{0, 65536} : P.I64})))
+      +out = P.List.set_at(P.I64, out, U32.to_nat(P.U64.to_u32(P.U64.add(out_i, {P.U64{0, 1} : P.U64}))), P.I64.add(P.List.get_i64(out, P.U64.to_u32(P.U64.add(out_i, {P.U64{0, 1} : P.U64}))), P.I64.div(P.I64.mul(s824, gr), {P.I64{0, 65536} : P.I64})))
       +mixed = P.U64.add(mixed, {P.U64{0, 1} : P.U64})
       +s = P.U64.add(s, {P.U64{0, 1} : P.U64})
       mix_pcm_track.while_35(_fuel_35, P.U64.is_lt(s, s1), s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed)
 
-def mix_pcm_track.if_38(cond: Bool, +trim_frames: P.I64, +dt: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +s: P.U64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, out: P.Buf, +out_i: P.U64, +mixed: P.U64, +s1: P.U64, +_fuel_35: Nat, +s0: P.U64, +max_dt: P.I64) -> P.U64:
+def mix_pcm_track.if_38(cond: Bool, +s: P.U64, +s1: P.U64, +out: List<&2, P.I64>, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, +mixed: P.U64, +dt: P.I64, +out_i: P.U64, +_fuel_35: Nat) -> P.U64:
   match cond:
     case True{}:
       mix_pcm_track.while_exit_36(s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed)
@@ -297,15 +299,15 @@ def mix_pcm_track.if_38(cond: Bool, +trim_frames: P.I64, +dt: P.I64, +playback_r
       +s824 = P.I64.div(interp_sample(pcm, src_q16, loop_audio), {P.I64{0, 256} : P.I64})
       mix_pcm_track.unpack_39(track_gains_q16(volume_curve, default_volume_q16, s, out_sr, fps_num, fps_den, pl, pr), out, out_i, s824, mixed, s, s1, _fuel_35, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr)
 
-def mix_pcm_track.if_37(cond: Bool, +s: P.U64, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, out: P.Buf, +out_i: P.U64, +mixed: P.U64, +s1: P.U64, +_fuel_35: Nat) -> P.U64:
+def mix_pcm_track.if_37(cond: Bool, +s: P.U64, +s1: P.U64, +out: List<&2, P.I64>, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, +mixed: P.U64, +out_i: P.U64, +_fuel_35: Nat) -> P.U64:
   match cond:
     case True{}:
       mix_pcm_track.while_exit_36(s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed)
     case False{}:
       +dt = P.I64.from_u64(P.U64.sub(s, s0))
-      mix_pcm_track.if_38(P.I64.is_gt(dt, max_dt), trim_frames, dt, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, s, out_sr, fps_num, fps_den, pl, pr, out, out_i, mixed, s1, _fuel_35, s0, max_dt)
+      mix_pcm_track.if_38(P.I64.is_gt(dt, max_dt), s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed, dt, out_i, _fuel_35)
 
-@unsafe def mix_pcm_track.while_35(_fuel_35: Nat, _cond: Bool, +s: P.U64, +s1: P.U64, out: P.Buf, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, +mixed: P.U64) -> P.U64:
+@unsafe def mix_pcm_track.while_35(_fuel_35: Nat, _cond: Bool, +s: P.U64, +s1: P.U64, +out: List<&2, P.I64>, +s0: P.U64, +max_dt: P.I64, +trim_frames: P.I64, +playback_rate_q16: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pl: P.I64, +pr: P.I64, +mixed: P.U64) -> P.U64:
   match _fuel_35 _cond:
     case 0n _:
       mix_pcm_track.while_exit_36(s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed)
@@ -313,9 +315,9 @@ def mix_pcm_track.if_37(cond: Bool, +s: P.U64, +s0: P.U64, +max_dt: P.I64, +trim
       mix_pcm_track.while_exit_36(s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed)
     case 1n+_fuel_35 True{}:
       +out_i = P.U64.mul(s, {P.U64{0, 2} : P.U64})
-      mix_pcm_track.if_37(P.U64.is_ge(P.U64.add(out_i, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), s, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, out, out_i, mixed, s1, _fuel_35)
+      mix_pcm_track.if_37(P.U64.is_ge(P.U64.add(out_i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I64, out))), s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed, out_i, _fuel_35)
 
-def mix_pcm_track.unpack_34(tup: P.Tup2<P.I64, P.I64>, +playback_rate_q16: P.I64, +s0: P.U64, +s1: P.U64, out: P.Buf, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
+def mix_pcm_track.unpack_34(tup: P.Tup2<P.I64, P.I64>, +playback_rate_q16: P.I64, +s0: P.U64, +s1: P.U64, +out: List<&2, P.I64>, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
   match tup:
     case P.Tup2{+pl, +pr}:
       +max_dt = P.I64.div({P.I64{2147483647, 4294967295} : P.I64}, playback_rate_q16)
@@ -323,35 +325,35 @@ def mix_pcm_track.unpack_34(tup: P.Tup2<P.I64, P.I64>, +playback_rate_q16: P.I64
       +mixed = {P.U64{0, 0} : P.U64}
       mix_pcm_track.while_35(U32.to_nat(65536), P.U64.is_lt(s, s1), s, s1, out, s0, max_dt, trim_frames, playback_rate_q16, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den, pl, pr, mixed)
 
-def mix_pcm_track.if_33(cond: Bool, +pan_q16: P.I64, +playback_rate_q16: P.I64, +s0: P.U64, +s1: P.U64, out: P.Buf, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
+def mix_pcm_track.if_33(cond: Bool, +pan_q16: P.I64, +playback_rate_q16: P.I64, +s0: P.U64, +s1: P.U64, +out: List<&2, P.I64>, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
     case False{}:
       mix_pcm_track.unpack_34(pan_gains_q16(pan_q16), playback_rate_q16, s0, s1, out, trim_frames, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den)
 
-def mix_pcm_track.unpack_32(tup: P.Tup2<P.U64, P.U64>, +bus_frames: P.U64, +pan_q16: P.I64, +playback_rate_q16: P.I64, out: P.Buf, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
+def mix_pcm_track.unpack_32(tup: P.Tup2<P.U64, P.U64>, +bus_frames: P.U64, +pan_q16: P.I64, +playback_rate_q16: P.I64, +out: List<&2, P.I64>, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
   match tup:
     case P.Tup2{+s0, +s1}:
       mix_pcm_track.if_33((P.U64.is_ge(s0, bus_frames) || P.U64.is_le(s1, s0)), pan_q16, playback_rate_q16, s0, s1, out, trim_frames, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den)
 
-def mix_pcm_track.if_31(cond: Bool, out: P.Buf, +start_frame: P.I64, +total_frames: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pan_q16: P.I64, +playback_rate_q16: P.I64, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64) -> P.U64:
+def mix_pcm_track.if_31(cond: Bool, +out: List<&2, P.I64>, +start_frame: P.I64, +total_frames: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32, +pan_q16: P.I64, +playback_rate_q16: P.I64, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
     case False{}:
-      +bus_frames = P.U64.div(P.U64{0, 0}, {P.U64{0, 2} : P.U64})
+      +bus_frames = P.U64.div(P.U64.from_u32(P.List.len_u32(P.I64, out)), {P.U64{0, 2} : P.U64})
       mix_pcm_track.unpack_32(track_sample_bounds(start_frame, total_frames, out_sr, fps_num, fps_den, bus_frames), bus_frames, pan_q16, playback_rate_q16, out, trim_frames, pcm, loop_audio, volume_curve, default_volume_q16, out_sr, fps_num, fps_den)
 
-def mix_pcm_track.if_30(cond: Bool, +out_sr: U32, +fps_num: U32, +fps_den: U32, out: P.Buf, +start_frame: P.I64, +total_frames: P.I64, +pan_q16: P.I64, +playback_rate_q16: P.I64, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64) -> P.U64:
+def mix_pcm_track.if_30(cond: Bool, +out_sr: U32, +fps_num: U32, +fps_den: U32, +out: List<&2, P.I64>, +start_frame: P.I64, +total_frames: P.I64, +pan_q16: P.I64, +playback_rate_q16: P.I64, +trim_frames: P.I64, +pcm: List<&2, P.I32>, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
     case False{}:
       mix_pcm_track.if_31(((U32.is_eq(out_sr, {0 : U32}) || U32.is_eq(fps_num, {0 : U32})) || U32.is_eq(fps_den, {0 : U32})), out, start_frame, total_frames, out_sr, fps_num, fps_den, pan_q16, playback_rate_q16, trim_frames, pcm, loop_audio, volume_curve, default_volume_q16)
 
-def mix_pcm_track(+pcm: List<&2, P.I32>, out: P.Buf, +start_frame: P.I64, +trim_frames: P.I64, +total_frames: P.I64, +playback_rate_q16: P.I64, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +pan_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
-  mix_pcm_track.if_30(((P.U64.is_eq(P.U64.from_u32(P.List.len_u32(P.I32, pcm)), {P.U64{0, 0} : P.U64}) || P.U64.is_lt(P.U64{0, 0}, {P.U64{0, 2} : P.U64})) || P.I64.is_le(playback_rate_q16, {P.I64{0, 0} : P.I64})), out_sr, fps_num, fps_den, out, start_frame, total_frames, pan_q16, playback_rate_q16, trim_frames, pcm, loop_audio, volume_curve, default_volume_q16)
+def mix_pcm_track(+pcm: List<&2, P.I32>, +out: List<&2, P.I64>, +start_frame: P.I64, +trim_frames: P.I64, +total_frames: P.I64, +playback_rate_q16: P.I64, +loop_audio: Bool, +volume_curve: List<&2, P.I64>, +default_volume_q16: P.I64, +pan_q16: P.I64, +out_sr: U32, +fps_num: U32, +fps_den: U32) -> P.U64:
+  mix_pcm_track.if_30(((P.U64.is_eq(P.U64.from_u32(P.List.len_u32(P.I32, pcm)), {P.U64{0, 0} : P.U64}) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, out)), {P.U64{0, 2} : P.U64})) || P.I64.is_le(playback_rate_q16, {P.I64{0, 0} : P.I64})), out_sr, fps_num, fps_den, out, start_frame, total_frames, pan_q16, playback_rate_q16, trim_frames, pcm, loop_audio, volume_curve, default_volume_q16)
 
 def soft_clip_q824.if_43(cond: Bool, +knee: P.I64) -> P.I64:
   match cond:
@@ -472,29 +474,31 @@ def update_env(+env_in: P.I64, +peak: P.I64) -> P.I64:
   +env = env_in
   update_env.if_50(P.I64.is_gt(peak, env), env, peak)
 
-def apply_limiter_q824.if_56(cond: Bool, +al: P.I64, +env: P.I64, +threshold: P.I64, bus: P.Buf, +i: P.U64, +l: P.I64, +makeup: P.I64) -> Unit:
+def apply_limiter_q824.if_56(cond: Bool, +al: P.I64, +env: P.I64, +threshold: P.I64, +bus: List<&2, P.I64>, +i: P.U64, +l: P.I64, +makeup: P.I64) -> Unit:
   match cond:
     case True{}:
       +al = P.I64.neg(al)
       +env = update_env(env, al)
       +gain = limiter_gain_q16(env, threshold)
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(i)), limit_one_sample(l, gain, makeup))
       Unit{}
     case False{}:
       +env = update_env(env, al)
       +gain = limiter_gain_q16(env, threshold)
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(i)), limit_one_sample(l, gain, makeup))
       Unit{}
 
-def apply_limiter_q824.if_55(cond: Bool, bus: P.Buf, +i: P.U64, +cap: P.I64, +env: P.I64, +threshold: P.I64, +makeup: P.I64) -> Unit:
+def apply_limiter_q824.if_55(cond: Bool, +bus: List<&2, P.I64>, +i: P.U64, +cap: P.I64, +env: P.I64, +threshold: P.I64, +makeup: P.I64) -> Unit:
   match cond:
     case True{}:
-      +l = C_remotion_animate_fixed.clamp_i64(0, P.I64.neg(cap), cap)
+      +l = C_remotion_animate_fixed.clamp_i64(P.List.get_i64(bus, P.U64.to_u32(i)), P.I64.neg(cap), cap)
       +al = l
       apply_limiter_q824.if_56(P.I64.is_lt(al, {P.I64{0, 0} : P.I64}), al, env, threshold, bus, i, l, makeup)
     case False{}:
       Unit{}
 
-def apply_limiter_q824.while_exit_54(+i: P.U64, bus: P.Buf, +cap: P.I64, +env: P.I64, +threshold: P.I64, +makeup: P.I64) -> Unit:
-  apply_limiter_q824.if_55(P.U64.is_lt(i, P.U64{0, 0}), bus, i, cap, env, threshold, makeup)
+def apply_limiter_q824.while_exit_54(+i: P.U64, +bus: List<&2, P.I64>, +cap: P.I64, +env: P.I64, +threshold: P.I64, +makeup: P.I64) -> Unit:
+  apply_limiter_q824.if_55(P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(P.I64, bus))), bus, i, cap, env, threshold, makeup)
 
 def apply_limiter_q824.if_59(cond: Bool, +al: P.I64, +ar: P.I64) -> P.I64:
   match cond:
@@ -510,21 +514,25 @@ def apply_limiter_q824.if_60(cond: Bool, +al: P.I64, +ar: P.I64) -> P.I64:
     case False{}:
       ar
 
-@unsafe def apply_limiter_q824.if_58(cond: Bool, +ar: P.I64, +al: P.I64, +env: P.I64, +threshold: P.I64, bus: P.Buf, +i: P.U64, +l: P.I64, +makeup: P.I64, +r: P.I64, +_fuel_53: Nat, +cap: P.I64) -> Unit:
+@unsafe def apply_limiter_q824.if_58(cond: Bool, +ar: P.I64, +al: P.I64, +env: P.I64, +threshold: P.I64, +bus: List<&2, P.I64>, +i: P.U64, +l: P.I64, +makeup: P.I64, +r: P.I64, +_fuel_53: Nat, +cap: P.I64) -> Unit:
   match cond:
     case True{}:
       +ar = P.I64.neg(ar)
       +peak = apply_limiter_q824.if_59(P.I64.is_gt(al, ar), al, ar)
       +env = update_env(env, peak)
       +gain = limiter_gain_q16(env, threshold)
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(i)), limit_one_sample(l, gain, makeup))
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))), limit_one_sample(r, gain, makeup))
       +i = P.U64.add(i, {P.U64{0, 2} : P.U64})
-      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), i, bus, cap, env, threshold, makeup)
+      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I64, bus))), i, bus, cap, env, threshold, makeup)
     case False{}:
       +peak = apply_limiter_q824.if_60(P.I64.is_gt(al, ar), al, ar)
       +env = update_env(env, peak)
       +gain = limiter_gain_q16(env, threshold)
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(i)), limit_one_sample(l, gain, makeup))
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))), limit_one_sample(r, gain, makeup))
       +i = P.U64.add(i, {P.U64{0, 2} : P.U64})
-      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), i, bus, cap, env, threshold, makeup)
+      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I64, bus))), i, bus, cap, env, threshold, makeup)
 
 def apply_limiter_q824.if_62(cond: Bool, +al: P.I64, +ar: P.I64) -> P.I64:
   match cond:
@@ -540,23 +548,27 @@ def apply_limiter_q824.if_63(cond: Bool, +al: P.I64, +ar: P.I64) -> P.I64:
     case False{}:
       ar
 
-@unsafe def apply_limiter_q824.if_61(cond: Bool, +ar: P.I64, +al: P.I64, +env: P.I64, +threshold: P.I64, bus: P.Buf, +i: P.U64, +l: P.I64, +makeup: P.I64, +r: P.I64, +_fuel_53: Nat, +cap: P.I64) -> Unit:
+@unsafe def apply_limiter_q824.if_61(cond: Bool, +ar: P.I64, +al: P.I64, +env: P.I64, +threshold: P.I64, +bus: List<&2, P.I64>, +i: P.U64, +l: P.I64, +makeup: P.I64, +r: P.I64, +_fuel_53: Nat, +cap: P.I64) -> Unit:
   match cond:
     case True{}:
       +ar = P.I64.neg(ar)
       +peak = apply_limiter_q824.if_62(P.I64.is_gt(al, ar), al, ar)
       +env = update_env(env, peak)
       +gain = limiter_gain_q16(env, threshold)
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(i)), limit_one_sample(l, gain, makeup))
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))), limit_one_sample(r, gain, makeup))
       +i = P.U64.add(i, {P.U64{0, 2} : P.U64})
-      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), i, bus, cap, env, threshold, makeup)
+      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I64, bus))), i, bus, cap, env, threshold, makeup)
     case False{}:
       +peak = apply_limiter_q824.if_63(P.I64.is_gt(al, ar), al, ar)
       +env = update_env(env, peak)
       +gain = limiter_gain_q16(env, threshold)
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(i)), limit_one_sample(l, gain, makeup))
+      +bus = P.List.set_at(P.I64, bus, U32.to_nat(P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))), limit_one_sample(r, gain, makeup))
       +i = P.U64.add(i, {P.U64{0, 2} : P.U64})
-      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), i, bus, cap, env, threshold, makeup)
+      apply_limiter_q824.while_53(_fuel_53, P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I64, bus))), i, bus, cap, env, threshold, makeup)
 
-def apply_limiter_q824.if_57(cond: Bool, +al: P.I64, +r: P.I64, +env: P.I64, +threshold: P.I64, bus: P.Buf, +i: P.U64, +l: P.I64, +makeup: P.I64, +_fuel_53: Nat, +cap: P.I64) -> Unit:
+def apply_limiter_q824.if_57(cond: Bool, +al: P.I64, +r: P.I64, +env: P.I64, +threshold: P.I64, +bus: List<&2, P.I64>, +i: P.U64, +l: P.I64, +makeup: P.I64, +_fuel_53: Nat, +cap: P.I64) -> Unit:
   match cond:
     case True{}:
       +al = P.I64.neg(al)
@@ -566,27 +578,27 @@ def apply_limiter_q824.if_57(cond: Bool, +al: P.I64, +r: P.I64, +env: P.I64, +th
       +ar = r
       apply_limiter_q824.if_61(P.I64.is_lt(ar, {P.I64{0, 0} : P.I64}), ar, al, env, threshold, bus, i, l, makeup, r, _fuel_53, cap)
 
-@unsafe def apply_limiter_q824.while_53(_fuel_53: Nat, _cond: Bool, +i: P.U64, bus: P.Buf, +cap: P.I64, +env: P.I64, +threshold: P.I64, +makeup: P.I64) -> Unit:
+@unsafe def apply_limiter_q824.while_53(_fuel_53: Nat, _cond: Bool, +i: P.U64, +bus: List<&2, P.I64>, +cap: P.I64, +env: P.I64, +threshold: P.I64, +makeup: P.I64) -> Unit:
   match _fuel_53 _cond:
     case 0n _:
       apply_limiter_q824.while_exit_54(i, bus, cap, env, threshold, makeup)
     case 1n+_ False{}:
       apply_limiter_q824.while_exit_54(i, bus, cap, env, threshold, makeup)
     case 1n+_fuel_53 True{}:
-      +l = C_remotion_animate_fixed.clamp_i64(0, P.I64.neg(cap), cap)
-      +r = C_remotion_animate_fixed.clamp_i64(0, P.I64.neg(cap), cap)
+      +l = C_remotion_animate_fixed.clamp_i64(P.List.get_i64(bus, P.U64.to_u32(i)), P.I64.neg(cap), cap)
+      +r = C_remotion_animate_fixed.clamp_i64(P.List.get_i64(bus, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))), P.I64.neg(cap), cap)
       +al = l
       apply_limiter_q824.if_57(P.I64.is_lt(al, {P.I64{0, 0} : P.I64}), al, r, env, threshold, bus, i, l, makeup, _fuel_53, cap)
 
-def apply_limiter_q824(bus: P.Buf, +threshold_q824: P.I64, +makeup_q16: P.I64) -> Unit:
+def apply_limiter_q824(+bus: List<&2, P.I64>, +threshold_q824: P.I64, +makeup_q16: P.I64) -> Unit:
   +threshold = C_remotion_animate_fixed.clamp_i64(threshold_q824, {P.I64{0, 1} : P.I64}, Q824_FULL_SCALE())
   +makeup = C_remotion_animate_fixed.clamp_i64(makeup_q16, {P.I64{0, 0} : P.I64}, {P.I64{0, 524288} : P.I64})
   +cap = P.I64.mul(Q824_FULL_SCALE(), {P.I64{0, 64} : P.I64})
   +env = {P.I64{0, 0} : P.I64}
   +i = {P.U64{0, 0} : P.U64}
-  apply_limiter_q824.while_53(U32.to_nat(65536), P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), i, bus, cap, env, threshold, makeup)
+  apply_limiter_q824.while_53(U32.to_nat(65536), P.U64.is_lt(P.U64.add(i, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I64, bus))), i, bus, cap, env, threshold, makeup)
 
-def resample_linear_i16.while_exit_66(+o: P.U64, +out_len: P.U64, +in_len: P.U64, out: P.Buf, +input: List<&2, P.I32>) -> P.U64:
+def resample_linear_i16.while_exit_66(+o: P.U64, +out_len: P.U64, +in_len: P.U64, +out: List<&2, P.I32>, +input: List<&2, P.I32>) -> P.U64:
   out_len
 
 def resample_linear_i16.if_68(cond: Bool, +input: List<&2, P.I32>, +idx: P.U64, +a: P.I64) -> P.I64:
@@ -596,18 +608,20 @@ def resample_linear_i16.if_68(cond: Bool, +input: List<&2, P.I32>, +idx: P.U64, 
     case False{}:
       a
 
-@unsafe def resample_linear_i16.if_67(cond: Bool, out: P.Buf, +o: P.U64, +out_len: P.U64, +_fuel_65: Nat, +in_len: P.U64, +input: List<&2, P.I32>, +idx: P.U64, +frac: P.I64) -> P.U64:
+@unsafe def resample_linear_i16.if_67(cond: Bool, +out: List<&2, P.I32>, +o: P.U64, +out_len: P.U64, +_fuel_65: Nat, +in_len: P.U64, +input: List<&2, P.I32>, +idx: P.U64, +frac: P.I64) -> P.U64:
   match cond:
     case True{}:
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(o)), P.I32.from_u32(0))
       +o = P.U64.add(o, {P.U64{0, 1} : P.U64})
       resample_linear_i16.while_65(_fuel_65, P.U64.is_lt(o, out_len), o, out_len, in_len, out, input)
     case False{}:
       +a = P.I64.from_i32(P.List.get_i32(input, P.U64.to_u32(idx)))
       +b = resample_linear_i16.if_68(P.U64.is_lt(P.U64.add(idx, {P.U64{0, 1} : P.U64}), in_len), input, idx, a)
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(o)), clamp_i16_val(P.I64.add(a, P.I64.div(P.I64.mul(P.I64.sub(b, a), frac), {P.I64{0, 65536} : P.I64}))))
       +o = P.U64.add(o, {P.U64{0, 1} : P.U64})
       resample_linear_i16.while_65(_fuel_65, P.U64.is_lt(o, out_len), o, out_len, in_len, out, input)
 
-@unsafe def resample_linear_i16.while_65(_fuel_65: Nat, _cond: Bool, +o: P.U64, +out_len: P.U64, +in_len: P.U64, out: P.Buf, +input: List<&2, P.I32>) -> P.U64:
+@unsafe def resample_linear_i16.while_65(_fuel_65: Nat, _cond: Bool, +o: P.U64, +out_len: P.U64, +in_len: P.U64, +out: List<&2, P.I32>, +input: List<&2, P.I32>) -> P.U64:
   match _fuel_65 _cond:
     case 0n _:
       resample_linear_i16.while_exit_66(o, out_len, in_len, out, input)
@@ -619,7 +633,7 @@ def resample_linear_i16.if_68(cond: Bool, +input: List<&2, P.I32>, +idx: P.U64, 
       +frac = P.I64.and(pos, {P.I64{0, 65535} : P.I64})
       resample_linear_i16.if_67(P.U64.is_ge(idx, in_len), out, o, out_len, _fuel_65, in_len, input, idx, frac)
 
-def resample_linear_i16.if_64(cond: Bool, +out_len: P.U64, +in_len: P.U64, out: P.Buf, +input: List<&2, P.I32>) -> P.U64:
+def resample_linear_i16.if_64(cond: Bool, +out_len: P.U64, +in_len: P.U64, +out: List<&2, P.I32>, +input: List<&2, P.I32>) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
@@ -627,10 +641,10 @@ def resample_linear_i16.if_64(cond: Bool, +out_len: P.U64, +in_len: P.U64, out: 
       +o = {P.U64{0, 0} : P.U64}
       resample_linear_i16.while_65(U32.to_nat(65536), P.U64.is_lt(o, out_len), o, out_len, in_len, out, input)
 
-def resample_linear_i16(+input: List<&2, P.I32>, out: P.Buf, +in_len: P.U64, +out_len: P.U64) -> P.U64:
-  resample_linear_i16.if_64((((P.U64.is_eq(in_len, {P.U64{0, 0} : P.U64}) || P.U64.is_eq(out_len, {P.U64{0, 0} : P.U64})) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, input)), in_len)) || P.U64.is_lt(P.U64{0, 0}, out_len)), out_len, in_len, out, input)
+def resample_linear_i16(+input: List<&2, P.I32>, +out: List<&2, P.I32>, +in_len: P.U64, +out_len: P.U64) -> P.U64:
+  resample_linear_i16.if_64((((P.U64.is_eq(in_len, {P.U64{0, 0} : P.U64}) || P.U64.is_eq(out_len, {P.U64{0, 0} : P.U64})) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, input)), in_len)) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, out)), out_len)), out_len, in_len, out, input)
 
-def resample_linear_stereo_i16.while_exit_71(+o: P.U64, +out_frames: P.U64, +in_frames: P.U64, out: P.Buf, +input: List<&2, P.I32>) -> P.U64:
+def resample_linear_stereo_i16.while_exit_71(+o: P.U64, +out_frames: P.U64, +in_frames: P.U64, +out: List<&2, P.I32>, +input: List<&2, P.I32>) -> P.U64:
   out_frames
 
 def resample_linear_stereo_i16.if_73(cond: Bool, +idx: P.U64) -> P.U64:
@@ -640,9 +654,11 @@ def resample_linear_stereo_i16.if_73(cond: Bool, +idx: P.U64) -> P.U64:
     case False{}:
       idx
 
-@unsafe def resample_linear_stereo_i16.if_72(cond: Bool, out: P.Buf, +o: P.U64, +out_frames: P.U64, +_fuel_70: Nat, +in_frames: P.U64, +input: List<&2, P.I32>, +idx: P.U64, +frac: P.I64) -> P.U64:
+@unsafe def resample_linear_stereo_i16.if_72(cond: Bool, +out: List<&2, P.I32>, +o: P.U64, +out_frames: P.U64, +_fuel_70: Nat, +in_frames: P.U64, +input: List<&2, P.I32>, +idx: P.U64, +frac: P.I64) -> P.U64:
   match cond:
     case True{}:
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(P.U64.mul(o, {P.U64{0, 2} : P.U64}))), P.I32.from_u32(0))
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(P.U64.add(P.U64.mul(o, {P.U64{0, 2} : P.U64}), {P.U64{0, 1} : P.U64}))), P.I32.from_u32(0))
       +o = P.U64.add(o, {P.U64{0, 1} : P.U64})
       resample_linear_stereo_i16.while_70(_fuel_70, P.U64.is_lt(o, out_frames), o, out_frames, in_frames, out, input)
     case False{}:
@@ -651,10 +667,12 @@ def resample_linear_stereo_i16.if_73(cond: Bool, +idx: P.U64) -> P.U64:
       +l1 = P.I64.from_i32(P.List.get_i32(input, P.U64.to_u32(P.U64.mul(j, {P.U64{0, 2} : P.U64}))))
       +r0 = P.I64.from_i32(P.List.get_i32(input, P.U64.to_u32(P.U64.add(P.U64.mul(idx, {P.U64{0, 2} : P.U64}), {P.U64{0, 1} : P.U64}))))
       +r1 = P.I64.from_i32(P.List.get_i32(input, P.U64.to_u32(P.U64.add(P.U64.mul(j, {P.U64{0, 2} : P.U64}), {P.U64{0, 1} : P.U64}))))
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(P.U64.mul(o, {P.U64{0, 2} : P.U64}))), clamp_i16_val(P.I64.add(l0, P.I64.div(P.I64.mul(P.I64.sub(l1, l0), frac), {P.I64{0, 65536} : P.I64}))))
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(P.U64.add(P.U64.mul(o, {P.U64{0, 2} : P.U64}), {P.U64{0, 1} : P.U64}))), clamp_i16_val(P.I64.add(r0, P.I64.div(P.I64.mul(P.I64.sub(r1, r0), frac), {P.I64{0, 65536} : P.I64}))))
       +o = P.U64.add(o, {P.U64{0, 1} : P.U64})
       resample_linear_stereo_i16.while_70(_fuel_70, P.U64.is_lt(o, out_frames), o, out_frames, in_frames, out, input)
 
-@unsafe def resample_linear_stereo_i16.while_70(_fuel_70: Nat, _cond: Bool, +o: P.U64, +out_frames: P.U64, +in_frames: P.U64, out: P.Buf, +input: List<&2, P.I32>) -> P.U64:
+@unsafe def resample_linear_stereo_i16.while_70(_fuel_70: Nat, _cond: Bool, +o: P.U64, +out_frames: P.U64, +in_frames: P.U64, +out: List<&2, P.I32>, +input: List<&2, P.I32>) -> P.U64:
   match _fuel_70 _cond:
     case 0n _:
       resample_linear_stereo_i16.while_exit_71(o, out_frames, in_frames, out, input)
@@ -666,7 +684,7 @@ def resample_linear_stereo_i16.if_73(cond: Bool, +idx: P.U64) -> P.U64:
       +frac = P.I64.and(pos, {P.I64{0, 65535} : P.I64})
       resample_linear_stereo_i16.if_72(P.U64.is_ge(idx, in_frames), out, o, out_frames, _fuel_70, in_frames, input, idx, frac)
 
-def resample_linear_stereo_i16.if_69(cond: Bool, +out_frames: P.U64, +in_frames: P.U64, out: P.Buf, +input: List<&2, P.I32>) -> P.U64:
+def resample_linear_stereo_i16.if_69(cond: Bool, +out_frames: P.U64, +in_frames: P.U64, +out: List<&2, P.I32>, +input: List<&2, P.I32>) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
@@ -674,17 +692,18 @@ def resample_linear_stereo_i16.if_69(cond: Bool, +out_frames: P.U64, +in_frames:
       +o = {P.U64{0, 0} : P.U64}
       resample_linear_stereo_i16.while_70(U32.to_nat(65536), P.U64.is_lt(o, out_frames), o, out_frames, in_frames, out, input)
 
-def resample_linear_stereo_i16(+input: List<&2, P.I32>, out: P.Buf, +in_frames: P.U64, +out_frames: P.U64) -> P.U64:
-  resample_linear_stereo_i16.if_69((((P.U64.is_eq(in_frames, {P.U64{0, 0} : P.U64}) || P.U64.is_eq(out_frames, {P.U64{0, 0} : P.U64})) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, input)), P.U64.mul(in_frames, {P.U64{0, 2} : P.U64}))) || P.U64.is_lt(P.U64{0, 0}, P.U64.mul(out_frames, {P.U64{0, 2} : P.U64}))), out_frames, in_frames, out, input)
+def resample_linear_stereo_i16(+input: List<&2, P.I32>, +out: List<&2, P.I32>, +in_frames: P.U64, +out_frames: P.U64) -> P.U64:
+  resample_linear_stereo_i16.if_69((((P.U64.is_eq(in_frames, {P.U64{0, 0} : P.U64}) || P.U64.is_eq(out_frames, {P.U64{0, 0} : P.U64})) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, input)), P.U64.mul(in_frames, {P.U64{0, 2} : P.U64}))) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, out)), P.U64.mul(out_frames, {P.U64{0, 2} : P.U64}))), out_frames, in_frames, out, input)
 
-def resample_sinc8_i16.while_exit_76(+o: P.U64, +out_len: P.U64, +in_len: P.U64, +input: List<&2, P.I32>, out: P.Buf) -> P.U64:
+def resample_sinc8_i16.while_exit_76(+o: P.U64, +out_len: P.U64, +in_len: P.U64, +input: List<&2, P.I32>, +out: List<&2, P.I32>) -> P.U64:
   out_len
 
-@unsafe def resample_sinc8_i16.while_exit_78(+k: P.U64, +idx: P.I64, +in_len: P.U64, +base: P.U64, +acc: P.I64, +input: List<&2, P.I32>, out: P.Buf, +o: P.U64, +out_len: P.U64, +_fuel_75: Nat) -> P.U64:
+@unsafe def resample_sinc8_i16.while_exit_78(+k: P.U64, +idx: P.I64, +in_len: P.U64, +base: P.U64, +acc: P.I64, +input: List<&2, P.I32>, +out: List<&2, P.I32>, +o: P.U64, +out_len: P.U64, +_fuel_75: Nat) -> P.U64:
+  +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(o)), clamp_i16_val(P.I64.div(acc, {P.I64{0, 32768} : P.I64})))
   +o = P.U64.add(o, {P.U64{0, 1} : P.U64})
   resample_sinc8_i16.while_75(_fuel_75, P.U64.is_lt(o, out_len), o, out_len, in_len, input, out)
 
-@unsafe def resample_sinc8_i16.if_79(cond: Bool, +acc: P.I64, +input: List<&2, P.I32>, +sidx: P.I64, +base: P.U64, +k: P.U64, +_fuel_77: Nat, +idx: P.I64, +in_len: P.U64, out: P.Buf, +o: P.U64, +out_len: P.U64, +_fuel_75: Nat) -> P.U64:
+@unsafe def resample_sinc8_i16.if_79(cond: Bool, +acc: P.I64, +input: List<&2, P.I32>, +sidx: P.I64, +base: P.U64, +k: P.U64, +_fuel_77: Nat, +idx: P.I64, +in_len: P.U64, +out: List<&2, P.I32>, +o: P.U64, +out_len: P.U64, +_fuel_75: Nat) -> P.U64:
   match cond:
     case True{}:
       +acc = P.I64.add(acc, P.I64.mul(P.I64.from_i32(P.List.get_i32(input, P.U64.to_u32(P.I64.to_u64(sidx)))), P.I64.from_i32(P.List.get_i32(SINC8_Q15(), P.U64.to_u32(P.U64.add(base, k))))))
@@ -694,7 +713,7 @@ def resample_sinc8_i16.while_exit_76(+o: P.U64, +out_len: P.U64, +in_len: P.U64,
       +k = P.U64.add(k, {P.U64{0, 1} : P.U64})
       resample_sinc8_i16.while_77(_fuel_77, P.U64.is_lt(k, {P.U64{0, 8} : P.U64}), k, idx, in_len, base, acc, input, out, o, out_len, _fuel_75)
 
-@unsafe def resample_sinc8_i16.while_77(_fuel_77: Nat, _cond: Bool, +k: P.U64, +idx: P.I64, +in_len: P.U64, +base: P.U64, +acc: P.I64, +input: List<&2, P.I32>, out: P.Buf, +o: P.U64, +out_len: P.U64, +_fuel_75: Nat) -> P.U64:
+@unsafe def resample_sinc8_i16.while_77(_fuel_77: Nat, _cond: Bool, +k: P.U64, +idx: P.I64, +in_len: P.U64, +base: P.U64, +acc: P.I64, +input: List<&2, P.I32>, +out: List<&2, P.I32>, +o: P.U64, +out_len: P.U64, +_fuel_75: Nat) -> P.U64:
   match _fuel_77 _cond:
     case 0n _:
       resample_sinc8_i16.while_exit_78(k, idx, in_len, base, acc, input, out, o, out_len, _fuel_75)
@@ -704,7 +723,7 @@ def resample_sinc8_i16.while_exit_76(+o: P.U64, +out_len: P.U64, +in_len: P.U64,
       +sidx = P.I64.add(P.I64.sub(idx, {P.I64{0, 3} : P.I64}), P.I64.from_u64(k))
       resample_sinc8_i16.if_79(((P.I64.is_ge(sidx, {P.I64{0, 0} : P.I64}) && P.I64.is_lt(sidx, P.I64.from_u64(in_len))) && P.U64.is_lt(P.U64.add(base, k), P.U64.from_u32(P.List.len_u32(P.I32, SINC8_Q15())))), acc, input, sidx, base, k, _fuel_77, idx, in_len, out, o, out_len, _fuel_75)
 
-@unsafe def resample_sinc8_i16.while_75(_fuel_75: Nat, _cond: Bool, +o: P.U64, +out_len: P.U64, +in_len: P.U64, +input: List<&2, P.I32>, out: P.Buf) -> P.U64:
+@unsafe def resample_sinc8_i16.while_75(_fuel_75: Nat, _cond: Bool, +o: P.U64, +out_len: P.U64, +in_len: P.U64, +input: List<&2, P.I32>, +out: List<&2, P.I32>) -> P.U64:
   match _fuel_75 _cond:
     case 0n _:
       resample_sinc8_i16.while_exit_76(o, out_len, in_len, input, out)
@@ -719,7 +738,7 @@ def resample_sinc8_i16.while_exit_76(+o: P.U64, +out_len: P.U64, +in_len: P.U64,
       +k = {P.U64{0, 0} : P.U64}
       resample_sinc8_i16.while_77(U32.to_nat(65536), P.U64.is_lt(k, {P.U64{0, 8} : P.U64}), k, idx, in_len, base, acc, input, out, o, out_len, _fuel_75)
 
-def resample_sinc8_i16.if_74(cond: Bool, +out_len: P.U64, +in_len: P.U64, +input: List<&2, P.I32>, out: P.Buf) -> P.U64:
+def resample_sinc8_i16.if_74(cond: Bool, +out_len: P.U64, +in_len: P.U64, +input: List<&2, P.I32>, +out: List<&2, P.I32>) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
@@ -727,8 +746,8 @@ def resample_sinc8_i16.if_74(cond: Bool, +out_len: P.U64, +in_len: P.U64, +input
       +o = {P.U64{0, 0} : P.U64}
       resample_sinc8_i16.while_75(U32.to_nat(65536), P.U64.is_lt(o, out_len), o, out_len, in_len, input, out)
 
-def resample_sinc8_i16(+input: List<&2, P.I32>, out: P.Buf, +in_len: P.U64, +out_len: P.U64) -> P.U64:
-  resample_sinc8_i16.if_74((((P.U64.is_eq(in_len, {P.U64{0, 0} : P.U64}) || P.U64.is_eq(out_len, {P.U64{0, 0} : P.U64})) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, input)), in_len)) || P.U64.is_lt(P.U64{0, 0}, out_len)), out_len, in_len, input, out)
+def resample_sinc8_i16(+input: List<&2, P.I32>, +out: List<&2, P.I32>, +in_len: P.U64, +out_len: P.U64) -> P.U64:
+  resample_sinc8_i16.if_74((((P.U64.is_eq(in_len, {P.U64{0, 0} : P.U64}) || P.U64.is_eq(out_len, {P.U64{0, 0} : P.U64})) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, input)), in_len)) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I32, out)), out_len)), out_len, in_len, input, out)
 
 def wsola_score.if_84(cond: Bool, +dot: P.I64, +denom: P.I64) -> P.I64:
   match cond:
@@ -799,7 +818,7 @@ def wsola_choose_pos.if_91(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
     case False{}:
       P.U64.sub(base, cand)
 
-@unsafe def wsola_choose_pos.if_93(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_89: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_93(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_89: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_90(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -807,7 +826,7 @@ def wsola_choose_pos.if_91(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_89(_fuel_89, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-@unsafe def wsola_choose_pos.if_94(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_89: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_94(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_89: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_90(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -815,15 +834,15 @@ def wsola_choose_pos.if_91(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_89(_fuel_89, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-def wsola_choose_pos.if_92(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +_fuel_89: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64) -> P.U64:
+def wsola_choose_pos.if_92(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +_fuel_89: Nat) -> P.U64:
   match cond:
     case True{}:
       +best_score = sc
       +best = cand
       +best_dist = dist
-      wsola_choose_pos.if_93(P.U64.is_ge(cand, hi), cand, hi, _fuel_89, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_93(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_89)
     case False{}:
-      wsola_choose_pos.if_94(P.U64.is_ge(cand, hi), cand, hi, _fuel_89, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_94(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_89)
 
 @unsafe def wsola_choose_pos.while_89(_fuel_89: Nat, _cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
   match _fuel_89 _cond:
@@ -834,7 +853,7 @@ def wsola_choose_pos.if_92(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.
     case 1n+_fuel_89 True{}:
       +sc = wsola_score(input, tstart, cand, h, in_len)
       +dist = wsola_choose_pos.if_91(P.U64.is_gt(cand, base), cand, base)
-      wsola_choose_pos.if_92((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, _fuel_89, input, tstart, h, in_len, base)
+      wsola_choose_pos.if_92((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, input, tstart, h, in_len, base, _fuel_89)
 
 def wsola_choose_pos.if_95(cond: Bool, +base: P.U64, +max_pos: P.U64) -> P.U64:
   match cond:
@@ -853,7 +872,7 @@ def wsola_choose_pos.if_98(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
     case False{}:
       P.U64.sub(base, cand)
 
-@unsafe def wsola_choose_pos.if_100(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_96: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_100(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_96: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_97(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -861,7 +880,7 @@ def wsola_choose_pos.if_98(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_96(_fuel_96, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-@unsafe def wsola_choose_pos.if_101(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_96: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_101(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_96: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_97(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -869,15 +888,15 @@ def wsola_choose_pos.if_98(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_96(_fuel_96, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-def wsola_choose_pos.if_99(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +_fuel_96: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64) -> P.U64:
+def wsola_choose_pos.if_99(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +_fuel_96: Nat) -> P.U64:
   match cond:
     case True{}:
       +best_score = sc
       +best = cand
       +best_dist = dist
-      wsola_choose_pos.if_100(P.U64.is_ge(cand, hi), cand, hi, _fuel_96, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_100(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_96)
     case False{}:
-      wsola_choose_pos.if_101(P.U64.is_ge(cand, hi), cand, hi, _fuel_96, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_101(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_96)
 
 @unsafe def wsola_choose_pos.while_96(_fuel_96: Nat, _cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
   match _fuel_96 _cond:
@@ -888,7 +907,7 @@ def wsola_choose_pos.if_99(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.
     case 1n+_fuel_96 True{}:
       +sc = wsola_score(input, tstart, cand, h, in_len)
       +dist = wsola_choose_pos.if_98(P.U64.is_gt(cand, base), cand, base)
-      wsola_choose_pos.if_99((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, _fuel_96, input, tstart, h, in_len, base)
+      wsola_choose_pos.if_99((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, input, tstart, h, in_len, base, _fuel_96)
 
 def wsola_choose_pos.if_87(cond: Bool, +lo: P.U64, +hi: P.U64, +base: P.U64, +max_pos: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64) -> P.U64:
   match cond:
@@ -923,7 +942,7 @@ def wsola_choose_pos.if_106(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
     case False{}:
       P.U64.sub(base, cand)
 
-@unsafe def wsola_choose_pos.if_108(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_104: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_108(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_104: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_105(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -931,7 +950,7 @@ def wsola_choose_pos.if_106(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_104(_fuel_104, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-@unsafe def wsola_choose_pos.if_109(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_104: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_109(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_104: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_105(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -939,15 +958,15 @@ def wsola_choose_pos.if_106(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_104(_fuel_104, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-def wsola_choose_pos.if_107(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +_fuel_104: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64) -> P.U64:
+def wsola_choose_pos.if_107(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +_fuel_104: Nat) -> P.U64:
   match cond:
     case True{}:
       +best_score = sc
       +best = cand
       +best_dist = dist
-      wsola_choose_pos.if_108(P.U64.is_ge(cand, hi), cand, hi, _fuel_104, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_108(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_104)
     case False{}:
-      wsola_choose_pos.if_109(P.U64.is_ge(cand, hi), cand, hi, _fuel_104, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_109(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_104)
 
 @unsafe def wsola_choose_pos.while_104(_fuel_104: Nat, _cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
   match _fuel_104 _cond:
@@ -958,7 +977,7 @@ def wsola_choose_pos.if_107(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P
     case 1n+_fuel_104 True{}:
       +sc = wsola_score(input, tstart, cand, h, in_len)
       +dist = wsola_choose_pos.if_106(P.U64.is_gt(cand, base), cand, base)
-      wsola_choose_pos.if_107((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, _fuel_104, input, tstart, h, in_len, base)
+      wsola_choose_pos.if_107((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, input, tstart, h, in_len, base, _fuel_104)
 
 def wsola_choose_pos.if_110(cond: Bool, +base: P.U64, +max_pos: P.U64) -> P.U64:
   match cond:
@@ -977,7 +996,7 @@ def wsola_choose_pos.if_113(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
     case False{}:
       P.U64.sub(base, cand)
 
-@unsafe def wsola_choose_pos.if_115(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_111: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_115(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_111: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_112(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -985,7 +1004,7 @@ def wsola_choose_pos.if_113(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_111(_fuel_111, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-@unsafe def wsola_choose_pos.if_116(cond: Bool, +cand: P.U64, +hi: P.U64, +_fuel_111: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
+@unsafe def wsola_choose_pos.if_116(cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64, +_fuel_111: Nat) -> P.U64:
   match cond:
     case True{}:
       wsola_choose_pos.while_exit_112(cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
@@ -993,15 +1012,15 @@ def wsola_choose_pos.if_113(cond: Bool, +cand: P.U64, +base: P.U64) -> P.U64:
       +cand = P.U64.add(cand, {P.U64{0, 1} : P.U64})
       wsola_choose_pos.while_111(_fuel_111, P.U64.is_le(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best)
 
-def wsola_choose_pos.if_114(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +_fuel_111: Nat, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64) -> P.U64:
+def wsola_choose_pos.if_114(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P.U64, +cand: P.U64, +best_dist: P.U64, +dist: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +_fuel_111: Nat) -> P.U64:
   match cond:
     case True{}:
       +best_score = sc
       +best = cand
       +best_dist = dist
-      wsola_choose_pos.if_115(P.U64.is_ge(cand, hi), cand, hi, _fuel_111, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_115(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_111)
     case False{}:
-      wsola_choose_pos.if_116(P.U64.is_ge(cand, hi), cand, hi, _fuel_111, input, tstart, h, in_len, base, best_score, best_dist, best)
+      wsola_choose_pos.if_116(P.U64.is_ge(cand, hi), cand, hi, input, tstart, h, in_len, base, best_score, best_dist, best, _fuel_111)
 
 @unsafe def wsola_choose_pos.while_111(_fuel_111: Nat, _cond: Bool, +cand: P.U64, +hi: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64, +base: P.U64, +best_score: P.I64, +best_dist: P.U64, +best: P.U64) -> P.U64:
   match _fuel_111 _cond:
@@ -1012,7 +1031,7 @@ def wsola_choose_pos.if_114(cond: Bool, +best_score: P.I64, +sc: P.I64, +best: P
     case 1n+_fuel_111 True{}:
       +sc = wsola_score(input, tstart, cand, h, in_len)
       +dist = wsola_choose_pos.if_113(P.U64.is_gt(cand, base), cand, base)
-      wsola_choose_pos.if_114((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, _fuel_111, input, tstart, h, in_len, base)
+      wsola_choose_pos.if_114((P.I64.is_gt(sc, best_score) || (P.I64.is_eq(sc, best_score) && P.U64.is_lt(dist, best_dist))), best_score, sc, best, cand, best_dist, dist, hi, input, tstart, h, in_len, base, _fuel_111)
 
 def wsola_choose_pos.if_102(cond: Bool, +lo: P.U64, +hi: P.U64, +base: P.U64, +max_pos: P.U64, +input: List<&2, P.I32>, +tstart: P.U64, +h: P.U64, +in_len: P.U64) -> P.U64:
   match cond:
@@ -1043,22 +1062,23 @@ def wsola_choose_pos(+input: List<&2, P.I32>, +tstart: P.U64, +base: P.U64, +sea
   +hi = P.U64.add(base, search)
   wsola_choose_pos.if_86(P.U64.is_gt(hi, max_pos), hi, max_pos, lo, base, input, tstart, h, in_len)
 
-def add_windowed_segment.while_exit_118(+k: P.U64, +w: P.U64, +o: P.U64, +out_len: P.U64, +pos: P.U64, +input: List<&2, P.I32>, out: P.Buf) -> Unit:
+def add_windowed_segment.while_exit_118(+k: P.U64, +w: P.U64, +o: P.U64, +out_len: P.U64, +pos: P.U64, +input: List<&2, P.I32>, +out: List<&2, P.I32>) -> Unit:
   Unit{}
 
-@unsafe def add_windowed_segment.if_120(cond: Bool, +w: P.U64, +k: P.U64, +input: List<&2, P.I32>, +si: P.U64, out: P.Buf, +oi: P.U64, +_fuel_117: Nat, +o: P.U64, +out_len: P.U64, +pos: P.U64) -> Unit:
+@unsafe def add_windowed_segment.if_120(cond: Bool, +w: P.U64, +k: P.U64, +input: List<&2, P.I32>, +si: P.U64, +out: List<&2, P.I32>, +oi: P.U64, +_fuel_117: Nat, +o: P.U64, +out_len: P.U64, +pos: P.U64) -> Unit:
   match cond:
     case True{}:
       +win = M_fft4.hann_periodic_q16(w, k)
       +add = P.I64.div(P.I64.mul(P.I64.from_i32(P.List.get_i32(input, P.U64.to_u32(si))), win), {P.I64{0, 65536} : P.I64})
-      +sum = P.I64.add(P.I64.from_u32(0), add)
+      +sum = P.I64.add(P.I64.from_i32(P.List.get_i32(out, P.U64.to_u32(oi))), add)
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(oi)), clamp_i16_val(sum))
       +k = P.U64.add(k, {P.U64{0, 1} : P.U64})
       add_windowed_segment.while_117(_fuel_117, P.U64.is_lt(k, w), k, w, o, out_len, pos, input, out)
     case False{}:
       +k = P.U64.add(k, {P.U64{0, 1} : P.U64})
       add_windowed_segment.while_117(_fuel_117, P.U64.is_lt(k, w), k, w, o, out_len, pos, input, out)
 
-def add_windowed_segment.if_119(cond: Bool, +pos: P.U64, +k: P.U64, +input: List<&2, P.I32>, +w: P.U64, out: P.Buf, +oi: P.U64, +_fuel_117: Nat, +o: P.U64, +out_len: P.U64) -> Unit:
+def add_windowed_segment.if_119(cond: Bool, +k: P.U64, +w: P.U64, +o: P.U64, +out_len: P.U64, +pos: P.U64, +input: List<&2, P.I32>, +out: List<&2, P.I32>, +oi: P.U64, +_fuel_117: Nat) -> Unit:
   match cond:
     case True{}:
       add_windowed_segment.while_exit_118(k, w, o, out_len, pos, input, out)
@@ -1066,7 +1086,7 @@ def add_windowed_segment.if_119(cond: Bool, +pos: P.U64, +k: P.U64, +input: List
       +si = P.U64.add(pos, k)
       add_windowed_segment.if_120(P.U64.is_lt(si, P.U64.from_u32(P.List.len_u32(P.I32, input))), w, k, input, si, out, oi, _fuel_117, o, out_len, pos)
 
-@unsafe def add_windowed_segment.while_117(_fuel_117: Nat, _cond: Bool, +k: P.U64, +w: P.U64, +o: P.U64, +out_len: P.U64, +pos: P.U64, +input: List<&2, P.I32>, out: P.Buf) -> Unit:
+@unsafe def add_windowed_segment.while_117(_fuel_117: Nat, _cond: Bool, +k: P.U64, +w: P.U64, +o: P.U64, +out_len: P.U64, +pos: P.U64, +input: List<&2, P.I32>, +out: List<&2, P.I32>) -> Unit:
   match _fuel_117 _cond:
     case 0n _:
       add_windowed_segment.while_exit_118(k, w, o, out_len, pos, input, out)
@@ -1074,9 +1094,9 @@ def add_windowed_segment.if_119(cond: Bool, +pos: P.U64, +k: P.U64, +input: List
       add_windowed_segment.while_exit_118(k, w, o, out_len, pos, input, out)
     case 1n+_fuel_117 True{}:
       +oi = P.U64.add(o, k)
-      add_windowed_segment.if_119(P.U64.is_ge(oi, out_len), pos, k, input, w, out, oi, _fuel_117, o, out_len)
+      add_windowed_segment.if_119(P.U64.is_ge(oi, out_len), k, w, o, out_len, pos, input, out, oi, _fuel_117)
 
-def add_windowed_segment(+input: List<&2, P.I32>, +pos: P.U64, out: P.Buf, +o: P.U64, +w: P.U64, +out_len: P.U64) -> Unit:
+def add_windowed_segment(+input: List<&2, P.I32>, +pos: P.U64, +out: List<&2, P.I32>, +o: P.U64, +w: P.U64, +out_len: P.U64) -> Unit:
   +k = {P.U64{0, 0} : P.U64}
   add_windowed_segment.while_117(U32.to_nat(65536), P.U64.is_lt(k, w), k, w, o, out_len, pos, input, out)
 
@@ -1221,14 +1241,14 @@ def wsola_base_pos.if_136(cond: Bool, +step: P.U64, +h: P.U64, +stretch_q16: P.I
 def wsola_base_pos(+step: P.U64, +h: P.U64, +stretch_q16: P.I64, +max_pos: P.U64) -> P.U64:
   wsola_base_pos.if_136(P.I64.is_le(stretch_q16, {P.I64{0, 0} : P.I64}), step, h, stretch_q16, max_pos)
 
-def wsola_stretch.if_141(cond: Bool, +want: P.I64, out: P.Buf) -> P.U64:
+def wsola_stretch.if_141(cond: Bool, +want: P.I64, +out: List<&2, P.I32>) -> P.U64:
   match cond:
     case True{}:
       P.I64.to_u64(want)
     case False{}:
-      P.U64{0, 0}
+      P.U64.from_u32(P.List.len_u32(P.I32, out))
 
-def wsola_stretch.while_exit_146(+o: P.U64, +out_len: P.U64, +step: P.U64, +h: P.U64, +stretch_q16: P.I64, +max_pos: P.U64, +input_i16: List<&2, P.I32>, +prev_pos: P.U64, +search: P.U64, +in_len: P.U64, out: P.Buf, +w: P.U64) -> P.U64:
+def wsola_stretch.while_exit_146(+o: P.U64, +out_len: P.U64, +step: P.U64, +h: P.U64, +stretch_q16: P.I64, +max_pos: P.U64, +input_i16: List<&2, P.I32>, +prev_pos: P.U64, +search: P.U64, +in_len: P.U64, +out: List<&2, P.I32>, +w: P.U64) -> P.U64:
   out_len
 
 def wsola_stretch.if_147(cond: Bool, +step: P.U64, +h: P.U64, +stretch_q16: P.I64, +max_pos: P.U64, +input_i16: List<&2, P.I32>, +prev_pos: P.U64, +search: P.U64, +in_len: P.U64) -> P.U64:
@@ -1239,7 +1259,7 @@ def wsola_stretch.if_147(cond: Bool, +step: P.U64, +h: P.U64, +stretch_q16: P.I6
       +base = wsola_base_pos(step, h, stretch_q16, max_pos)
       wsola_choose_pos(input_i16, P.U64.add(prev_pos, h), base, search, h, in_len, max_pos)
 
-def wsola_stretch.while_145(_fuel_145: Nat, _cond: Bool, +o: P.U64, +out_len: P.U64, +step: P.U64, +h: P.U64, +stretch_q16: P.I64, +max_pos: P.U64, +input_i16: List<&2, P.I32>, +prev_pos: P.U64, +search: P.U64, +in_len: P.U64, out: P.Buf, +w: P.U64) -> P.U64:
+def wsola_stretch.while_145(_fuel_145: Nat, _cond: Bool, +o: P.U64, +out_len: P.U64, +step: P.U64, +h: P.U64, +stretch_q16: P.I64, +max_pos: P.U64, +input_i16: List<&2, P.I32>, +prev_pos: P.U64, +search: P.U64, +in_len: P.U64, +out: List<&2, P.I32>, +w: P.U64) -> P.U64:
   match _fuel_145 _cond:
     case 0n _:
       wsola_stretch.while_exit_146(o, out_len, step, h, stretch_q16, max_pos, input_i16, prev_pos, search, in_len, out, w)
@@ -1253,24 +1273,25 @@ def wsola_stretch.while_145(_fuel_145: Nat, _cond: Bool, +o: P.U64, +out_len: P.
       +o = P.U64.add(o, h)
       wsola_stretch.while_145(_fuel_145, P.U64.is_lt(o, out_len), o, out_len, step, h, stretch_q16, max_pos, input_i16, prev_pos, search, in_len, out, w)
 
-def wsola_stretch.while_exit_144(+z: P.U64, +out_len: P.U64, out: P.Buf, +in_len: P.U64, +w: P.U64, +h: P.U64, +stretch_q16: P.I64, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
+def wsola_stretch.while_exit_144(+z: P.U64, +out_len: P.U64, +out: List<&2, P.I32>, +in_len: P.U64, +w: P.U64, +h: P.U64, +stretch_q16: P.I64, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
   +max_pos = P.U64.sub(in_len, w)
   +prev_pos = {P.U64{0, 0} : P.U64}
   +step = {P.U64{0, 0} : P.U64}
   +o = {P.U64{0, 0} : P.U64}
   wsola_stretch.while_145(U32.to_nat(65536), P.U64.is_lt(o, out_len), o, out_len, step, h, stretch_q16, max_pos, input_i16, prev_pos, search, in_len, out, w)
 
-def wsola_stretch.while_143(_fuel_143: Nat, _cond: Bool, +z: P.U64, +out_len: P.U64, out: P.Buf, +in_len: P.U64, +w: P.U64, +h: P.U64, +stretch_q16: P.I64, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
+def wsola_stretch.while_143(_fuel_143: Nat, _cond: Bool, +z: P.U64, +out_len: P.U64, +out: List<&2, P.I32>, +in_len: P.U64, +w: P.U64, +h: P.U64, +stretch_q16: P.I64, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
   match _fuel_143 _cond:
     case 0n _:
       wsola_stretch.while_exit_144(z, out_len, out, in_len, w, h, stretch_q16, input_i16, search)
     case 1n+_ False{}:
       wsola_stretch.while_exit_144(z, out_len, out, in_len, w, h, stretch_q16, input_i16, search)
     case 1n+_fuel_143 True{}:
+      +out = P.List.set_at(P.I32, out, U32.to_nat(P.U64.to_u32(z)), P.I32.from_u32(0))
       +z = P.U64.add(z, {P.U64{0, 1} : P.U64})
       wsola_stretch.while_143(_fuel_143, P.U64.is_lt(z, out_len), z, out_len, out, in_len, w, h, stretch_q16, input_i16, search)
 
-def wsola_stretch.if_142(cond: Bool, +out_len: P.U64, out: P.Buf, +in_len: P.U64, +w: P.U64, +h: P.U64, +stretch_q16: P.I64, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
+def wsola_stretch.if_142(cond: Bool, +out_len: P.U64, +out: List<&2, P.I32>, +in_len: P.U64, +w: P.U64, +h: P.U64, +stretch_q16: P.I64, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
@@ -1278,17 +1299,17 @@ def wsola_stretch.if_142(cond: Bool, +out_len: P.U64, out: P.Buf, +in_len: P.U64
       +z = {P.U64{0, 0} : P.U64}
       wsola_stretch.while_143(U32.to_nat(65536), P.U64.is_lt(z, out_len), z, out_len, out, in_len, w, h, stretch_q16, input_i16, search)
 
-def wsola_stretch.if_140(cond: Bool, +w: P.U64, +in_len: P.U64, +stretch_q16: P.I64, out: P.Buf, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
+def wsola_stretch.if_140(cond: Bool, +w: P.U64, +in_len: P.U64, +stretch_q16: P.I64, +out: List<&2, P.I32>, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
     case False{}:
       +h = P.U64.div(w, {P.U64{0, 2} : P.U64})
       +want = P.I64.div(P.I64.mul(P.I64.from_u64(in_len), stretch_q16), {P.I64{0, 65536} : P.I64})
-      +out_len = wsola_stretch.if_141(P.I64.is_lt(want, P.I64.from_u64(P.U64{0, 0})), want, out)
+      +out_len = wsola_stretch.if_141(P.I64.is_lt(want, P.I64.from_u64(P.U64.from_u32(P.List.len_u32(P.I32, out)))), want, out)
       wsola_stretch.if_142(P.U64.is_eq(out_len, {P.U64{0, 0} : P.U64}), out_len, out, in_len, w, h, stretch_q16, input_i16, search)
 
-def wsola_stretch.if_139(cond: Bool, +window: P.U64, +in_len: P.U64, +stretch_q16: P.I64, out: P.Buf, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
+def wsola_stretch.if_139(cond: Bool, +window: P.U64, +in_len: P.U64, +stretch_q16: P.I64, +out: List<&2, P.I32>, +input_i16: List<&2, P.I32>, +search: P.U64) -> P.U64:
   match cond:
     case True{}:
       {P.U64{0, 0} : P.U64}
@@ -1296,6 +1317,6 @@ def wsola_stretch.if_139(cond: Bool, +window: P.U64, +in_len: P.U64, +stretch_q1
       +w = wsola_window(window, in_len)
       wsola_stretch.if_140(P.U64.is_eq(w, {P.U64{0, 0} : P.U64}), w, in_len, stretch_q16, out, input_i16, search)
 
-def wsola_stretch(+input_i16: List<&2, P.I32>, out: P.Buf, +stretch_q16: P.I64, +window: P.U64, +search: P.U64) -> P.U64:
+def wsola_stretch(+input_i16: List<&2, P.I32>, +out: List<&2, P.I32>, +stretch_q16: P.I64, +window: P.U64, +search: P.U64) -> P.U64:
   +in_len = P.U64.from_u32(P.List.len_u32(P.I32, input_i16))
-  wsola_stretch.if_139(((P.U64.is_lt(in_len, {P.U64{0, 32} : P.U64}) || P.U64.is_eq(P.U64{0, 0}, {P.U64{0, 0} : P.U64})) || P.I64.is_le(stretch_q16, {P.I64{0, 0} : P.I64})), window, in_len, stretch_q16, out, input_i16, search)
+  wsola_stretch.if_139(((P.U64.is_lt(in_len, {P.U64{0, 32} : P.U64}) || P.U64.is_eq(P.U64.from_u32(P.List.len_u32(P.I32, out)), {P.U64{0, 0} : P.U64})) || P.I64.is_le(stretch_q16, {P.I64{0, 0} : P.I64})), window, in_len, stretch_q16, out, input_i16, search)

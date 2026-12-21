@@ -308,7 +308,7 @@ def eval_arp_and_fx.if_30(cond: Bool, +sample_idx: P.I64, +step_len: P.I64, +f: 
     case True{}:
       +st = P.I64.mod(P.I64.div(sample_idx, step_len), {P.I64{0, 8} : P.I64})
       +in_st = P.I64.mod(sample_idx, step_len)
-      +notes = Con{{P.I64{0, 440} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 880} : P.I64}, Con{{P.I64{0, 740} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 494} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}
+      +notes = {Con{{P.I64{0, 440} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 880} : P.I64}, Con{{P.I64{0, 740} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 494} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}
       +f = P.List.get_i64(notes, P.U64.to_u32(P.I64.to_u64(st)))
       +decay = eval_arp_and_fx.if_31(P.I64.is_lt(in_st, {P.I64{0, 5200} : P.I64}), in_st)
       +p = P.I64.div(P.I64.mul(P.I64.mod(P.I64.mul(sample_idx, f), sr), C_remotion_animate_trig.TURN_Q16()), sr)
@@ -375,7 +375,7 @@ def eval_arp_and_fx.if_39(cond: Bool, +sample_idx: P.I64, +step_len: P.I64, +sr:
     case True{}:
       +st = P.I64.mod(P.I64.div(sample_idx, step_len), {P.I64{0, 8} : P.I64})
       +in_st = P.I64.mod(sample_idx, step_len)
-      +notes = Con{{P.I64{0, 440} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 880} : P.I64}, Con{{P.I64{0, 740} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 494} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}
+      +notes = {Con{{P.I64{0, 440} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 880} : P.I64}, Con{{P.I64{0, 740} : P.I64}, Con{{P.I64{0, 659} : P.I64}, Con{{P.I64{0, 554} : P.I64}, Con{{P.I64{0, 494} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}
       +f = P.List.get_i64(notes, P.U64.to_u32(P.I64.to_u64(st)))
       +decay = eval_arp_and_fx.if_40(P.I64.is_lt(in_st, {P.I64{0, 5200} : P.I64}), in_st)
       +p = P.I64.div(P.I64.mul(P.I64.mod(P.I64.mul(sample_idx, f), sr), C_remotion_animate_trig.TURN_Q16()), sr)
@@ -422,16 +422,18 @@ def render_cinema_score_frame.if_47(cond: Bool, +spf: P.U64, +max_f: P.U64) -> P
     case False{}:
       max_f
 
-def render_cinema_score_frame.while_exit_49(+s: P.U64, +count: P.U64, out_stereo: P.Buf, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64) -> Unit:
+def render_cinema_score_frame.while_exit_49(+s: P.U64, +count: P.U64, +out_stereo: List<&2, P.I32>, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64) -> Unit:
   Unit{}
 
-@unsafe def render_cinema_score_frame.if_54(cond: Bool, +lp_l: P.I64, +raw_l: P.I64, +lp_r: P.I64, +raw_r: P.I64, +vol: P.I64, out_stereo: P.Buf, +idx: P.U64, +s: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64) -> Unit:
+@unsafe def render_cinema_score_frame.if_54(cond: Bool, +lp_l: P.I64, +raw_l: P.I64, +lp_r: P.I64, +raw_r: P.I64, +vol: P.I64, +out_stereo: List<&2, P.I32>, +idx: P.U64, +s: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64) -> Unit:
   match cond:
     case True{}:
       +lp_l = raw_l
       +lp_r = raw_r
       +sl = soft_clip_i16(P.I64.div(P.I64.mul(lp_l, vol), {P.I64{0, 100} : P.I64}))
       +sr_out = soft_clip_i16(P.I64.div(P.I64.mul(lp_r, vol), {P.I64{0, 100} : P.I64}))
+      +out_stereo = P.List.set_at(P.I32, out_stereo, U32.to_nat(P.U64.to_u32(idx)), C_remotion_render_audio.mix_clamp_i16(P.List.get_i32(out_stereo, P.U64.to_u32(idx)), sl))
+      +out_stereo = P.List.set_at(P.I32, out_stereo, U32.to_nat(P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), C_remotion_render_audio.mix_clamp_i16(P.List.get_i32(out_stereo, P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), sr_out))
       +s = P.U64.add(s, {P.U64{0, 1} : P.U64})
       render_cinema_score_frame.while_48(_fuel_48, P.U64.is_lt(s, count), s, count, out_stereo, base_s, sr_i, frame, bpm_i, lp_l, lp_r, vol)
     case False{}:
@@ -439,27 +441,29 @@ def render_cinema_score_frame.while_exit_49(+s: P.U64, +count: P.U64, out_stereo
       +lp_r = P.I64.add(lp_r, P.I64.sar(P.I64.sub(raw_r, lp_r), {1 : U32}))
       +sl = soft_clip_i16(P.I64.div(P.I64.mul(lp_l, vol), {P.I64{0, 100} : P.I64}))
       +sr_out = soft_clip_i16(P.I64.div(P.I64.mul(lp_r, vol), {P.I64{0, 100} : P.I64}))
+      +out_stereo = P.List.set_at(P.I32, out_stereo, U32.to_nat(P.U64.to_u32(idx)), C_remotion_render_audio.mix_clamp_i16(P.List.get_i32(out_stereo, P.U64.to_u32(idx)), sl))
+      +out_stereo = P.List.set_at(P.I32, out_stereo, U32.to_nat(P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), C_remotion_render_audio.mix_clamp_i16(P.List.get_i32(out_stereo, P.U64.to_u32(P.U64.add(idx, {P.U64{0, 1} : P.U64}))), sr_out))
       +s = P.U64.add(s, {P.U64{0, 1} : P.U64})
       render_cinema_score_frame.while_48(_fuel_48, P.U64.is_lt(s, count), s, count, out_stereo, base_s, sr_i, frame, bpm_i, lp_l, lp_r, vol)
 
-def render_cinema_score_frame.unpack_53(tup: P.Tup2<P.I64, P.I64>, +pl: P.I64, +dl: P.I64, +pr: P.I64, +dr: P.I64, +s: P.U64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, out_stereo: P.Buf, +idx: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64) -> Unit:
+def render_cinema_score_frame.unpack_53(tup: P.Tup2<P.I64, P.I64>, +pl: P.I64, +dl: P.I64, +pr: P.I64, +dr: P.I64, +s: P.U64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, +out_stereo: List<&2, P.I32>, +idx: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64) -> Unit:
   match tup:
     case P.Tup2{+al, +ar}:
       +raw_l = P.I64.add(P.I64.add(pl, dl), al)
       +raw_r = P.I64.add(P.I64.add(pr, dr), ar)
       render_cinema_score_frame.if_54(P.U64.is_eq(s, {P.U64{0, 0} : P.U64}), lp_l, raw_l, lp_r, raw_r, vol, out_stereo, idx, s, count, _fuel_48, base_s, sr_i, frame, bpm_i)
 
-def render_cinema_score_frame.unpack_52(tup: P.Tup2<P.I64, P.I64>, +si: P.I64, +sr_i: P.I64, +bpm_i: P.I64, +frame: U32, +pl: P.I64, +pr: P.I64, +s: P.U64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, out_stereo: P.Buf, +idx: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64) -> Unit:
+def render_cinema_score_frame.unpack_52(tup: P.Tup2<P.I64, P.I64>, +si: P.I64, +sr_i: P.I64, +bpm_i: P.I64, +frame: U32, +pl: P.I64, +pr: P.I64, +s: P.U64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, +out_stereo: List<&2, P.I32>, +idx: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64) -> Unit:
   match tup:
     case P.Tup2{+dl, +dr}:
       render_cinema_score_frame.unpack_53(eval_arp_and_fx(si, sr_i, bpm_i, frame), pl, dl, pr, dr, s, lp_l, lp_r, vol, out_stereo, idx, count, _fuel_48, base_s, sr_i, frame, bpm_i)
 
-def render_cinema_score_frame.unpack_51(tup: P.Tup2<P.I64, P.I64>, +si: P.I64, +sr_i: P.I64, +bpm_i: P.I64, +frame: U32, +s: P.U64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, out_stereo: P.Buf, +idx: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64) -> Unit:
+def render_cinema_score_frame.unpack_51(tup: P.Tup2<P.I64, P.I64>, +si: P.I64, +sr_i: P.I64, +bpm_i: P.I64, +frame: U32, +s: P.U64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, +out_stereo: List<&2, P.I32>, +idx: P.U64, +count: P.U64, +_fuel_48: Nat, +base_s: P.I64) -> Unit:
   match tup:
     case P.Tup2{+pl, +pr}:
       render_cinema_score_frame.unpack_52(eval_drums_sample(si, sr_i, bpm_i, frame), si, sr_i, bpm_i, frame, pl, pr, s, lp_l, lp_r, vol, out_stereo, idx, count, _fuel_48, base_s)
 
-@unsafe def render_cinema_score_frame.if_50(cond: Bool, +base_s: P.I64, +s: P.U64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, out_stereo: P.Buf, +idx: P.U64, +count: P.U64, +_fuel_48: Nat) -> Unit:
+@unsafe def render_cinema_score_frame.if_50(cond: Bool, +base_s: P.I64, +s: P.U64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64, +out_stereo: List<&2, P.I32>, +idx: P.U64, +count: P.U64, +_fuel_48: Nat) -> Unit:
   match cond:
     case True{}:
       +si = P.I64.add(base_s, P.I64.from_u64(s))
@@ -468,7 +472,7 @@ def render_cinema_score_frame.unpack_51(tup: P.Tup2<P.I64, P.I64>, +si: P.I64, +
       +s = P.U64.add(s, {P.U64{0, 1} : P.U64})
       render_cinema_score_frame.while_48(_fuel_48, P.U64.is_lt(s, count), s, count, out_stereo, base_s, sr_i, frame, bpm_i, lp_l, lp_r, vol)
 
-@unsafe def render_cinema_score_frame.while_48(_fuel_48: Nat, _cond: Bool, +s: P.U64, +count: P.U64, out_stereo: P.Buf, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64) -> Unit:
+@unsafe def render_cinema_score_frame.while_48(_fuel_48: Nat, _cond: Bool, +s: P.U64, +count: P.U64, +out_stereo: List<&2, P.I32>, +base_s: P.I64, +sr_i: P.I64, +frame: U32, +bpm_i: P.I64, +lp_l: P.I64, +lp_r: P.I64, +vol: P.I64) -> Unit:
   match _fuel_48 _cond:
     case 0n _:
       render_cinema_score_frame.while_exit_49(s, count, out_stereo, base_s, sr_i, frame, bpm_i, lp_l, lp_r, vol)
@@ -476,15 +480,15 @@ def render_cinema_score_frame.unpack_51(tup: P.Tup2<P.I64, P.I64>, +si: P.I64, +
       render_cinema_score_frame.while_exit_49(s, count, out_stereo, base_s, sr_i, frame, bpm_i, lp_l, lp_r, vol)
     case 1n+_fuel_48 True{}:
       +idx = P.U64.mul(s, {P.U64{0, 2} : P.U64})
-      render_cinema_score_frame.if_50(P.U64.is_lt(P.U64.add(idx, {P.U64{0, 1} : P.U64}), P.U64{0, 0}), base_s, s, sr_i, frame, bpm_i, lp_l, lp_r, vol, out_stereo, idx, count, _fuel_48)
+      render_cinema_score_frame.if_50(P.U64.is_lt(P.U64.add(idx, {P.U64{0, 1} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I32, out_stereo))), base_s, s, sr_i, frame, bpm_i, lp_l, lp_r, vol, out_stereo, idx, count, _fuel_48)
 
-def render_cinema_score_frame.if_46(cond: Bool, +sample_rate: U32, +fps: U32, out_stereo: P.Buf, +bpm: U32, +vol_pct: U32, +frame: U32) -> Unit:
+def render_cinema_score_frame.if_46(cond: Bool, +sample_rate: U32, +fps: U32, +out_stereo: List<&2, P.I32>, +bpm: U32, +vol_pct: U32, +frame: U32) -> Unit:
   match cond:
     case True{}:
       Unit{}
     case False{}:
       +spf = P.U64.from_u32((sample_rate / fps : U32))
-      +max_f = P.U64.div(P.U64{0, 0}, {P.U64{0, 2} : P.U64})
+      +max_f = P.U64.div(P.U64.from_u32(P.List.len_u32(P.I32, out_stereo)), {P.U64{0, 2} : P.U64})
       +count = render_cinema_score_frame.if_47(P.U64.is_lt(spf, max_f), spf, max_f)
       +sr_i = P.I64.from_u32(sample_rate)
       +bpm_i = P.I64.from_u32(bpm)
@@ -495,5 +499,5 @@ def render_cinema_score_frame.if_46(cond: Bool, +sample_rate: U32, +fps: U32, ou
       +s = {P.U64{0, 0} : P.U64}
       render_cinema_score_frame.while_48(U32.to_nat(65536), P.U64.is_lt(s, count), s, count, out_stereo, base_s, sr_i, frame, bpm_i, lp_l, lp_r, vol)
 
-def render_cinema_score_frame(+frame: U32, +fps: U32, +sample_rate: U32, +bpm: U32, +vol_pct: U32, out_stereo: P.Buf) -> Unit:
+def render_cinema_score_frame(+frame: U32, +fps: U32, +sample_rate: U32, +bpm: U32, +vol_pct: U32, +out_stereo: List<&2, P.I32>) -> Unit:
   render_cinema_score_frame.if_46(((U32.is_eq(fps, {0 : U32}) || U32.is_eq(sample_rate, {0 : U32})) || U32.is_eq(vol_pct, {0 : U32})), sample_rate, fps, out_stereo, bpm, vol_pct, frame)

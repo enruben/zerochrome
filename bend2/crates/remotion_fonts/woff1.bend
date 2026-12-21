@@ -64,19 +64,19 @@ def WOFF1_MAGIC() -> U32:
 def woff1_parse_header.if_1(cond: Bool, +bytes: List<&2, U32>) -> Woff1Info:
   match cond:
     case True{}:
-      Woff1Info{{False{} : Bool}, {0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}}
+      {Woff1Info{{False{} : Bool}, {0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}} : Woff1Info}
     case False{}:
       +magic = M_sfnt.read_be_u32(bytes, {P.U64{0, 0} : P.U64})
       +num_tables = M_sfnt.read_be_u16(bytes, {P.U64{0, 12} : P.U64})
       +dir_end = P.U64.add({P.U64{0, 44} : P.U64}, P.U64.mul(P.U64.from_u32(num_tables), {P.U64{0, 20} : P.U64}))
       +valid = (((U32.is_eq(magic, WOFF1_MAGIC()) && U32.is_gt(num_tables, {0 : U32})) && U32.is_le(num_tables, {4096 : U32})) && P.U64.is_le(dir_end, P.U64.from_u32(P.List.len_u32(U32, bytes))))
-      Woff1Info{valid, M_sfnt.read_be_u32(bytes, {P.U64{0, 4} : P.U64}), M_sfnt.read_be_u32(bytes, {P.U64{0, 8} : P.U64}), num_tables, M_sfnt.read_be_u32(bytes, {P.U64{0, 16} : P.U64})}
+      {Woff1Info{valid, M_sfnt.read_be_u32(bytes, {P.U64{0, 4} : P.U64}), M_sfnt.read_be_u32(bytes, {P.U64{0, 8} : P.U64}), num_tables, M_sfnt.read_be_u32(bytes, {P.U64{0, 16} : P.U64})} : Woff1Info}
 
 def woff1_parse_header(+bytes: List<&2, U32>) -> Woff1Info:
   woff1_parse_header.if_1(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(U32, bytes)), {P.U64{0, 44} : P.U64}), bytes)
 
 def woff1_find_table.while_exit_4(+i: U32, +info: Woff1Info, +bytes: List<&2, U32>, +tag: U32) -> Woff1Table:
-  Woff1Table{{False{} : Bool}, {0 : U32}, {0 : U32}, {0 : U32}, {False{} : Bool}}
+  {Woff1Table{{False{} : Bool}, {0 : U32}, {0 : U32}, {0 : U32}, {False{} : Bool}} : Woff1Table}
 
 @unsafe def woff1_find_table.if_6(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +i: U32, +info: Woff1Info, +_fuel_3: Nat, +tag: U32) -> Woff1Table:
   match cond:
@@ -84,12 +84,12 @@ def woff1_find_table.while_exit_4(+i: U32, +info: Woff1Info, +bytes: List<&2, U3
       +off = M_sfnt.read_be_u32(bytes, P.U64.add(p, {P.U64{0, 4} : P.U64}))
       +comp = M_sfnt.read_be_u32(bytes, P.U64.add(p, {P.U64{0, 8} : P.U64}))
       +orig = M_sfnt.read_be_u32(bytes, P.U64.add(p, {P.U64{0, 12} : P.U64}))
-      Woff1Table{{True{} : Bool}, off, comp, orig, U32.is_eq(comp, orig)}
+      {Woff1Table{{True{} : Bool}, off, comp, orig, U32.is_eq(comp, orig)} : Woff1Table}
     case False{}:
       +i = (i + {1 : U32} : U32)
       woff1_find_table.while_3(_fuel_3, U32.is_lt(i, Woff1Info.get_num_tables(info)), i, info, bytes, tag)
 
-def woff1_find_table.if_5(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +tag: U32, +i: U32, +info: Woff1Info, +_fuel_3: Nat) -> Woff1Table:
+def woff1_find_table.if_5(cond: Bool, +i: U32, +info: Woff1Info, +bytes: List<&2, U32>, +tag: U32, +p: P.U64, +_fuel_3: Nat) -> Woff1Table:
   match cond:
     case True{}:
       woff1_find_table.while_exit_4(i, info, bytes, tag)
@@ -104,12 +104,12 @@ def woff1_find_table.if_5(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +tag: U3
       woff1_find_table.while_exit_4(i, info, bytes, tag)
     case 1n+_fuel_3 True{}:
       +p = P.U64.add({P.U64{0, 44} : P.U64}, P.U64.mul(P.U64.from_u32(i), {P.U64{0, 20} : P.U64}))
-      woff1_find_table.if_5((P.U64.is_ge(p, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), p), {P.U64{0, 20} : P.U64})), bytes, p, tag, i, info, _fuel_3)
+      woff1_find_table.if_5((P.U64.is_ge(p, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), p), {P.U64{0, 20} : P.U64})), i, info, bytes, tag, p, _fuel_3)
 
 def woff1_find_table.if_2(cond: Bool, +info: Woff1Info, +bytes: List<&2, U32>, +tag: U32) -> Woff1Table:
   match cond:
     case True{}:
-      Woff1Table{{False{} : Bool}, {0 : U32}, {0 : U32}, {0 : U32}, {False{} : Bool}}
+      {Woff1Table{{False{} : Bool}, {0 : U32}, {0 : U32}, {0 : U32}, {False{} : Bool}} : Woff1Table}
     case False{}:
       +i = {0 : U32}
       woff1_find_table.while_3(U32.to_nat(65536), U32.is_lt(i, Woff1Info.get_num_tables(info)), i, info, bytes, tag)
@@ -118,20 +118,21 @@ def woff1_find_table(+bytes: List<&2, U32>, +tag: U32) -> Woff1Table:
   +info = woff1_parse_header(bytes)
   woff1_find_table.if_2(Bool.not(Woff1Info.get_valid(info)), info, bytes, tag)
 
-def woff1_copy_raw.while_exit_9(+i: P.U64, +n: P.U64, out: P.Buf, +bytes: List<&2, U32>, +src: P.U64) -> Bool:
+def woff1_copy_raw.while_exit_9(+i: P.U64, +n: P.U64, +out: List<&2, U32>, +bytes: List<&2, U32>, +src: P.U64) -> Bool:
   {True{} : Bool}
 
-def woff1_copy_raw.while_8(_fuel_8: Nat, _cond: Bool, +i: P.U64, +n: P.U64, out: P.Buf, +bytes: List<&2, U32>, +src: P.U64) -> Bool:
+def woff1_copy_raw.while_8(_fuel_8: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +out: List<&2, U32>, +bytes: List<&2, U32>, +src: P.U64) -> Bool:
   match _fuel_8 _cond:
     case 0n _:
       woff1_copy_raw.while_exit_9(i, n, out, bytes, src)
     case 1n+_ False{}:
       woff1_copy_raw.while_exit_9(i, n, out, bytes, src)
     case 1n+_fuel_8 True{}:
+      +out = P.List.set_at(U32, out, U32.to_nat(P.U64.to_u32(i)), P.List.get_u32(bytes, P.U64.to_u32(P.U64.add(src, i))))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       woff1_copy_raw.while_8(_fuel_8, P.U64.is_lt(i, n), i, n, out, bytes, src)
 
-def woff1_copy_raw.if_7(cond: Bool, +n: P.U64, out: P.Buf, +bytes: List<&2, U32>, +src: P.U64) -> Bool:
+def woff1_copy_raw.if_7(cond: Bool, +n: P.U64, +out: List<&2, U32>, +bytes: List<&2, U32>, +src: P.U64) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -139,8 +140,8 @@ def woff1_copy_raw.if_7(cond: Bool, +n: P.U64, out: P.Buf, +bytes: List<&2, U32>
       +i = {P.U64{0, 0} : P.U64}
       woff1_copy_raw.while_8(U32.to_nat(65536), P.U64.is_lt(i, n), i, n, out, bytes, src)
 
-def woff1_copy_raw(+bytes: List<&2, U32>, +src: P.U64, out: P.Buf, +n: P.U64) -> Bool:
-  woff1_copy_raw.if_7(((P.U64.is_gt(n, P.U64{0, 0}) || P.U64.is_gt(src, P.U64.from_u32(P.List.len_u32(U32, bytes)))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), src), n)), n, out, bytes, src)
+def woff1_copy_raw(+bytes: List<&2, U32>, +src: P.U64, +out: List<&2, U32>, +n: P.U64) -> Bool:
+  woff1_copy_raw.if_7(((P.U64.is_gt(n, P.U64.from_u32(P.List.len_u32(U32, out))) || P.U64.is_gt(src, P.U64.from_u32(P.List.len_u32(U32, bytes)))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), src), n)), n, out, bytes, src)
 
 def read_be_u16_le.if_10(cond: Bool, +bytes: List<&2, U32>, +off: P.U64) -> U32:
   match cond:
@@ -152,14 +153,14 @@ def read_be_u16_le.if_10(cond: Bool, +bytes: List<&2, U32>, +off: P.U64) -> U32:
 def read_be_u16_le(+bytes: List<&2, U32>, +off: P.U64) -> U32:
   read_be_u16_le.if_10((P.U64.is_ge(off, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), off), {P.U64{0, 2} : P.U64})), bytes, off)
 
-def woff1_extract_table.if_19(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, out: P.Buf, +orig: P.U64) -> Bool:
+def woff1_extract_table.if_19(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +out: List<&2, U32>, +orig: P.U64) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
       woff1_copy_raw(bytes, P.U64.add(off, {P.U64{0, 7} : P.U64}), out, orig)
 
-def woff1_extract_table.if_18(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, out: P.Buf) -> Bool:
+def woff1_extract_table.if_18(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, +out: List<&2, U32>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -168,14 +169,14 @@ def woff1_extract_table.if_18(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +o
       +nlen = read_be_u16_le(bytes, P.U64.add(off, {P.U64{0, 5} : P.U64}))
       woff1_extract_table.if_19((U32.is_ne(U32.xor(len, nlen), {65535 : U32}) || P.U64.is_ne(P.U64.from_u32(len), orig)), bytes, off, out, orig)
 
-def woff1_extract_table.if_17(cond: Bool, +off: P.U64, +bytes: List<&2, U32>, +orig: P.U64, out: P.Buf) -> Bool:
+def woff1_extract_table.if_17(cond: Bool, +off: P.U64, +bytes: List<&2, U32>, +orig: P.U64, +out: List<&2, U32>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
       woff1_extract_table.if_18((P.U64.is_gt(off, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), off), {P.U64{0, 7} : P.U64})), bytes, off, orig, out)
 
-def woff1_extract_table.if_16(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, out: P.Buf) -> Bool:
+def woff1_extract_table.if_16(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, +out: List<&2, U32>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -185,7 +186,7 @@ def woff1_extract_table.if_16(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +o
       +btype = U32.and(U32.shrn(d0, U32.to_nat({1 : U32})), {3 : U32})
       woff1_extract_table.if_17((U32.is_ne(btype, {0 : U32}) || U32.is_ne(bfinal, {1 : U32})), off, bytes, orig, out)
 
-def woff1_extract_table.if_15(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, out: P.Buf) -> Bool:
+def woff1_extract_table.if_15(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, +out: List<&2, U32>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -194,21 +195,21 @@ def woff1_extract_table.if_15(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +o
       +flg = P.List.get_u32(bytes, P.U64.to_u32(P.U64.add(off, {P.U64{0, 1} : P.U64})))
       woff1_extract_table.if_16(((U32.is_ne(U32.and(cmf, {15 : U32}), {8 : U32}) || U32.is_ne((U32.or(U32.shln(cmf, U32.to_nat({8 : U32})), flg) % {31 : U32} : U32), {0 : U32})) || U32.is_ne(U32.and(flg, {32 : U32}), {0 : U32})), bytes, off, orig, out)
 
-def woff1_extract_table.if_14(cond: Bool, +tbl: Woff1Table, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, out: P.Buf) -> Bool:
+def woff1_extract_table.if_14(cond: Bool, +tbl: Woff1Table, +bytes: List<&2, U32>, +off: P.U64, +orig: P.U64, +out: List<&2, U32>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
       woff1_extract_table.if_15(U32.is_lt(Woff1Table.get_comp_len(tbl), {7 : U32}), bytes, off, orig, out)
 
-def woff1_extract_table.if_13(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, out: P.Buf, +orig: P.U64, +tbl: Woff1Table) -> Bool:
+def woff1_extract_table.if_13(cond: Bool, +bytes: List<&2, U32>, +off: P.U64, +out: List<&2, U32>, +orig: P.U64, +tbl: Woff1Table) -> Bool:
   match cond:
     case True{}:
       woff1_copy_raw(bytes, off, out, orig)
     case False{}:
       woff1_extract_table.if_14((P.U64.is_gt(off, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), off), {P.U64{0, 3} : P.U64})), tbl, bytes, off, orig, out)
 
-def woff1_extract_table.if_12(cond: Bool, +tbl: Woff1Table, +bytes: List<&2, U32>, out: P.Buf, +orig: P.U64) -> Bool:
+def woff1_extract_table.if_12(cond: Bool, +tbl: Woff1Table, +bytes: List<&2, U32>, +out: List<&2, U32>, +orig: P.U64) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -216,13 +217,13 @@ def woff1_extract_table.if_12(cond: Bool, +tbl: Woff1Table, +bytes: List<&2, U32
       +off = P.U64.from_u32(Woff1Table.get_offset(tbl))
       woff1_extract_table.if_13(U32.is_eq(Woff1Table.get_comp_len(tbl), Woff1Table.get_orig_len(tbl)), bytes, off, out, orig, tbl)
 
-def woff1_extract_table.if_11(cond: Bool, +tbl: Woff1Table, out: P.Buf, +bytes: List<&2, U32>) -> Bool:
+def woff1_extract_table.if_11(cond: Bool, +tbl: Woff1Table, +out: List<&2, U32>, +bytes: List<&2, U32>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
       +orig = P.U64.from_u32(Woff1Table.get_orig_len(tbl))
-      woff1_extract_table.if_12((P.U64.is_gt(orig, P.U64{0, 0}) || U32.is_eq(Woff1Table.get_offset(tbl), M_sfnt.SFNT_INVALID_OFFSET())), tbl, bytes, out, orig)
+      woff1_extract_table.if_12((P.U64.is_gt(orig, P.U64.from_u32(P.List.len_u32(U32, out))) || U32.is_eq(Woff1Table.get_offset(tbl), M_sfnt.SFNT_INVALID_OFFSET())), tbl, bytes, out, orig)
 
-def woff1_extract_table(+bytes: List<&2, U32>, +tbl: Woff1Table, out: P.Buf) -> Bool:
+def woff1_extract_table(+bytes: List<&2, U32>, +tbl: Woff1Table, +out: List<&2, U32>) -> Bool:
   woff1_extract_table.if_11(Bool.not(Woff1Table.get_found(tbl)), tbl, out, bytes)

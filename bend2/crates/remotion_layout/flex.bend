@@ -316,13 +316,13 @@ def ALIGN_AUTO() -> U32:
   {4 : U32}
 
 def default_flex_style() -> FlexStyle:
-  FlexStyle{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, Q16(), WRAP_NOWRAP(), DIR_ROW(), JUSTIFY_START(), ALIGN_STRETCH(), ALIGN_AUTO(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, NO_MAX(), {P.I64{0, 0} : P.I64}, NO_MAX(), {False{} : Bool}, {False{} : Bool}, {False{} : Bool}}
+  {FlexStyle{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, Q16(), WRAP_NOWRAP(), DIR_ROW(), JUSTIFY_START(), ALIGN_STRETCH(), ALIGN_AUTO(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, NO_MAX(), {P.I64{0, 0} : P.I64}, NO_MAX(), {False{} : Bool}, {False{} : Bool}, {False{} : Bool}} : FlexStyle}
 
 def FlexStyle.new() -> FlexStyle:
   default_flex_style()
 
 def node_box_empty() -> NodeBox:
-  NodeBox{P.I32.neg(P.I32.from_u32(1)), P.I32.neg(P.I32.from_u32(1)), P.I32.neg(P.I32.from_u32(1)), {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+  {NodeBox{P.I32.neg(P.I32.from_u32(1)), P.I32.neg(P.I32.from_u32(1)), P.I32.neg(P.I32.from_u32(1)), {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : NodeBox}
 
 def nonneg.if_2(cond: Bool, +v: P.I64) -> P.I64:
   match cond:
@@ -443,7 +443,7 @@ def node_at.if_16(cond: Bool, +nodes: List<&2, NodeBox>, +i: P.U64) -> NodeBox:
     case True{}:
       node_box_empty()
     case False{}:
-      0
+      P.List.get_or(NodeBox, nodes, U32.to_nat(P.U64.to_u32(i)), {NodeBox{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : NodeBox})
 
 def node_at.if_15(cond: Bool, +idx: P.I32, +nodes: List<&2, NodeBox>) -> NodeBox:
   match cond:
@@ -461,7 +461,7 @@ def style_for.if_17(cond: Bool, +styles: List<&2, FlexStyle>, +i: P.U64) -> Flex
     case True{}:
       default_flex_style()
     case False{}:
-      0
+      P.List.get_or(FlexStyle, styles, U32.to_nat(P.U64.to_u32(i)), {FlexStyle{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {False{} : Bool}, {False{} : Bool}} : FlexStyle})
 
 def style_for(+styles: List<&2, FlexStyle>, +nd: NodeBox) -> FlexStyle:
   +i = P.U64.from_u32(NodeBox.get_style_idx(nd))
@@ -625,7 +625,7 @@ def child_count.while_exit_35(+cur: P.I32, +guard: U32, +cap: U32, +nodes: List<
       count
     case False{}:
       +count = (count + {1 : U32} : U32)
-      +cur = U32.get_next_sibling(0)
+      +cur = NodeBox.get_next_sibling(P.List.get_or(NodeBox, nodes, U32.to_nat(P.U64.to_u32(i)), {NodeBox{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : NodeBox}))
       +guard = (guard + {1 : U32} : U32)
       child_count.while_34(_fuel_34, (P.I32.is_ge(cur, P.I32.from_u32(0)) && U32.is_lt(guard, cap)), cur, guard, cap, nodes, count)
 
@@ -661,7 +661,7 @@ def child_at.while_exit_38(+cur: P.I32, +i: U32, +k: U32, +guard: U32, +cap: U32
     case True{}:
       P.I32.neg(P.I32.from_u32(1))
     case False{}:
-      +cur = U32.get_next_sibling(0)
+      +cur = NodeBox.get_next_sibling(P.List.get_or(NodeBox, nodes, U32.to_nat(P.U64.to_u32(idx)), {NodeBox{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : NodeBox}))
       +i = (i + {1 : U32} : U32)
       +guard = (guard + {1 : U32} : U32)
       child_at.while_37(_fuel_37, ((P.I32.is_ge(cur, P.I32.from_u32(0)) && U32.is_lt(i, k)) && U32.is_lt(guard, cap)), cur, i, k, guard, cap, nodes)
@@ -749,7 +749,7 @@ def sum_line.if_50(cond: Bool, +natural_max: P.I64, +cross_size: P.I64) -> P.I64
 
 def sum_line.while_exit_49(+i: U32, +le: U32, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +row: Bool, +sum_outer: P.I64, +grow_sum: P.I64, +weight_sum: P.I64, +natural_max: P.I64, +wrap: Bool, +cross_size: P.I64) -> LineSums:
   +line_cross = sum_line.if_50(wrap, natural_max, cross_size)
-  LineSums{sum_outer, grow_sum, weight_sum, line_cross}
+  {LineSums{sum_outer, grow_sum, weight_sum, line_cross} : LineSums}
 
 @unsafe def sum_line.if_52(cond: Bool, +natural_max: P.I64, +ext: P.I64, +i: U32, +le: U32, +_fuel_48: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +row: Bool, +sum_outer: P.I64, +grow_sum: P.I64, +weight_sum: P.I64, +wrap: Bool, +cross_size: P.I64) -> LineSums:
   match cond:
@@ -929,24 +929,24 @@ def cross_layout.if_65(cond: Bool, +avail: P.I64, +st: FlexStyle, +nd: NodeBox, 
     case False{}:
       clamp_size_i64(natural_cross(st, nd, row), axis_min_cross(st, row), axis_max_cross(st, row))
 
-def cross_layout.if_69(cond: Bool, +cs: P.I64, +free_cross: P.I64) -> U32:
+def cross_layout.if_69(cond: Bool, +cs: P.I64, +free_cross: P.I64) -> P.I64:
   match cond:
     case True{}:
       P.I64.add(cs, free_cross)
     case False{}:
       cs
 
-def cross_layout.if_68(cond: Bool, +cs: P.I64, +free_cross: P.I64, +align: U32) -> U32:
+def cross_layout.if_68(cond: Bool, +cs: P.I64, +free_cross: P.I64, +align: U32) -> P.I64:
   match cond:
     case True{}:
       P.I64.add(cs, P.I64.div(free_cross, {P.I64{0, 2} : P.I64}))
     case False{}:
       cross_layout.if_69(U32.is_eq(align, ALIGN_END()), cs, free_cross)
 
-def cross_layout.if_67(cond: Bool, +align: U32, +cs: P.I64, +free_cross: P.I64) -> U32:
+def cross_layout.if_67(cond: Bool, +align: U32, +cs: P.I64, +free_cross: P.I64) -> P.I64:
   match cond:
     case True{}:
-      {0 : U32}
+      {P.I64{0, 0} : P.I64}
     case False{}:
       cross_layout.if_68(U32.is_eq(align, ALIGN_CENTER()), cs, free_cross, align)
 
@@ -960,35 +960,39 @@ def cross_layout(+st: FlexStyle, +nd: NodeBox, +row: Bool, +align_items: U32, +l
   +off = cross_layout.if_67(P.I64.is_le(free_cross, {P.I64{0, 0} : P.I64}), align, cs, free_cross)
   P.Tup2{cross_size, off}
 
-def store_rect.if_71(cond: Bool, ox: P.Buf, +i: P.U64, +x: P.I64, oy: P.Buf, +y: P.I64, ow: P.Buf, +w: P.I64, oh: P.Buf, +h: P.I64) -> Bool:
+def store_rect.if_71(cond: Bool, +ox: List<&2, P.I64>, +i: P.U64, +x: P.I64, +oy: List<&2, P.I64>, +y: P.I64, +ow: List<&2, P.I64>, +w: P.I64, +oh: List<&2, P.I64>, +h: P.I64) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
+      +ox = P.List.set_at(P.I64, ox, U32.to_nat(P.U64.to_u32(i)), x)
+      +oy = P.List.set_at(P.I64, oy, U32.to_nat(P.U64.to_u32(i)), y)
+      +ow = P.List.set_at(P.I64, ow, U32.to_nat(P.U64.to_u32(i)), w)
+      +oh = P.List.set_at(P.I64, oh, U32.to_nat(P.U64.to_u32(i)), h)
       {True{} : Bool}
 
-def store_rect.if_70(cond: Bool, +idx: P.I32, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +x: P.I64, +y: P.I64, +w: P.I64, +h: P.I64) -> Bool:
+def store_rect.if_70(cond: Bool, +idx: P.I32, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +x: P.I64, +y: P.I64, +w: P.I64, +h: P.I64) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
       +i = P.I64.to_u64(P.I64.from_i32(idx))
-      store_rect.if_71((((P.U64.is_ge(i, P.U64{0, 0}) || P.U64.is_ge(i, P.U64{0, 0})) || P.U64.is_ge(i, P.U64{0, 0})) || P.U64.is_ge(i, P.U64{0, 0})), ox, i, x, oy, y, ow, w, oh, h)
+      store_rect.if_71((((P.U64.is_ge(i, P.U64.from_u32(P.List.len_u32(P.I64, ox))) || P.U64.is_ge(i, P.U64.from_u32(P.List.len_u32(P.I64, oy)))) || P.U64.is_ge(i, P.U64.from_u32(P.List.len_u32(P.I64, ow)))) || P.U64.is_ge(i, P.U64.from_u32(P.List.len_u32(P.I64, oh)))), ox, i, x, oy, y, ow, w, oh, h)
 
-def store_rect(ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +idx: P.I32, +x: P.I64, +y: P.I64, +w: P.I64, +h: P.I64) -> Bool:
+def store_rect(+ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +idx: P.I32, +x: P.I64, +y: P.I64, +w: P.I64, +h: P.I64) -> Bool:
   store_rect.if_70(P.I32.is_lt(idx, P.I32.from_u32(0)), idx, ox, oy, ow, oh, x, y, w, h)
 
-def place_line.while_exit_73(+i: U32, +le: U32, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +ctx: LineCtx, +main_pos: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+def place_line.while_exit_73(+i: U32, +le: U32, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +ctx: LineCtx, +main_pos: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   {True{} : Bool}
 
-def place_line.if_76(cond: Bool, +box_main: P.I64, +ctx: LineCtx, +cross_off: P.I64, +size: P.I64, +cross_size: P.I64) -> U32:
+def place_line.if_76(cond: Bool, +box_main: P.I64, +ctx: LineCtx, +cross_off: P.I64, +size: P.I64, +cross_size: P.I64) -> P.Tup4<P.I64, P.I64, P.I64, P.I64>:
   match cond:
     case True{}:
       P.Tup4{box_main, P.I64.add(LineCtx.get_cross_start(ctx), cross_off), size, cross_size}
     case False{}:
       P.Tup4{P.I64.add(LineCtx.get_cross_start(ctx), cross_off), box_main, cross_size, size}
 
-@unsafe def place_line.if_78(cond: Bool, +main_pos: P.I64, +box_main: P.I64, +size: P.I64, +me: P.I64, +ctx: LineCtx, +i: U32, +le: U32, +_fuel_72: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+@unsafe def place_line.if_78(cond: Bool, +main_pos: P.I64, +box_main: P.I64, +size: P.I64, +me: P.I64, +ctx: LineCtx, +i: U32, +le: U32, +_fuel_72: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -997,18 +1001,18 @@ def place_line.if_76(cond: Bool, +box_main: P.I64, +ctx: LineCtx, +cross_off: P.
       +i = (i + {1 : U32} : U32)
       place_line.while_72(_fuel_72, U32.is_lt(i, le), i, le, nodes, first, styles, ctx, main_pos, ox, oy, ow, oh)
 
-def place_line.unpack_77(tup: U32, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +ci: P.I32, +main_pos: P.I64, +box_main: P.I64, +size: P.I64, +me: P.I64, +ctx: LineCtx, +i: U32, +le: U32, +_fuel_72: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>) -> Bool:
+def place_line.unpack_77(tup: P.Tup4<P.I64, P.I64, P.I64, P.I64>, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +ci: P.I32, +main_pos: P.I64, +box_main: P.I64, +size: P.I64, +me: P.I64, +ctx: LineCtx, +i: U32, +le: U32, +_fuel_72: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>) -> Bool:
   match tup:
-    case (bx, (by, (bw, bh))):
+    case P.Tup4{+bx, +by, +bw, +bh}:
       place_line.if_78(Bool.not(store_rect(ox, oy, ow, oh, ci, bx, by, bw, bh)), main_pos, box_main, size, me, ctx, i, le, _fuel_72, nodes, first, styles, ox, oy, ow, oh)
 
-def place_line.unpack_75(tup: P.Tup2<P.I64, P.I64>, +main_pos: P.I64, +ms: P.I64, +ctx: LineCtx, +size: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +ci: P.I32, +me: P.I64, +i: U32, +le: U32, +_fuel_72: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>) -> Bool:
+def place_line.unpack_75(tup: P.Tup2<P.I64, P.I64>, +main_pos: P.I64, +ms: P.I64, +ctx: LineCtx, +size: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +ci: P.I32, +me: P.I64, +i: U32, +le: U32, +_fuel_72: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>) -> Bool:
   match tup:
     case P.Tup2{+cross_size, +cross_off}:
       +box_main = P.I64.add(main_pos, ms)
       place_line.unpack_77(place_line.if_76(LineCtx.get_row(ctx), box_main, ctx, cross_off, size, cross_size), ox, oy, ow, oh, ci, main_pos, box_main, size, me, ctx, i, le, _fuel_72, nodes, first, styles)
 
-def place_line.if_74(cond: Bool, +nodes: List<&2, NodeBox>, +ci: P.I32, +styles: List<&2, FlexStyle>, +ctx: LineCtx, +main_pos: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +i: U32, +le: U32, +_fuel_72: Nat, +first: P.I32) -> Bool:
+def place_line.if_74(cond: Bool, +nodes: List<&2, NodeBox>, +ci: P.I32, +styles: List<&2, FlexStyle>, +ctx: LineCtx, +main_pos: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +i: U32, +le: U32, +_fuel_72: Nat, +first: P.I32) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -1020,7 +1024,7 @@ def place_line.if_74(cond: Bool, +nodes: List<&2, NodeBox>, +ci: P.I32, +styles:
       +me = axis_margin_main_end(st, LineCtx.get_row(ctx))
       place_line.unpack_75(cross_layout(st, nd, LineCtx.get_row(ctx), LineCtx.get_align_items(ctx), LineCtx.get_line_cross(ctx)), main_pos, ms, ctx, size, ox, oy, ow, oh, ci, me, i, le, _fuel_72, nodes, first, styles)
 
-@unsafe def place_line.while_72(_fuel_72: Nat, _cond: Bool, +i: U32, +le: U32, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +ctx: LineCtx, +main_pos: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+@unsafe def place_line.while_72(_fuel_72: Nat, _cond: Bool, +i: U32, +le: U32, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +ctx: LineCtx, +main_pos: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   match _fuel_72 _cond:
     case 0n _:
       place_line.while_exit_73(i, le, nodes, first, styles, ctx, main_pos, ox, oy, ow, oh)
@@ -1030,7 +1034,7 @@ def place_line.if_74(cond: Bool, +nodes: List<&2, NodeBox>, +ci: P.I32, +styles:
       +ci = child_at(nodes, first, i)
       place_line.if_74(P.I32.is_lt(ci, P.I32.from_u32(0)), nodes, ci, styles, ctx, main_pos, ox, oy, ow, oh, i, le, _fuel_72, first)
 
-def place_line(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +ctx: LineCtx, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+def place_line(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +ctx: LineCtx, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   +main_pos = LineCtx.get_main_start(ctx)
   +i = ls
   place_line.while_72(U32.to_nat(65536), U32.is_lt(i, le), i, le, nodes, first, styles, ctx, main_pos, ox, oy, ow, oh)
@@ -1049,14 +1053,14 @@ def layout_line.if_81(cond: Bool, +ch: P.I64, +cw: P.I64) -> P.I64:
     case False{}:
       cw
 
-def layout_line.unpack_82(tup: P.Tup2<P.I64, P.I64>, +row: Bool, +main_size: P.I64, +gap: P.I64, +free: P.I64, +sums: LineSums, +leftover: P.I64, +cst: FlexStyle, +main_base: P.I64, +cross_base: P.I64, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> P.Tup2<Bool, P.I64>:
+def layout_line.unpack_82(tup: P.Tup2<P.I64, P.I64>, +row: Bool, +main_size: P.I64, +gap: P.I64, +free: P.I64, +sums: LineSums, +leftover: P.I64, +cst: FlexStyle, +main_base: P.I64, +cross_base: P.I64, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> P.Tup2<Bool, P.I64>:
   match tup:
     case P.Tup2{+j_off, +j_extra}:
-      +ctx = LineCtx{row, main_size, gap, free, LineSums.get_grow_sum(sums), LineSums.get_weight_sum(sums), leftover, FlexStyle.get_justify(cst), FlexStyle.get_align_items(cst), P.I64.add(main_base, j_off), cross_base, LineSums.get_line_cross(sums), j_extra}
+      +ctx = {LineCtx{row, main_size, gap, free, LineSums.get_grow_sum(sums), LineSums.get_weight_sum(sums), leftover, FlexStyle.get_justify(cst), FlexStyle.get_align_items(cst), P.I64.add(main_base, j_off), cross_base, LineSums.get_line_cross(sums), j_extra} : LineCtx}
       +ok = place_line(nodes, styles, first, ls, le, ctx, ox, oy, ow, oh)
       P.Tup2{ok, LineSums.get_line_cross(sums)}
 
-def layout_line.if_79(cond: Bool, +cst: FlexStyle, +row: Bool, +cw: P.I64, +ch: P.I64, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +gap: P.I64, +count: U32, +main_base: P.I64, +cross_base: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> P.Tup2<Bool, P.I64>:
+def layout_line.if_79(cond: Bool, +cst: FlexStyle, +row: Bool, +cw: P.I64, +ch: P.I64, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +gap: P.I64, +count: U32, +main_base: P.I64, +cross_base: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> P.Tup2<Bool, P.I64>:
   match cond:
     case True{}:
       P.Tup2{{True{} : Bool}, {P.I64{0, 0} : P.I64}}
@@ -1073,7 +1077,7 @@ def layout_line.if_79(cond: Bool, +cst: FlexStyle, +row: Bool, +cw: P.I64, +ch: 
       +remaining = P.I64.sub(P.I64.sub(main_size, gap_total), total_final)
       layout_line.unpack_82(justify_spacing(FlexStyle.get_justify(cst), remaining, count), row, main_size, gap, free, sums, leftover, cst, main_base, cross_base, nodes, styles, first, ls, le, ox, oy, ow, oh)
 
-def layout_line(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +cst: FlexStyle, +row: Bool, +main_base: P.I64, +cross_base: P.I64, +cw: P.I64, +ch: P.I64, +gap: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> P.Tup2<Bool, P.I64>:
+def layout_line(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +cst: FlexStyle, +row: Bool, +main_base: P.I64, +cross_base: P.I64, +cw: P.I64, +ch: P.I64, +gap: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> P.Tup2<Bool, P.I64>:
   +count = (le - ls : U32)
   layout_line.if_79(U32.is_eq(count, {0 : U32}), cst, row, cw, ch, nodes, styles, first, ls, le, gap, count, main_base, cross_base, ox, oy, ow, oh)
 
@@ -1087,7 +1091,7 @@ def line_end.if_86(cond: Bool, +outer: P.I64, +used: P.I64, +gap: P.I64) -> P.I6
     case False{}:
       P.I64.add(P.I64.add(used, gap), outer)
 
-@unsafe def line_end.if_87(cond: Bool, +used: P.I64, +with_gap: P.I64, +i: U32, +total: U32, +_fuel_83: Nat, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +row: Bool, +ls: U32, +gap: P.I64, +wrap: Bool, +main_size: P.I64) -> U32:
+@unsafe def line_end.if_87(cond: Bool, +i: U32, +total: U32, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +row: Bool, +ls: U32, +used: P.I64, +gap: P.I64, +wrap: Bool, +main_size: P.I64, +with_gap: P.I64, +_fuel_83: Nat) -> U32:
   match cond:
     case True{}:
       line_end.while_exit_84(i, total, nodes, first, styles, row, ls, used, gap, wrap, main_size)
@@ -1096,7 +1100,7 @@ def line_end.if_86(cond: Bool, +outer: P.I64, +used: P.I64, +gap: P.I64) -> P.I6
       +i = (i + {1 : U32} : U32)
       line_end.while_83(_fuel_83, U32.is_lt(i, total), i, total, nodes, first, styles, row, ls, used, gap, wrap, main_size)
 
-def line_end.if_85(cond: Bool, +i: U32, +nodes: List<&2, NodeBox>, +ci: P.I32, +styles: List<&2, FlexStyle>, +row: Bool, +ls: U32, +used: P.I64, +gap: P.I64, +wrap: Bool, +main_size: P.I64, +total: U32, +_fuel_83: Nat, +first: P.I32) -> U32:
+def line_end.if_85(cond: Bool, +i: U32, +nodes: List<&2, NodeBox>, +ci: P.I32, +styles: List<&2, FlexStyle>, +row: Bool, +ls: U32, +used: P.I64, +gap: P.I64, +wrap: Bool, +main_size: P.I64, +total: U32, +first: P.I32, +_fuel_83: Nat) -> U32:
   match cond:
     case True{}:
       i
@@ -1106,7 +1110,7 @@ def line_end.if_85(cond: Bool, +i: U32, +nodes: List<&2, NodeBox>, +ci: P.I32, +
       +basis = axis_main_basis(st, nd, row)
       +outer = P.I64.add(P.I64.add(basis, axis_margin_main_start(st, row)), axis_margin_main_end(st, row))
       +with_gap = line_end.if_86(U32.is_eq(i, ls), outer, used, gap)
-      line_end.if_87(((wrap && U32.is_gt(i, ls)) && P.I64.is_gt(with_gap, main_size)), used, with_gap, i, total, _fuel_83, nodes, first, styles, row, ls, gap, wrap, main_size)
+      line_end.if_87(((wrap && U32.is_gt(i, ls)) && P.I64.is_gt(with_gap, main_size)), i, total, nodes, first, styles, row, ls, used, gap, wrap, main_size, with_gap, _fuel_83)
 
 @unsafe def line_end.while_83(_fuel_83: Nat, _cond: Bool, +i: U32, +total: U32, +nodes: List<&2, NodeBox>, +first: P.I32, +styles: List<&2, FlexStyle>, +row: Bool, +ls: U32, +used: P.I64, +gap: P.I64, +wrap: Bool, +main_size: P.I64) -> U32:
   match _fuel_83 _cond:
@@ -1116,7 +1120,7 @@ def line_end.if_85(cond: Bool, +i: U32, +nodes: List<&2, NodeBox>, +ci: P.I32, +
       line_end.while_exit_84(i, total, nodes, first, styles, row, ls, used, gap, wrap, main_size)
     case 1n+_fuel_83 True{}:
       +ci = child_at(nodes, first, i)
-      line_end.if_85(P.I32.is_lt(ci, P.I32.from_u32(0)), i, nodes, ci, styles, row, ls, used, gap, wrap, main_size, total, _fuel_83, first)
+      line_end.if_85(P.I32.is_lt(ci, P.I32.from_u32(0)), i, nodes, ci, styles, row, ls, used, gap, wrap, main_size, total, first, _fuel_83)
 
 def line_end(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +total: U32, +row: Bool, +main_size: P.I64, +gap: P.I64, +wrap: Bool) -> U32:
   +i = ls
@@ -1167,10 +1171,10 @@ def layout_children.if_93(cond: Bool, +cy: P.I64, +cx: P.I64) -> P.I64:
     case False{}:
       cx
 
-def layout_children.while_exit_95(+ls: U32, +total: U32, +guard: U32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +gap: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cross_pos: P.I64, +cw: P.I64, +ch: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+def layout_children.while_exit_95(+ls: U32, +total: U32, +guard: U32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +gap: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cross_pos: P.I64, +cw: P.I64, +ch: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   U32.is_ge(ls, total)
 
-@unsafe def layout_children.if_98(cond: Bool, +cross_pos: P.I64, +line_cross: P.I64, +gap: P.I64, +ls: U32, +le: U32, +guard: U32, +total: U32, +_fuel_94: Nat, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cw: P.I64, +ch: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+@unsafe def layout_children.if_98(cond: Bool, +cross_pos: P.I64, +line_cross: P.I64, +gap: P.I64, +ls: U32, +le: U32, +guard: U32, +total: U32, +_fuel_94: Nat, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cw: P.I64, +ch: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -1180,19 +1184,19 @@ def layout_children.while_exit_95(+ls: U32, +total: U32, +guard: U32, +nodes: Li
       +guard = (guard + {1 : U32} : U32)
       layout_children.while_94(_fuel_94, (U32.is_lt(ls, total) && U32.is_le(guard, total)), ls, total, guard, nodes, styles, first, row, main_size, gap, wrap, cst, main_base, cross_pos, cw, ch, ox, oy, ow, oh)
 
-def layout_children.unpack_97(tup: P.Tup2<Bool, P.I64>, +cross_pos: P.I64, +gap: P.I64, +ls: U32, +le: U32, +guard: U32, +total: U32, +_fuel_94: Nat, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cw: P.I64, +ch: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+def layout_children.unpack_97(tup: P.Tup2<Bool, P.I64>, +cross_pos: P.I64, +gap: P.I64, +ls: U32, +le: U32, +guard: U32, +total: U32, +_fuel_94: Nat, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cw: P.I64, +ch: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   match tup:
     case P.Tup2{+ok, +line_cross}:
       layout_children.if_98(Bool.not(ok), cross_pos, line_cross, gap, ls, le, guard, total, _fuel_94, nodes, styles, first, row, main_size, wrap, cst, main_base, cw, ch, ox, oy, ow, oh)
 
-def layout_children.if_96(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +cst: FlexStyle, +row: Bool, +main_base: P.I64, +cross_pos: P.I64, +cw: P.I64, +ch: P.I64, +gap: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +guard: U32, +total: U32, +_fuel_94: Nat, +main_size: P.I64, +wrap: Bool) -> Bool:
+def layout_children.if_96(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ls: U32, +le: U32, +cst: FlexStyle, +row: Bool, +main_base: P.I64, +cross_pos: P.I64, +cw: P.I64, +ch: P.I64, +gap: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +guard: U32, +total: U32, +_fuel_94: Nat, +main_size: P.I64, +wrap: Bool) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
       layout_children.unpack_97(layout_line(nodes, styles, first, ls, le, cst, row, main_base, cross_pos, cw, ch, gap, ox, oy, ow, oh), cross_pos, gap, ls, le, guard, total, _fuel_94, nodes, styles, first, row, main_size, wrap, cst, main_base, cw, ch, ox, oy, ow, oh)
 
-@unsafe def layout_children.while_94(_fuel_94: Nat, _cond: Bool, +ls: U32, +total: U32, +guard: U32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +gap: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cross_pos: P.I64, +cw: P.I64, +ch: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+@unsafe def layout_children.while_94(_fuel_94: Nat, _cond: Bool, +ls: U32, +total: U32, +guard: U32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +row: Bool, +main_size: P.I64, +gap: P.I64, +wrap: Bool, +cst: FlexStyle, +main_base: P.I64, +cross_pos: P.I64, +cw: P.I64, +ch: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   match _fuel_94 _cond:
     case 0n _:
       layout_children.while_exit_95(ls, total, guard, nodes, styles, first, row, main_size, gap, wrap, cst, main_base, cross_pos, cw, ch, ox, oy, ow, oh)
@@ -1202,7 +1206,7 @@ def layout_children.if_96(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&
       +le = line_end(nodes, styles, first, ls, total, row, main_size, gap, wrap)
       layout_children.if_96(U32.is_le(le, ls), nodes, styles, first, ls, le, cst, row, main_base, cross_pos, cw, ch, gap, ox, oy, ow, oh, guard, total, _fuel_94, main_size, wrap)
 
-def layout_children.if_90(cond: Bool, +cst: FlexStyle, +row: Bool, +cw: P.I64, +ch: P.I64, +cx: P.I64, +cy: P.I64, +total: U32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+def layout_children.if_90(cond: Bool, +cst: FlexStyle, +row: Bool, +cw: P.I64, +ch: P.I64, +cx: P.I64, +cy: P.I64, +total: U32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
@@ -1216,81 +1220,81 @@ def layout_children.if_90(cond: Bool, +cst: FlexStyle, +row: Bool, +cw: P.I64, +
       +guard = {0 : U32}
       layout_children.while_94(U32.to_nat(65536), (U32.is_lt(ls, total) && U32.is_le(guard, total)), ls, total, guard, nodes, styles, first, row, main_size, gap, wrap, cst, main_base, cross_pos, cw, ch, ox, oy, ow, oh)
 
-def layout_children(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +cx: P.I64, +cy: P.I64, +cw: P.I64, +ch: P.I64, +row: Bool, +cst: FlexStyle, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+def layout_children(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +first: P.I32, +cx: P.I64, +cy: P.I64, +cw: P.I64, +ch: P.I64, +row: Bool, +cst: FlexStyle, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   +total = child_count(nodes, first)
   layout_children.if_90(U32.is_eq(total, {0 : U32}), cst, row, cw, ch, cx, cy, total, nodes, styles, first, ox, oy, ow, oh)
 
-def layout_node.while_exit_106(+cur: U32, +guard: U32, +cap: U32, +nodes: List<&2, NodeBox>, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
-  U32.is_lt(cur, {0 : U32})
+def layout_node.while_exit_106(+cur: P.I32, +guard: U32, +cap: U32, +nodes: List<&2, NodeBox>, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
+  P.I32.is_lt(cur, P.I32.from_u32(0))
 
-@unsafe def layout_node.if_108(cond: Bool, +cur: U32, +nodes: List<&2, NodeBox>, +ci: P.U64, +guard: U32, +cap: U32, +_fuel_105: Nat, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
+@unsafe def layout_node.if_108(cond: Bool, +cur: P.I32, +nodes: List<&2, NodeBox>, +ci: P.U64, +guard: U32, +cap: U32, +_fuel_105: Nat, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      +cur = U32.get_next_sibling(0)
+      +cur = NodeBox.get_next_sibling(P.List.get_or(NodeBox, nodes, U32.to_nat(P.U64.to_u32(ci)), {NodeBox{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : NodeBox}))
       +guard = (guard + {1 : U32} : U32)
-      layout_node.while_105(_fuel_105, (U32.is_ge(cur, {0 : U32}) && U32.is_lt(guard, cap)), cur, guard, cap, nodes, ox, oy, ow, oh, styles, depth)
+      layout_node.while_105(_fuel_105, (P.I32.is_ge(cur, P.I32.from_u32(0)) && U32.is_lt(guard, cap)), cur, guard, cap, nodes, ox, oy, ow, oh, styles, depth)
 
-def layout_node.if_107(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +cur: U32, ox: P.Buf, +ci: P.U64, oy: P.Buf, ow: P.Buf, oh: P.Buf, +depth: U32, +guard: U32, +cap: U32, +_fuel_105: Nat) -> Bool:
+@unsafe def layout_node.if_107(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +cur: P.I32, +ox: List<&2, P.I64>, +ci: P.U64, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +depth: U32, +guard: U32, +cap: U32, +_fuel_105: Nat) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      layout_node.if_108(Bool.not(layout_node(nodes, styles, cur, 0, 0, 0, 0, (depth + {1 : U32} : U32), ox, oy, ow, oh)), cur, nodes, ci, guard, cap, _fuel_105, ox, oy, ow, oh, styles, depth)
+      layout_node.if_108(Bool.not(layout_node(nodes, styles, cur, P.List.get_i64(ox, P.U64.to_u32(ci)), P.List.get_i64(oy, P.U64.to_u32(ci)), P.List.get_i64(ow, P.U64.to_u32(ci)), P.List.get_i64(oh, P.U64.to_u32(ci)), (depth + {1 : U32} : U32), ox, oy, ow, oh)), cur, nodes, ci, guard, cap, _fuel_105, ox, oy, ow, oh, styles, depth)
 
-@unsafe def layout_node.while_105(_fuel_105: Nat, _cond: Bool, +cur: U32, +guard: U32, +cap: U32, +nodes: List<&2, NodeBox>, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
+@unsafe def layout_node.while_105(_fuel_105: Nat, _cond: Bool, +cur: P.I32, +guard: U32, +cap: U32, +nodes: List<&2, NodeBox>, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
   match _fuel_105 _cond:
     case 0n _:
       layout_node.while_exit_106(cur, guard, cap, nodes, ox, oy, ow, oh, styles, depth)
     case 1n+_ False{}:
       layout_node.while_exit_106(cur, guard, cap, nodes, ox, oy, ow, oh, styles, depth)
     case 1n+_fuel_105 True{}:
-      +ci = P.U64.from_u32(cur)
-      layout_node.if_107(((((P.U64.is_ge(ci, P.U64.from_u32(P.List.len_u32(NodeBox, nodes))) || P.U64.is_ge(ci, P.U64{0, 0})) || P.U64.is_ge(ci, P.U64{0, 0})) || P.U64.is_ge(ci, P.U64{0, 0})) || P.U64.is_ge(ci, P.U64{0, 0})), nodes, styles, cur, ox, ci, oy, ow, oh, depth, guard, cap, _fuel_105)
+      +ci = P.I64.to_u64(P.I64.from_i32(cur))
+      layout_node.if_107(((((P.U64.is_ge(ci, P.U64.from_u32(P.List.len_u32(NodeBox, nodes))) || P.U64.is_ge(ci, P.U64.from_u32(P.List.len_u32(P.I64, ox)))) || P.U64.is_ge(ci, P.U64.from_u32(P.List.len_u32(P.I64, oy)))) || P.U64.is_ge(ci, P.U64.from_u32(P.List.len_u32(P.I64, ow)))) || P.U64.is_ge(ci, P.U64.from_u32(P.List.len_u32(P.I64, oh)))), nodes, styles, cur, ox, ci, oy, ow, oh, depth, guard, cap, _fuel_105)
 
-def layout_node.if_104(cond: Bool, +nd: U32, +nodes: List<&2, NodeBox>, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
+def layout_node.if_104(cond: Bool, +nd: NodeBox, +nodes: List<&2, NodeBox>, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +styles: List<&2, FlexStyle>, +depth: U32) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      +cur = U32.get_first_child(nd)
+      +cur = NodeBox.get_first_child(nd)
       +guard = {0 : U32}
       +cap = (P.U64.to_u32(P.U64.from_u32(P.List.len_u32(NodeBox, nodes))) + {1 : U32} : U32)
-      layout_node.while_105(U32.to_nat(65536), (U32.is_ge(cur, {0 : U32}) && U32.is_lt(guard, cap)), cur, guard, cap, nodes, ox, oy, ow, oh, styles, depth)
+      layout_node.while_105(U32.to_nat(65536), (P.I32.is_ge(cur, P.I32.from_u32(0)) && U32.is_lt(guard, cap)), cur, guard, cap, nodes, ox, oy, ow, oh, styles, depth)
 
-def layout_node.unpack_103(tup: P.Tup4<P.I64, P.I64, P.I64, P.I64>, +st: FlexStyle, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +nd: U32, +x: P.I64, +y: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +depth: U32) -> Bool:
+def layout_node.unpack_103(tup: P.Tup4<P.I64, P.I64, P.I64, P.I64>, +st: FlexStyle, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +nd: NodeBox, +x: P.I64, +y: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +depth: U32) -> Bool:
   match tup:
     case P.Tup4{+ox_off, +oy_off, +cw, +ch}:
       +row = U32.is_ne(FlexStyle.get_flex_dir(st), DIR_COL())
-      layout_node.if_104(Bool.not(layout_children(nodes, styles, U32.get_first_child(nd), P.I64.add(x, ox_off), P.I64.add(y, oy_off), cw, ch, row, st, ox, oy, ow, oh)), nd, nodes, ox, oy, ow, oh, styles, depth)
+      layout_node.if_104(Bool.not(layout_children(nodes, styles, NodeBox.get_first_child(nd), P.I64.add(x, ox_off), P.I64.add(y, oy_off), cw, ch, row, st, ox, oy, ow, oh)), nd, nodes, ox, oy, ow, oh, styles, depth)
 
-def layout_node.if_102(cond: Bool, +bw: P.I64, +bh: P.I64, +st: FlexStyle, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +nd: U32, +x: P.I64, +y: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +depth: U32) -> Bool:
+def layout_node.if_102(cond: Bool, +bw: P.I64, +bh: P.I64, +st: FlexStyle, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +nd: NodeBox, +x: P.I64, +y: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +depth: U32) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
       layout_node.unpack_103(content_box(bw, bh, st), st, nodes, styles, nd, x, y, ox, oy, ow, oh, depth)
 
-def layout_node.if_101(cond: Bool, +nd: U32, +bw: P.I64, +bh: P.I64, +st: FlexStyle, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +x: P.I64, +y: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +depth: U32) -> Bool:
+def layout_node.if_101(cond: Bool, +nd: NodeBox, +bw: P.I64, +bh: P.I64, +st: FlexStyle, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +x: P.I64, +y: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +depth: U32) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      layout_node.if_102(U32.is_lt(U32.get_first_child(nd), {0 : U32}), bw, bh, st, nodes, styles, nd, x, y, ox, oy, ow, oh, depth)
+      layout_node.if_102(P.I32.is_lt(NodeBox.get_first_child(nd), P.I32.from_u32(0)), bw, bh, st, nodes, styles, nd, x, y, ox, oy, ow, oh, depth)
 
-def layout_node.if_100(cond: Bool, +nodes: List<&2, NodeBox>, +i: P.U64, +styles: List<&2, FlexStyle>, +w: P.I64, +h: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +idx: P.I32, +x: P.I64, +y: P.I64, +depth: U32) -> Bool:
+def layout_node.if_100(cond: Bool, +nodes: List<&2, NodeBox>, +i: P.U64, +styles: List<&2, FlexStyle>, +w: P.I64, +h: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +idx: P.I32, +x: P.I64, +y: P.I64, +depth: U32) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      +nd = 0
+      +nd = P.List.get_or(NodeBox, nodes, U32.to_nat(P.U64.to_u32(i)), {NodeBox{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : NodeBox})
       +st = style_for(styles, nd)
       +bw = clamp_size_i64(nonneg(w), nonneg(FlexStyle.get_min_w(st)), clamp_max(FlexStyle.get_max_w(st)))
       +bh = clamp_size_i64(nonneg(h), nonneg(FlexStyle.get_min_h(st)), clamp_max(FlexStyle.get_max_h(st)))
       layout_node.if_101(Bool.not(store_rect(ox, oy, ow, oh, idx, x, y, bw, bh)), nd, bw, bh, st, nodes, styles, x, y, ox, oy, ow, oh, depth)
 
-def layout_node.if_99(cond: Bool, +idx: P.I32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +w: P.I64, +h: P.I64, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf, +x: P.I64, +y: P.I64, +depth: U32) -> Bool:
+def layout_node.if_99(cond: Bool, +idx: P.I32, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +w: P.I64, +h: P.I64, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>, +x: P.I64, +y: P.I64, +depth: U32) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -1298,7 +1302,7 @@ def layout_node.if_99(cond: Bool, +idx: P.I32, +nodes: List<&2, NodeBox>, +style
       +i = P.I64.to_u64(P.I64.from_i32(idx))
       layout_node.if_100(P.U64.is_ge(i, P.U64.from_u32(P.List.len_u32(NodeBox, nodes))), nodes, i, styles, w, h, ox, oy, ow, oh, idx, x, y, depth)
 
-def layout_node(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +idx: P.I32, +x: P.I64, +y: P.I64, +w: P.I64, +h: P.I64, +depth: U32, ox: P.Buf, oy: P.Buf, ow: P.Buf, oh: P.Buf) -> Bool:
+@unsafe def layout_node(+nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +idx: P.I32, +x: P.I64, +y: P.I64, +w: P.I64, +h: P.I64, +depth: U32, +ox: List<&2, P.I64>, +oy: List<&2, P.I64>, +ow: List<&2, P.I64>, +oh: List<&2, P.I64>) -> Bool:
   layout_node.if_99((U32.is_gt(depth, {32 : U32}) || P.I32.is_lt(idx, P.I32.from_u32(0))), idx, nodes, styles, w, h, ox, oy, ow, oh, x, y, depth)
 
 def flex_layout.if_110(cond: Bool, +rst: FlexStyle, +root_w_q16: P.I64) -> P.I64:
@@ -1315,12 +1319,12 @@ def flex_layout.if_111(cond: Bool, +rst: FlexStyle, +root_h_q16: P.I64) -> P.I64
     case False{}:
       root_h_q16
 
-def flex_layout.if_109(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +root_w_q16: P.I64, +root_h_q16: P.I64, out_x: P.Buf, out_y: P.Buf, out_w: P.Buf, out_h: P.Buf) -> Bool:
+def flex_layout.if_109(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&2, FlexStyle>, +root_w_q16: P.I64, +root_h_q16: P.I64, +out_x: List<&2, P.I64>, +out_y: List<&2, P.I64>, +out_w: List<&2, P.I64>, +out_h: List<&2, P.I64>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      +root = 0
+      +root = P.List.get_or(NodeBox, nodes, U32.to_nat({0 : U32}), {NodeBox{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : NodeBox})
       +rst = style_for(styles, root)
       +rw_raw = flex_layout.if_110(FlexStyle.get_has_w(rst), rst, root_w_q16)
       +rh_raw = flex_layout.if_111(FlexStyle.get_has_h(rst), rst, root_h_q16)
@@ -1328,6 +1332,6 @@ def flex_layout.if_109(cond: Bool, +nodes: List<&2, NodeBox>, +styles: List<&2, 
       +rh = clamp_size_i64(nonneg(rh_raw), nonneg(FlexStyle.get_min_h(rst)), clamp_max(FlexStyle.get_max_h(rst)))
       layout_node(nodes, styles, P.I32.from_u32(0), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, rw, rh, {0 : U32}, out_x, out_y, out_w, out_h)
 
-def flex_layout(+styles: List<&2, FlexStyle>, +nodes: List<&2, NodeBox>, +root_w_q16: P.I64, +root_h_q16: P.I64, out_x: P.Buf, out_y: P.Buf, out_w: P.Buf, out_h: P.Buf) -> Bool:
+def flex_layout(+styles: List<&2, FlexStyle>, +nodes: List<&2, NodeBox>, +root_w_q16: P.I64, +root_h_q16: P.I64, +out_x: List<&2, P.I64>, +out_y: List<&2, P.I64>, +out_w: List<&2, P.I64>, +out_h: List<&2, P.I64>) -> Bool:
   +n = P.U64.from_u32(P.List.len_u32(NodeBox, nodes))
-  flex_layout.if_109(((((P.U64.is_eq(n, {P.U64{0, 0} : P.U64}) || P.U64.is_lt(P.U64{0, 0}, n)) || P.U64.is_lt(P.U64{0, 0}, n)) || P.U64.is_lt(P.U64{0, 0}, n)) || P.U64.is_lt(P.U64{0, 0}, n)), nodes, styles, root_w_q16, root_h_q16, out_x, out_y, out_w, out_h)
+  flex_layout.if_109(((((P.U64.is_eq(n, {P.U64{0, 0} : P.U64}) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, out_x)), n)) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, out_y)), n)) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, out_w)), n)) || P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, out_h)), n)), nodes, styles, root_w_q16, root_h_q16, out_x, out_y, out_w, out_h)

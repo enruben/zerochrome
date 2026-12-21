@@ -348,7 +348,7 @@ def parse_digits.while_exit_25(+i: P.U64, +end: P.U64, +input: List<&2, U32>, +v
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       parse_digits.while_24(_fuel_24, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, input)))), i, end, input, val)
 
-def parse_digits.if_26(cond: Bool, +val: P.I64, +i: P.U64, +c: U32, +end: P.U64, +input: List<&2, U32>, +_fuel_24: Nat) -> P.Tup2<P.I64, P.U64>:
+def parse_digits.if_26(cond: Bool, +i: P.U64, +end: P.U64, +input: List<&2, U32>, +val: P.I64, +c: U32, +_fuel_24: Nat) -> P.Tup2<P.I64, P.U64>:
   match cond:
     case True{}:
       parse_digits.while_exit_25(i, end, input, val)
@@ -363,7 +363,7 @@ def parse_digits.if_26(cond: Bool, +val: P.I64, +i: P.U64, +c: U32, +end: P.U64,
       parse_digits.while_exit_25(i, end, input, val)
     case 1n+_fuel_24 True{}:
       +c = P.List.get_u32(input, P.U64.to_u32(i))
-      parse_digits.if_26((U32.is_lt(c, {48 : U32}) || U32.is_gt(c, {57 : U32})), val, i, c, end, input, _fuel_24)
+      parse_digits.if_26((U32.is_lt(c, {48 : U32}) || U32.is_gt(c, {57 : U32})), i, end, input, val, c, _fuel_24)
 
 def parse_digits(+input: List<&2, U32>, +start: P.U64, +end: P.U64) -> P.Tup2<P.I64, P.U64>:
   +i = start
@@ -492,12 +492,13 @@ def copy_range_to_pool.if_45(cond: Bool, +a: P.U64, +end: P.U64) -> P.U64:
     case False{}:
       end
 
-def copy_range_to_pool.while_exit_51(+i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, pool: P.Buf, +w: P.U64, +off: P.U64, +need: P.U64) -> PoolWrite:
-  PoolWrite{w, P.U64.to_u32(off), P.U64.to_u32(need), {True{} : Bool}}
+def copy_range_to_pool.while_exit_51(+i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, +pool: List<&2, U32>, +w: P.U64, +off: P.U64, +need: P.U64) -> PoolWrite:
+  {PoolWrite{w, P.U64.to_u32(off), P.U64.to_u32(need), {True{} : Bool}} : PoolWrite}
 
-@unsafe def copy_range_to_pool.if_52(cond: Bool, pool: P.Buf, +w: P.U64, +input: List<&2, U32>, +i: P.U64, +end: P.U64, +_fuel_50: Nat, +skip_cr: Bool, +off: P.U64, +need: P.U64) -> PoolWrite:
+@unsafe def copy_range_to_pool.if_52(cond: Bool, +pool: List<&2, U32>, +w: P.U64, +input: List<&2, U32>, +i: P.U64, +end: P.U64, +_fuel_50: Nat, +skip_cr: Bool, +off: P.U64, +need: P.U64) -> PoolWrite:
   match cond:
     case True{}:
+      +pool = P.List.set_at(U32, pool, U32.to_nat(P.U64.to_u32(w)), P.List.get_u32(input, P.U64.to_u32(i)))
       +w = P.U64.add(w, {P.U64{0, 1} : P.U64})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       copy_range_to_pool.while_50(_fuel_50, P.U64.is_lt(i, end), i, end, skip_cr, input, pool, w, off, need)
@@ -505,7 +506,7 @@ def copy_range_to_pool.while_exit_51(+i: P.U64, +end: P.U64, +skip_cr: Bool, +in
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       copy_range_to_pool.while_50(_fuel_50, P.U64.is_lt(i, end), i, end, skip_cr, input, pool, w, off, need)
 
-@unsafe def copy_range_to_pool.while_50(_fuel_50: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, pool: P.Buf, +w: P.U64, +off: P.U64, +need: P.U64) -> PoolWrite:
+@unsafe def copy_range_to_pool.while_50(_fuel_50: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, +pool: List<&2, U32>, +w: P.U64, +off: P.U64, +need: P.U64) -> PoolWrite:
   match _fuel_50 _cond:
     case 0n _:
       copy_range_to_pool.while_exit_51(i, end, skip_cr, input, pool, w, off, need)
@@ -514,27 +515,27 @@ def copy_range_to_pool.while_exit_51(+i: P.U64, +end: P.U64, +skip_cr: Bool, +in
     case 1n+_fuel_50 True{}:
       copy_range_to_pool.if_52(Bool.not((skip_cr && U32.is_eq(P.List.get_u32(input, P.U64.to_u32(i)), {13 : U32}))), pool, w, input, i, end, _fuel_50, skip_cr, off, need)
 
-def copy_range_to_pool.if_49(cond: Bool, +pool_len: P.U64, +i: P.U64, +start: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, pool: P.Buf, +need: P.U64) -> PoolWrite:
+def copy_range_to_pool.if_49(cond: Bool, +pool_len: P.U64, +i: P.U64, +start: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, +pool: List<&2, U32>, +need: P.U64) -> PoolWrite:
   match cond:
     case True{}:
-      PoolWrite{pool_len, {0 : U32}, {0 : U32}, {False{} : Bool}}
+      {PoolWrite{pool_len, {0 : U32}, {0 : U32}, {False{} : Bool}} : PoolWrite}
     case False{}:
       +off = pool_len
       +w = pool_len
       +i = start
       copy_range_to_pool.while_50(U32.to_nat(65536), P.U64.is_lt(i, end), i, end, skip_cr, input, pool, w, off, need)
 
-def copy_range_to_pool.if_48(cond: Bool, +pool_len: P.U64, +need: P.U64, pool: P.Buf, +i: P.U64, +start: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>) -> PoolWrite:
+def copy_range_to_pool.if_48(cond: Bool, +pool_len: P.U64, +need: P.U64, +pool: List<&2, U32>, +i: P.U64, +start: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>) -> PoolWrite:
   match cond:
     case True{}:
-      PoolWrite{pool_len, {0 : U32}, {0 : U32}, {False{} : Bool}}
+      {PoolWrite{pool_len, {0 : U32}, {0 : U32}, {False{} : Bool}} : PoolWrite}
     case False{}:
-      copy_range_to_pool.if_49(P.U64.is_gt(P.U64.add(pool_len, need), P.U64{0, 0}), pool_len, i, start, end, skip_cr, input, pool, need)
+      copy_range_to_pool.if_49(P.U64.is_gt(P.U64.add(pool_len, need), P.U64.from_u32(P.List.len_u32(U32, pool))), pool_len, i, start, end, skip_cr, input, pool, need)
 
-def copy_range_to_pool.while_exit_47(+i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, +need: P.U64, +pool_len: P.U64, pool: P.Buf, +start: P.U64) -> PoolWrite:
+def copy_range_to_pool.while_exit_47(+i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, +need: P.U64, +pool_len: P.U64, +pool: List<&2, U32>, +start: P.U64) -> PoolWrite:
   copy_range_to_pool.if_48((P.U64.is_gt(pool_len, U32_LIMIT()) || P.U64.is_gt(need, P.U64.sub(U32_LIMIT(), pool_len))), pool_len, need, pool, i, start, end, skip_cr, input)
 
-@unsafe def copy_range_to_pool.if_53(cond: Bool, +need: P.U64, +i: P.U64, +end: P.U64, +_fuel_46: Nat, +skip_cr: Bool, +input: List<&2, U32>, +pool_len: P.U64, pool: P.Buf, +start: P.U64) -> PoolWrite:
+@unsafe def copy_range_to_pool.if_53(cond: Bool, +need: P.U64, +i: P.U64, +end: P.U64, +_fuel_46: Nat, +skip_cr: Bool, +input: List<&2, U32>, +pool_len: P.U64, +pool: List<&2, U32>, +start: P.U64) -> PoolWrite:
   match cond:
     case True{}:
       +need = P.U64.add(need, {P.U64{0, 1} : P.U64})
@@ -544,7 +545,7 @@ def copy_range_to_pool.while_exit_47(+i: P.U64, +end: P.U64, +skip_cr: Bool, +in
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       copy_range_to_pool.while_46(_fuel_46, P.U64.is_lt(i, end), i, end, skip_cr, input, need, pool_len, pool, start)
 
-@unsafe def copy_range_to_pool.while_46(_fuel_46: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, +need: P.U64, +pool_len: P.U64, pool: P.Buf, +start: P.U64) -> PoolWrite:
+@unsafe def copy_range_to_pool.while_46(_fuel_46: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +skip_cr: Bool, +input: List<&2, U32>, +need: P.U64, +pool_len: P.U64, +pool: List<&2, U32>, +start: P.U64) -> PoolWrite:
   match _fuel_46 _cond:
     case 0n _:
       copy_range_to_pool.while_exit_47(i, end, skip_cr, input, need, pool_len, pool, start)
@@ -553,7 +554,7 @@ def copy_range_to_pool.while_exit_47(+i: P.U64, +end: P.U64, +skip_cr: Bool, +in
     case 1n+_fuel_46 True{}:
       copy_range_to_pool.if_53(Bool.not((skip_cr && U32.is_eq(P.List.get_u32(input, P.U64.to_u32(i)), {13 : U32}))), need, i, end, _fuel_46, skip_cr, input, pool_len, pool, start)
 
-def copy_range_to_pool(+input: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +pool_len: P.U64, +skip_cr: Bool) -> PoolWrite:
+def copy_range_to_pool(+input: List<&2, U32>, +a: P.U64, +b: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +skip_cr: Bool) -> PoolWrite:
   +end = copy_range_to_pool.if_44(P.U64.is_lt(b, P.U64.from_u32(P.List.len_u32(U32, input))), b, input)
   +start = copy_range_to_pool.if_45(P.U64.is_lt(a, end), a, end)
   +need = {P.U64{0, 0} : P.U64}
@@ -563,7 +564,7 @@ def copy_range_to_pool(+input: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf,
 def scan_text_lines.while_exit_55(+p: P.U64, +input: List<&2, U32>, +text_end: P.U64) -> P.Tup2<P.U64, P.U64>:
   P.Tup2{text_end, p}
 
-@unsafe def scan_text_lines.if_56(cond: Bool, +text_end: P.U64, +le: P.U64, +p: P.U64, +input: List<&2, U32>, +_fuel_54: Nat) -> P.Tup2<P.U64, P.U64>:
+@unsafe def scan_text_lines.if_56(cond: Bool, +p: P.U64, +input: List<&2, U32>, +text_end: P.U64, +le: P.U64, +_fuel_54: Nat) -> P.Tup2<P.U64, P.U64>:
   match cond:
     case True{}:
       scan_text_lines.while_exit_55(p, input, text_end)
@@ -580,7 +581,7 @@ def scan_text_lines.while_exit_55(+p: P.U64, +input: List<&2, U32>, +text_end: P
       scan_text_lines.while_exit_55(p, input, text_end)
     case 1n+_fuel_54 True{}:
       +le = find_line_end(input, p)
-      scan_text_lines.if_56(is_blank_line(input, p, le), text_end, le, p, input, _fuel_54)
+      scan_text_lines.if_56(is_blank_line(input, p, le), p, input, text_end, le, _fuel_54)
 
 def scan_text_lines(+input: List<&2, U32>, +start: P.U64) -> P.Tup2<P.U64, P.U64>:
   +p = start
@@ -724,7 +725,7 @@ def skip_to_word(+input: List<&2, U32>, +start: P.U64, +end: P.U64) -> P.U64:
   +i = start
   skip_to_word.while_67(U32.to_nat(65536), P.U64.is_lt(i, end), i, end, input)
 
-def copy_word_to_pool.while_exit_75(+i: P.U64, +end: P.U64, +input: List<&2, U32>, +w: P.U64, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+def copy_word_to_pool.while_exit_75(+i: P.U64, +end: P.U64, +input: List<&2, U32>, +w: P.U64, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   P.Tup3{i, w, {True{} : Bool}}
 
 def copy_word_to_pool.if_79(cond: Bool, +j: P.U64, +end: P.U64) -> P.U64:
@@ -734,11 +735,11 @@ def copy_word_to_pool.if_79(cond: Bool, +j: P.U64, +end: P.U64) -> P.U64:
     case False{}:
       end
 
-@unsafe def copy_word_to_pool.while_exit_78(+j: P.U64, +end: P.U64, +input: List<&2, U32>, +i: P.U64, +_fuel_74: Nat, +w: P.U64, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def copy_word_to_pool.while_exit_78(+j: P.U64, +end: P.U64, +input: List<&2, U32>, +i: P.U64, +_fuel_74: Nat, +w: P.U64, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   +i = copy_word_to_pool.if_79(P.U64.is_lt(j, end), j, end)
   copy_word_to_pool.while_74(_fuel_74, P.U64.is_lt(i, end), i, end, input, w, pool)
 
-def copy_word_to_pool.while_77(_fuel_77: Nat, _cond: Bool, +j: P.U64, +end: P.U64, +input: List<&2, U32>, +i: P.U64, +_fuel_74: Nat, +w: P.U64, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+def copy_word_to_pool.while_77(_fuel_77: Nat, _cond: Bool, +j: P.U64, +end: P.U64, +input: List<&2, U32>, +i: P.U64, +_fuel_74: Nat, +w: P.U64, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match _fuel_77 _cond:
     case 0n _:
       copy_word_to_pool.while_exit_78(j, end, input, i, _fuel_74, w, pool)
@@ -748,31 +749,32 @@ def copy_word_to_pool.while_77(_fuel_77: Nat, _cond: Bool, +j: P.U64, +end: P.U6
       +j = P.U64.add(j, {P.U64{0, 1} : P.U64})
       copy_word_to_pool.while_77(_fuel_77, (P.U64.is_lt(j, end) && U32.is_ne(P.List.get_u32(input, P.U64.to_u32(j)), {62 : U32})), j, end, input, i, _fuel_74, w, pool)
 
-@unsafe def copy_word_to_pool.if_81(cond: Bool, +i: P.U64, +w: P.U64, pool: P.Buf, +c: U32, +end: P.U64, +_fuel_74: Nat, +input: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def copy_word_to_pool.if_81(cond: Bool, +i: P.U64, +w: P.U64, +pool: List<&2, U32>, +c: U32, +end: P.U64, +_fuel_74: Nat, +input: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       P.Tup3{i, w, {False{} : Bool}}
     case False{}:
+      +pool = P.List.set_at(U32, pool, U32.to_nat(P.U64.to_u32(w)), c)
       +w = P.U64.add(w, {P.U64{0, 1} : P.U64})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       copy_word_to_pool.while_74(_fuel_74, P.U64.is_lt(i, end), i, end, input, w, pool)
 
-def copy_word_to_pool.if_80(cond: Bool, +w: P.U64, pool: P.Buf, +i: P.U64, +c: U32, +end: P.U64, +_fuel_74: Nat, +input: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
+def copy_word_to_pool.if_80(cond: Bool, +i: P.U64, +end: P.U64, +input: List<&2, U32>, +w: P.U64, +pool: List<&2, U32>, +c: U32, +_fuel_74: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       copy_word_to_pool.while_exit_75(i, end, input, w, pool)
     case False{}:
-      copy_word_to_pool.if_81(P.U64.is_ge(w, P.U64{0, 0}), i, w, pool, c, end, _fuel_74, input)
+      copy_word_to_pool.if_81(P.U64.is_ge(w, P.U64.from_u32(P.List.len_u32(U32, pool))), i, w, pool, c, end, _fuel_74, input)
 
-def copy_word_to_pool.if_76(cond: Bool, +i: P.U64, +end: P.U64, +input: List<&2, U32>, +_fuel_74: Nat, +w: P.U64, pool: P.Buf, +c: U32) -> P.Tup3<P.U64, P.U64, Bool>:
+def copy_word_to_pool.if_76(cond: Bool, +i: P.U64, +end: P.U64, +input: List<&2, U32>, +_fuel_74: Nat, +w: P.U64, +pool: List<&2, U32>, +c: U32) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       +j = P.U64.add(i, {P.U64{0, 1} : P.U64})
       copy_word_to_pool.while_77(U32.to_nat(65536), (P.U64.is_lt(j, end) && U32.is_ne(P.List.get_u32(input, P.U64.to_u32(j)), {62 : U32})), j, end, input, i, _fuel_74, w, pool)
     case False{}:
-      copy_word_to_pool.if_80(is_word_space(c), w, pool, i, c, end, _fuel_74, input)
+      copy_word_to_pool.if_80(is_word_space(c), i, end, input, w, pool, c, _fuel_74)
 
-@unsafe def copy_word_to_pool.while_74(_fuel_74: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +input: List<&2, U32>, +w: P.U64, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def copy_word_to_pool.while_74(_fuel_74: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +input: List<&2, U32>, +w: P.U64, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match _fuel_74 _cond:
     case 0n _:
       copy_word_to_pool.while_exit_75(i, end, input, w, pool)
@@ -782,7 +784,7 @@ def copy_word_to_pool.if_76(cond: Bool, +i: P.U64, +end: P.U64, +input: List<&2,
       +c = P.List.get_u32(input, P.U64.to_u32(i))
       copy_word_to_pool.if_76(U32.is_eq(c, {60 : U32}), i, end, input, _fuel_74, w, pool, c)
 
-def copy_word_to_pool(+input: List<&2, U32>, +start: P.U64, +end: P.U64, pool: P.Buf, +pool_len: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
+def copy_word_to_pool(+input: List<&2, U32>, +start: P.U64, +end: P.U64, +pool: List<&2, U32>, +pool_len: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
   +i = start
   +w = pool_len
   copy_word_to_pool.while_74(U32.to_nat(65536), P.U64.is_lt(i, end), i, end, input, w, pool)
@@ -821,38 +823,39 @@ def emit_words_even.if_85(cond: Bool, +a_in: P.U64, +end: P.U64) -> P.U64:
     case False{}:
       end
 
-def emit_words_even.while_exit_88(+w: P.U64, +nw: P.U64, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +plen: P.U64, pool: P.Buf, +count: P.U64, out: P.Buf, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_words_even.while_exit_88(+w: P.U64, +nw: P.U64, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +plen: P.U64, +pool: List<&2, U32>, +count: P.U64, +out: List<&2, CaptionTok>, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
   P.Tup3{count, plen, {True{} : Bool}}
 
-@unsafe def emit_words_even.unpack_93(tup: P.Tup2<P.I64, P.I64>, out: P.Buf, +count: P.U64, +off: P.U64, +plen: P.U64, +w: P.U64, +nw: P.U64, +_fuel_87: Nat, +i: P.U64, +input: List<&2, U32>, +end: P.U64, pool: P.Buf, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_words_even.unpack_93(tup: P.Tup2<P.I64, P.I64>, +out: List<&2, CaptionTok>, +count: P.U64, +off: P.U64, +plen: P.U64, +w: P.U64, +nw: P.U64, +_fuel_87: Nat, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +pool: List<&2, U32>, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
   match tup:
     case P.Tup2{+ws, +we}:
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(count)), {CaptionTok{ws, we, P.U64.to_u32(off), P.U64.to_u32(P.U64.sub(plen, off)), P.I32.from_u32(65536)} : CaptionTok})
       +count = P.U64.add(count, {P.U64{0, 1} : P.U64})
       +w = P.U64.add(w, {P.U64{0, 1} : P.U64})
       emit_words_even.while_87(_fuel_87, P.U64.is_lt(w, nw), w, nw, i, input, end, plen, pool, count, out, start_ms, end_ms)
 
-def emit_words_even.if_92(cond: Bool, +count: P.U64, +plen: P.U64, +start_ms: P.I64, +end_ms: P.I64, +w: P.U64, +nw: P.U64, out: P.Buf, +off: P.U64, +_fuel_87: Nat, +i: P.U64, +input: List<&2, U32>, +end: P.U64, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_words_even.if_92(cond: Bool, +count: P.U64, +plen: P.U64, +start_ms: P.I64, +end_ms: P.I64, +w: P.U64, +nw: P.U64, +out: List<&2, CaptionTok>, +off: P.U64, +_fuel_87: Nat, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       P.Tup3{count, plen, {False{} : Bool}}
     case False{}:
       emit_words_even.unpack_93(word_times(start_ms, end_ms, w, nw), out, count, off, plen, w, nw, _fuel_87, i, input, end, pool, start_ms, end_ms)
 
-def emit_words_even.if_91(cond: Bool, +count: P.U64, +plen: P.U64, out: P.Buf, +start_ms: P.I64, +end_ms: P.I64, +w: P.U64, +nw: P.U64, +off: P.U64, +_fuel_87: Nat, +i: P.U64, +input: List<&2, U32>, +end: P.U64, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_words_even.if_91(cond: Bool, +count: P.U64, +plen: P.U64, +out: List<&2, CaptionTok>, +start_ms: P.I64, +end_ms: P.I64, +w: P.U64, +nw: P.U64, +off: P.U64, +_fuel_87: Nat, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       P.Tup3{count, plen, {False{} : Bool}}
     case False{}:
-      emit_words_even.if_92(P.U64.is_ge(count, P.U64{0, 0}), count, plen, start_ms, end_ms, w, nw, out, off, _fuel_87, i, input, end, pool)
+      emit_words_even.if_92(P.U64.is_ge(count, P.U64.from_u32(P.List.len_u32(CaptionTok, out))), count, plen, start_ms, end_ms, w, nw, out, off, _fuel_87, i, input, end, pool)
 
-def emit_words_even.unpack_90(tup: P.Tup3<P.U64, P.U64, Bool>, +i: P.U64, +plen: P.U64, +off: P.U64, +count: P.U64, out: P.Buf, +start_ms: P.I64, +end_ms: P.I64, +w: P.U64, +nw: P.U64, +_fuel_87: Nat, +input: List<&2, U32>, +end: P.U64, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_words_even.unpack_90(tup: P.Tup3<P.U64, P.U64, Bool>, +i: P.U64, +plen: P.U64, +off: P.U64, +count: P.U64, +out: List<&2, CaptionTok>, +start_ms: P.I64, +end_ms: P.I64, +w: P.U64, +nw: P.U64, +_fuel_87: Nat, +input: List<&2, U32>, +end: P.U64, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match tup:
     case P.Tup3{+next_i, +new_plen, +copy_ok}:
       +i = next_i
       +plen = new_plen
       emit_words_even.if_91(((Bool.not(copy_ok) || P.U64.is_gt(off, U32_LIMIT())) || P.U64.is_gt(P.U64.sub(plen, off), U32_LIMIT())), count, plen, out, start_ms, end_ms, w, nw, off, _fuel_87, i, input, end, pool)
 
-def emit_words_even.if_89(cond: Bool, +plen: P.U64, +input: List<&2, U32>, +i: P.U64, +end: P.U64, pool: P.Buf, +count: P.U64, out: P.Buf, +start_ms: P.I64, +end_ms: P.I64, +w: P.U64, +nw: P.U64, +_fuel_87: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_words_even.if_89(cond: Bool, +w: P.U64, +nw: P.U64, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +plen: P.U64, +pool: List<&2, U32>, +count: P.U64, +out: List<&2, CaptionTok>, +start_ms: P.I64, +end_ms: P.I64, +_fuel_87: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       emit_words_even.while_exit_88(w, nw, i, input, end, plen, pool, count, out, start_ms, end_ms)
@@ -860,7 +863,7 @@ def emit_words_even.if_89(cond: Bool, +plen: P.U64, +input: List<&2, U32>, +i: P
       +off = plen
       emit_words_even.unpack_90(copy_word_to_pool(input, i, end, pool, plen), i, plen, off, count, out, start_ms, end_ms, w, nw, _fuel_87, input, end, pool)
 
-@unsafe def emit_words_even.while_87(_fuel_87: Nat, _cond: Bool, +w: P.U64, +nw: P.U64, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +plen: P.U64, pool: P.Buf, +count: P.U64, out: P.Buf, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_words_even.while_87(_fuel_87: Nat, _cond: Bool, +w: P.U64, +nw: P.U64, +i: P.U64, +input: List<&2, U32>, +end: P.U64, +plen: P.U64, +pool: List<&2, U32>, +count: P.U64, +out: List<&2, CaptionTok>, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
   match _fuel_87 _cond:
     case 0n _:
       emit_words_even.while_exit_88(w, nw, i, input, end, plen, pool, count, out, start_ms, end_ms)
@@ -868,9 +871,9 @@ def emit_words_even.if_89(cond: Bool, +plen: P.U64, +input: List<&2, U32>, +i: P
       emit_words_even.while_exit_88(w, nw, i, input, end, plen, pool, count, out, start_ms, end_ms)
     case 1n+_fuel_87 True{}:
       +i = skip_to_word(input, i, end)
-      emit_words_even.if_89(P.U64.is_ge(i, end), plen, input, i, end, pool, count, out, start_ms, end_ms, w, nw, _fuel_87)
+      emit_words_even.if_89(P.U64.is_ge(i, end), w, nw, i, input, end, plen, pool, count, out, start_ms, end_ms, _fuel_87)
 
-def emit_words_even.if_86(cond: Bool, +count_in: P.U64, +pool_len_in: P.U64, +a: P.U64, +nw: P.U64, +input: List<&2, U32>, +end: P.U64, pool: P.Buf, out: P.Buf, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_words_even.if_86(cond: Bool, +count_in: P.U64, +pool_len_in: P.U64, +a: P.U64, +nw: P.U64, +input: List<&2, U32>, +end: P.U64, +pool: List<&2, U32>, +out: List<&2, CaptionTok>, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       P.Tup3{count_in, pool_len_in, {True{} : Bool}}
@@ -881,7 +884,7 @@ def emit_words_even.if_86(cond: Bool, +count_in: P.U64, +pool_len_in: P.U64, +a:
       +w = {P.U64{0, 0} : P.U64}
       emit_words_even.while_87(U32.to_nat(65536), P.U64.is_lt(w, nw), w, nw, i, input, end, plen, pool, count, out, start_ms, end_ms)
 
-def emit_words_even(+input: List<&2, U32>, +a_in: P.U64, +b_in: P.U64, +start_ms: P.I64, +end_ms: P.I64, out: P.Buf, +count_in: P.U64, pool: P.Buf, +pool_len_in: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_words_even(+input: List<&2, U32>, +a_in: P.U64, +b_in: P.U64, +start_ms: P.I64, +end_ms: P.I64, +out: List<&2, CaptionTok>, +count_in: P.U64, +pool: List<&2, U32>, +pool_len_in: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
   +end = emit_words_even.if_84(P.U64.is_lt(b_in, P.U64.from_u32(P.List.len_u32(U32, input))), b_in, input)
   +a = emit_words_even.if_85(P.U64.is_lt(a_in, end), a_in, end)
   +nw = count_words_skip_tags(input, a, end)
@@ -890,7 +893,7 @@ def emit_words_even(+input: List<&2, U32>, +a_in: P.U64, +b_in: P.U64, +start_ms
 def parse_srt_cue.unpack_101(tup: P.Tup2<P.U64, P.U64>, +start_ms: P.I64, +end_ms: P.I64, +scan_next: P.U64) -> CueSpan:
   match tup:
     case P.Tup2{+ta, +tb}:
-      CueSpan{start_ms, end_ms, ta, tb, scan_next, {True{} : Bool}}
+      {CueSpan{start_ms, end_ms, ta, tb, scan_next, {True{} : Bool}} : CueSpan}
 
 def parse_srt_cue.unpack_100(tup: P.Tup2<P.U64, P.U64>, +input: List<&2, U32>, +text_start: P.U64, +start_ms: P.I64, +end_ms: P.I64) -> CueSpan:
   match tup:
@@ -900,7 +903,7 @@ def parse_srt_cue.unpack_100(tup: P.Tup2<P.U64, P.U64>, +input: List<&2, U32>, +
 def parse_srt_cue.if_99(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, +start_ms: P.I64, +end_ms: P.I64) -> CueSpan:
   match cond:
     case True{}:
-      CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}}
+      {CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}} : CueSpan}
     case False{}:
       +pos = advance_line(input, le)
       +text_start = pos
@@ -919,14 +922,14 @@ def parse_srt_cue.unpack_97(tup: P.Tup2<P.I64, Bool>, +input: List<&2, U32>, +ar
 def parse_srt_cue.if_96(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +arrow: P.U64, +le: P.U64) -> CueSpan:
   match cond:
     case True{}:
-      CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}}
+      {CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}} : CueSpan}
     case False{}:
       parse_srt_cue.unpack_97(parse_timestamp(input, pos, arrow), input, arrow, le, pos)
 
 def parse_srt_cue.if_95(cond: Bool, +pos: P.U64, +le: P.U64, +input: List<&2, U32>) -> CueSpan:
   match cond:
     case True{}:
-      CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}}
+      {CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}} : CueSpan}
     case False{}:
       +le = find_line_end(input, pos)
       +arrow = find_arrow(input, pos, le)
@@ -935,7 +938,7 @@ def parse_srt_cue.if_95(cond: Bool, +pos: P.U64, +le: P.U64, +input: List<&2, U3
 def parse_srt_cue.unpack_107(tup: P.Tup2<P.U64, P.U64>, +start_ms: P.I64, +end_ms: P.I64, +scan_next: P.U64) -> CueSpan:
   match tup:
     case P.Tup2{+ta, +tb}:
-      CueSpan{start_ms, end_ms, ta, tb, scan_next, {True{} : Bool}}
+      {CueSpan{start_ms, end_ms, ta, tb, scan_next, {True{} : Bool}} : CueSpan}
 
 def parse_srt_cue.unpack_106(tup: P.Tup2<P.U64, P.U64>, +input: List<&2, U32>, +text_start: P.U64, +start_ms: P.I64, +end_ms: P.I64) -> CueSpan:
   match tup:
@@ -945,7 +948,7 @@ def parse_srt_cue.unpack_106(tup: P.Tup2<P.U64, P.U64>, +input: List<&2, U32>, +
 def parse_srt_cue.if_105(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, +start_ms: P.I64, +end_ms: P.I64) -> CueSpan:
   match cond:
     case True{}:
-      CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}}
+      {CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}} : CueSpan}
     case False{}:
       +pos = advance_line(input, le)
       +text_start = pos
@@ -964,7 +967,7 @@ def parse_srt_cue.unpack_103(tup: P.Tup2<P.I64, Bool>, +input: List<&2, U32>, +a
 def parse_srt_cue.if_102(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +arrow: P.U64, +le: P.U64) -> CueSpan:
   match cond:
     case True{}:
-      CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}}
+      {CueSpan{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, pos, {False{} : Bool}} : CueSpan}
     case False{}:
       parse_srt_cue.unpack_103(parse_timestamp(input, pos, arrow), input, arrow, le, pos)
 
@@ -982,10 +985,10 @@ def parse_srt_cue(+input: List<&2, U32>, +pos_in: P.U64) -> CueSpan:
   +le = find_line_end(input, pos)
   parse_srt_cue.if_94(is_numeric_line(input, pos, le), pos, input, le)
 
-def parse_srt_core.while_exit_109(+pos: P.U64, +input: List<&2, U32>, +ok: Bool, +split_words: Bool, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64) -> CapParseResult:
-  CapParseResult{count, pool_len, ok}
+def parse_srt_core.while_exit_109(+pos: P.U64, +input: List<&2, U32>, +ok: Bool, +split_words: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64) -> CapParseResult:
+  {CapParseResult{count, pool_len, ok} : CapParseResult}
 
-@unsafe def parse_srt_core.unpack_113(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +input: List<&2, U32>, +_fuel_108: Nat, +split_words: Bool, out: P.Buf, pool: P.Buf) -> CapParseResult:
+@unsafe def parse_srt_core.unpack_113(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +input: List<&2, U32>, +_fuel_108: Nat, +split_words: Bool, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> CapParseResult:
   match tup:
     case P.Tup3{+nc, +np, +nok}:
       +count = nc
@@ -993,25 +996,26 @@ def parse_srt_core.while_exit_109(+pos: P.U64, +input: List<&2, U32>, +ok: Bool,
       +ok = nok
       parse_srt_core.while_108(_fuel_108, (P.U64.is_lt(pos, P.U64.from_u32(P.List.len_u32(U32, input))) && ok), pos, input, ok, split_words, out, count, pool, pool_len)
 
-@unsafe def parse_srt_core.if_114(cond: Bool, +ok: Bool, out: P.Buf, +count: P.U64, +cue: CueSpan, +pw: PoolWrite, +pos: P.U64, +input: List<&2, U32>, +_fuel_108: Nat, +split_words: Bool, pool: P.Buf, +pool_len: P.U64) -> CapParseResult:
+@unsafe def parse_srt_core.if_114(cond: Bool, +ok: Bool, +pos: P.U64, +input: List<&2, U32>, +split_words: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +cue: CueSpan, +pw: PoolWrite, +_fuel_108: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       parse_srt_core.while_exit_109(pos, input, ok, split_words, out, count, pool, pool_len)
     case False{}:
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(count)), {CaptionTok{CueSpan.get_start_ms(cue), CueSpan.get_end_ms(cue), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +count = P.U64.add(count, {P.U64{0, 1} : P.U64})
       parse_srt_core.while_108(_fuel_108, (P.U64.is_lt(pos, P.U64.from_u32(P.List.len_u32(U32, input))) && ok), pos, input, ok, split_words, out, count, pool, pool_len)
 
-def parse_srt_core.if_112(cond: Bool, +input: List<&2, U32>, +cue: CueSpan, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +_fuel_108: Nat, +split_words: Bool) -> CapParseResult:
+def parse_srt_core.if_112(cond: Bool, +input: List<&2, U32>, +cue: CueSpan, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +_fuel_108: Nat, +split_words: Bool) -> CapParseResult:
   match cond:
     case True{}:
       parse_srt_core.unpack_113(emit_words_even(input, CueSpan.get_text_a(cue), CueSpan.get_text_b(cue), CueSpan.get_start_ms(cue), CueSpan.get_end_ms(cue), out, count, pool, pool_len), count, pool_len, ok, pos, input, _fuel_108, split_words, out, pool)
     case False{}:
       +pw = copy_range_to_pool(input, CueSpan.get_text_a(cue), CueSpan.get_text_b(cue), pool, pool_len, {True{} : Bool})
       +pool_len = PoolWrite.get_new_len(pw)
-      parse_srt_core.if_114((Bool.not(PoolWrite.get_ok(pw)) || P.U64.is_ge(count, P.U64{0, 0})), ok, out, count, cue, pw, pos, input, _fuel_108, split_words, pool, pool_len)
+      parse_srt_core.if_114((Bool.not(PoolWrite.get_ok(pw)) || P.U64.is_ge(count, P.U64.from_u32(P.List.len_u32(CaptionTok, out)))), ok, pos, input, split_words, out, count, pool, pool_len, cue, pw, _fuel_108)
 
-def parse_srt_core.if_111(cond: Bool, +ok: Bool, +pos: P.U64, +cue: CueSpan, +split_words: Bool, +input: List<&2, U32>, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +_fuel_108: Nat) -> CapParseResult:
+def parse_srt_core.if_111(cond: Bool, +ok: Bool, +pos: P.U64, +input: List<&2, U32>, +split_words: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +cue: CueSpan, +_fuel_108: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
@@ -1020,15 +1024,15 @@ def parse_srt_core.if_111(cond: Bool, +ok: Bool, +pos: P.U64, +cue: CueSpan, +sp
       +pos = CueSpan.get_next_pos(cue)
       parse_srt_core.if_112(split_words, input, cue, out, count, pool, pool_len, ok, pos, _fuel_108, split_words)
 
-def parse_srt_core.if_110(cond: Bool, +input: List<&2, U32>, +pos: P.U64, +ok: Bool, +split_words: Bool, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +_fuel_108: Nat) -> CapParseResult:
+def parse_srt_core.if_110(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +ok: Bool, +split_words: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +_fuel_108: Nat) -> CapParseResult:
   match cond:
     case True{}:
       parse_srt_core.while_exit_109(pos, input, ok, split_words, out, count, pool, pool_len)
     case False{}:
       +cue = parse_srt_cue(input, pos)
-      parse_srt_core.if_111(Bool.not(CueSpan.get_ok(cue)), ok, pos, cue, split_words, input, out, count, pool, pool_len, _fuel_108)
+      parse_srt_core.if_111(Bool.not(CueSpan.get_ok(cue)), ok, pos, input, split_words, out, count, pool, pool_len, cue, _fuel_108)
 
-@unsafe def parse_srt_core.while_108(_fuel_108: Nat, _cond: Bool, +pos: P.U64, +input: List<&2, U32>, +ok: Bool, +split_words: Bool, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64) -> CapParseResult:
+@unsafe def parse_srt_core.while_108(_fuel_108: Nat, _cond: Bool, +pos: P.U64, +input: List<&2, U32>, +ok: Bool, +split_words: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64) -> CapParseResult:
   match _fuel_108 _cond:
     case 0n _:
       parse_srt_core.while_exit_109(pos, input, ok, split_words, out, count, pool, pool_len)
@@ -1036,19 +1040,19 @@ def parse_srt_core.if_110(cond: Bool, +input: List<&2, U32>, +pos: P.U64, +ok: B
       parse_srt_core.while_exit_109(pos, input, ok, split_words, out, count, pool, pool_len)
     case 1n+_fuel_108 True{}:
       +pos = skip_blanks(input, pos)
-      parse_srt_core.if_110(P.U64.is_ge(pos, P.U64.from_u32(P.List.len_u32(U32, input))), input, pos, ok, split_words, out, count, pool, pool_len, _fuel_108)
+      parse_srt_core.if_110(P.U64.is_ge(pos, P.U64.from_u32(P.List.len_u32(U32, input))), pos, input, ok, split_words, out, count, pool, pool_len, _fuel_108)
 
-def parse_srt_core(+input: List<&2, U32>, out: P.Buf, pool: P.Buf, +split_words: Bool) -> CapParseResult:
+def parse_srt_core(+input: List<&2, U32>, +out: List<&2, CaptionTok>, +pool: List<&2, U32>, +split_words: Bool) -> CapParseResult:
   +pos = {P.U64{0, 0} : P.U64}
   +count = {P.U64{0, 0} : P.U64}
   +pool_len = {P.U64{0, 0} : P.U64}
   +ok = {True{} : Bool}
   parse_srt_core.while_108(U32.to_nat(65536), (P.U64.is_lt(pos, P.U64.from_u32(P.List.len_u32(U32, input))) && ok), pos, input, ok, split_words, out, count, pool, pool_len)
 
-def parse_srt(+input: List<&2, U32>, out: P.Buf, pool: P.Buf) -> CapParseResult:
+def parse_srt(+input: List<&2, U32>, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> CapParseResult:
   parse_srt_core(input, out, pool, {False{} : Bool})
 
-def parse_srt_words(+input: List<&2, U32>, out: P.Buf, pool: P.Buf) -> CapParseResult:
+def parse_srt_words(+input: List<&2, U32>, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> CapParseResult:
   parse_srt_core(input, out, pool, {True{} : Bool})
 
 def starts_with_tag.while_exit_116(+k: P.U64, +tag: List<&2, U32>, +pos: P.U64, +le: P.U64, +input: List<&2, U32>) -> Bool:
@@ -1094,10 +1098,10 @@ def skip_vtt_header.if_118(cond: Bool, +pos: P.U64, +input: List<&2, U32>) -> P.
     case True{}:
       +pos = {P.U64{0, 3} : P.U64}
       +le = find_line_end(input, pos)
-      skip_vtt_header.if_119(starts_with_tag(input, pos, le, 0), input, le, pos)
+      skip_vtt_header.if_119(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, le, pos)
     case False{}:
       +le = find_line_end(input, pos)
-      skip_vtt_header.if_120(starts_with_tag(input, pos, le, 0), input, le, pos)
+      skip_vtt_header.if_120(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, le, pos)
 
 def skip_vtt_header(+input: List<&2, U32>, +pos_in: P.U64) -> P.U64:
   +pos = pos_in
@@ -1108,17 +1112,17 @@ def is_vtt_comment.if_122(cond: Bool, +input: List<&2, U32>, +pos: P.U64, +le: P
     case True{}:
       {True{} : Bool}
     case False{}:
-      starts_with_tag(input, pos, le, 0)
+      starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>})
 
 def is_vtt_comment.if_121(cond: Bool, +input: List<&2, U32>, +pos: P.U64, +le: P.U64) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
-      is_vtt_comment.if_122(starts_with_tag(input, pos, le, 0), input, pos, le)
+      is_vtt_comment.if_122(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, pos, le)
 
 def is_vtt_comment(+input: List<&2, U32>, +pos: P.U64, +le: P.U64) -> Bool:
-  is_vtt_comment.if_121(starts_with_tag(input, pos, le, 0), input, pos, le)
+  is_vtt_comment.if_121(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, pos, le)
 
 def parse_vtt_timing.if_130(cond: Bool, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.I64, P.I64, Bool>:
   match cond:
@@ -1215,17 +1219,17 @@ def emit_vtt_words.unpack_138(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +p
       +ok = nok
       P.Tup3{count, plen, ok}
 
-def emit_vtt_words.if_137(cond: Bool, +input: List<&2, U32>, +seg_begin: P.U64, +end: P.U64, +seg_time: P.I64, +cue_end: P.I64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64, +ok: Bool) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_vtt_words.if_137(cond: Bool, +input: List<&2, U32>, +seg_begin: P.U64, +end: P.U64, +seg_time: P.I64, +cue_end: P.I64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64, +ok: Bool) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       emit_vtt_words.unpack_138(emit_words_even(input, seg_begin, end, seg_time, cue_end, out, count, pool, plen), count, plen, ok)
     case False{}:
       P.Tup3{count, plen, ok}
 
-def emit_vtt_words.while_exit_136(+i: P.U64, +end: P.U64, +ok: Bool, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_vtt_words.while_exit_136(+i: P.U64, +end: P.U64, +ok: Bool, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
   emit_vtt_words.if_137(ok, input, seg_begin, end, seg_time, cue_end, out, count, pool, plen, ok)
 
-@unsafe def emit_vtt_words.unpack_145(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, out: P.Buf, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.unpack_145(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match tup:
     case P.Tup3{+nc, +np, +nok}:
       +count = nc
@@ -1236,7 +1240,7 @@ def emit_vtt_words.while_exit_136(+i: P.U64, +end: P.U64, +ok: Bool, +input: Lis
       +i = P.U64.add(j, {P.U64{0, 1} : P.U64})
       emit_vtt_words.while_135(_fuel_135, (P.U64.is_lt(i, end) && ok), i, end, ok, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
 
-@unsafe def emit_vtt_words.unpack_146(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, out: P.Buf, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.unpack_146(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match tup:
     case P.Tup3{+nc, +np, +nok}:
       +count = nc
@@ -1247,7 +1251,7 @@ def emit_vtt_words.while_exit_136(+i: P.U64, +end: P.U64, +ok: Bool, +input: Lis
       +i = P.U64.add(j, {P.U64{0, 1} : P.U64})
       emit_vtt_words.while_135(_fuel_135, (P.U64.is_lt(i, end) && ok), i, end, ok, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
 
-def emit_vtt_words.if_144(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, +seg_time: P.I64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_vtt_words.if_144(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, +seg_time: P.I64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       +t = cue_end
@@ -1255,7 +1259,7 @@ def emit_vtt_words.if_144(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&
     case False{}:
       emit_vtt_words.unpack_146(emit_words_even(input, seg_begin, i, seg_time, t, out, count, pool, plen), count, plen, ok, seg_begin, j, seg_time, t, i, end, _fuel_135, input, cue_end, out, pool)
 
-@unsafe def emit_vtt_words.unpack_148(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, out: P.Buf, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.unpack_148(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match tup:
     case P.Tup3{+nc, +np, +nok}:
       +count = nc
@@ -1266,7 +1270,7 @@ def emit_vtt_words.if_144(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&
       +i = P.U64.add(j, {P.U64{0, 1} : P.U64})
       emit_vtt_words.while_135(_fuel_135, (P.U64.is_lt(i, end) && ok), i, end, ok, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
 
-@unsafe def emit_vtt_words.unpack_149(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, out: P.Buf, pool: P.Buf) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.unpack_149(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +plen: P.U64, +ok: Bool, +seg_begin: P.U64, +j: P.U64, +seg_time: P.I64, +t: P.I64, +i: P.U64, +end: P.U64, +_fuel_135: Nat, +input: List<&2, U32>, +cue_end: P.I64, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> P.Tup3<P.U64, P.U64, Bool>:
   match tup:
     case P.Tup3{+nc, +np, +nok}:
       +count = nc
@@ -1277,7 +1281,7 @@ def emit_vtt_words.if_144(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&
       +i = P.U64.add(j, {P.U64{0, 1} : P.U64})
       emit_vtt_words.while_135(_fuel_135, (P.U64.is_lt(i, end) && ok), i, end, ok, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
 
-def emit_vtt_words.if_147(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, +seg_time: P.I64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_vtt_words.if_147(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, +seg_time: P.I64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       +t = cue_end
@@ -1285,7 +1289,7 @@ def emit_vtt_words.if_147(cond: Bool, +t: P.I64, +cue_end: P.I64, +input: List<&
     case False{}:
       emit_vtt_words.unpack_149(emit_words_even(input, seg_begin, i, seg_time, t, out, count, pool, plen), count, plen, ok, seg_begin, j, seg_time, t, i, end, _fuel_135, input, cue_end, out, pool)
 
-def emit_vtt_words.if_143(cond: Bool, +t: P.I64, +seg_time: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_vtt_words.if_143(cond: Bool, +t: P.I64, +seg_time: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       +t = seg_time
@@ -1293,7 +1297,7 @@ def emit_vtt_words.if_143(cond: Bool, +t: P.I64, +seg_time: P.I64, +cue_end: P.I
     case False{}:
       emit_vtt_words.if_147(P.I64.is_gt(t, cue_end), t, cue_end, input, seg_begin, i, seg_time, out, count, pool, plen, ok, j, end, _fuel_135)
 
-@unsafe def emit_vtt_words.if_142(cond: Bool, +ts_ms: P.I64, +seg_time: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.if_142(cond: Bool, +ts_ms: P.I64, +seg_time: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       +t = ts_ms
@@ -1302,12 +1306,12 @@ def emit_vtt_words.if_143(cond: Bool, +t: P.I64, +seg_time: P.I64, +cue_end: P.I
       +i = P.U64.add(j, {P.U64{0, 1} : P.U64})
       emit_vtt_words.while_135(_fuel_135, (P.U64.is_lt(i, end) && ok), i, end, ok, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
 
-def emit_vtt_words.unpack_141(tup: P.Tup2<P.I64, Bool>, +seg_time: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_vtt_words.unpack_141(tup: P.Tup2<P.I64, Bool>, +seg_time: P.I64, +cue_end: P.I64, +input: List<&2, U32>, +seg_begin: P.U64, +i: P.U64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64, +ok: Bool, +j: P.U64, +end: P.U64, +_fuel_135: Nat) -> P.Tup3<P.U64, P.U64, Bool>:
   match tup:
     case P.Tup2{+ts_ms, +ts_ok}:
       emit_vtt_words.if_142(ts_ok, ts_ms, seg_time, cue_end, input, seg_begin, i, out, count, pool, plen, ok, j, end, _fuel_135)
 
-@unsafe def emit_vtt_words.if_140(cond: Bool, +i: P.U64, +end: P.U64, +ok: Bool, +_fuel_135: Nat, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64, +j: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.if_140(cond: Bool, +i: P.U64, +end: P.U64, +ok: Bool, +_fuel_135: Nat, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64, +j: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       +i = end
@@ -1315,7 +1319,7 @@ def emit_vtt_words.unpack_141(tup: P.Tup2<P.I64, Bool>, +seg_time: P.I64, +cue_e
     case False{}:
       emit_vtt_words.unpack_141(parse_timestamp(input, P.U64.add(i, {P.U64{0, 1} : P.U64}), j), seg_time, cue_end, input, seg_begin, i, out, count, pool, plen, ok, j, end, _fuel_135)
 
-@unsafe def emit_vtt_words.if_139(cond: Bool, +i: P.U64, +end: P.U64, +ok: Bool, +_fuel_135: Nat, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.if_139(cond: Bool, +i: P.U64, +end: P.U64, +ok: Bool, +_fuel_135: Nat, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
   match cond:
     case True{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
@@ -1324,7 +1328,7 @@ def emit_vtt_words.unpack_141(tup: P.Tup2<P.I64, Bool>, +seg_time: P.I64, +cue_e
       +j = find_gt(input, P.U64.add(i, {P.U64{0, 1} : P.U64}), end)
       emit_vtt_words.if_140(P.U64.is_ge(j, end), i, end, ok, _fuel_135, input, seg_time, cue_end, seg_begin, out, count, pool, plen, j)
 
-@unsafe def emit_vtt_words.while_135(_fuel_135: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +ok: Bool, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +plen: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
+@unsafe def emit_vtt_words.while_135(_fuel_135: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +ok: Bool, +input: List<&2, U32>, +seg_time: P.I64, +cue_end: P.I64, +seg_begin: P.U64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +plen: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
   match _fuel_135 _cond:
     case 0n _:
       emit_vtt_words.while_exit_136(i, end, ok, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
@@ -1333,7 +1337,7 @@ def emit_vtt_words.unpack_141(tup: P.Tup2<P.I64, Bool>, +seg_time: P.I64, +cue_e
     case 1n+_fuel_135 True{}:
       emit_vtt_words.if_139(U32.is_ne(P.List.get_u32(input, P.U64.to_u32(i)), {60 : U32}), i, end, ok, _fuel_135, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
 
-def emit_vtt_words(+input: List<&2, U32>, +a_in: P.U64, +b_in: P.U64, +cue_start: P.I64, +cue_end: P.I64, out: P.Buf, +count_in: P.U64, pool: P.Buf, +pool_len_in: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
+def emit_vtt_words(+input: List<&2, U32>, +a_in: P.U64, +b_in: P.U64, +cue_start: P.I64, +cue_end: P.I64, +out: List<&2, CaptionTok>, +count_in: P.U64, +pool: List<&2, U32>, +pool_len_in: P.U64) -> P.Tup3<P.U64, P.U64, Bool>:
   +end = emit_vtt_words.if_133(P.U64.is_lt(b_in, P.U64.from_u32(P.List.len_u32(U32, input))), b_in, input)
   +a = emit_vtt_words.if_134(P.U64.is_lt(a_in, end), a_in, end)
   +count = count_in
@@ -1344,10 +1348,10 @@ def emit_vtt_words(+input: List<&2, U32>, +a_in: P.U64, +b_in: P.U64, +cue_start
   +i = a
   emit_vtt_words.while_135(U32.to_nat(65536), (P.U64.is_lt(i, end) && ok), i, end, ok, input, seg_time, cue_end, seg_begin, out, count, pool, plen)
 
-def parse_vtt.while_exit_151(+pos: P.U64, +input: List<&2, U32>, +ok: Bool, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64) -> CapParseResult:
-  CapParseResult{count, pool_len, ok}
+def parse_vtt.while_exit_151(+pos: P.U64, +input: List<&2, U32>, +ok: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64) -> CapParseResult:
+  {CapParseResult{count, pool_len, ok} : CapParseResult}
 
-@unsafe def parse_vtt.unpack_158(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +input: List<&2, U32>, +_fuel_150: Nat, out: P.Buf, pool: P.Buf) -> CapParseResult:
+@unsafe def parse_vtt.unpack_158(tup: P.Tup3<P.U64, P.U64, Bool>, +count: P.U64, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +input: List<&2, U32>, +_fuel_150: Nat, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> CapParseResult:
   match tup:
     case P.Tup3{+nc, +np, +nok}:
       +count = nc
@@ -1355,18 +1359,18 @@ def parse_vtt.while_exit_151(+pos: P.U64, +input: List<&2, U32>, +ok: Bool, out:
       +ok = nok
       parse_vtt.while_150(_fuel_150, (P.U64.is_lt(pos, P.U64.from_u32(P.List.len_u32(U32, input))) && ok), pos, input, ok, out, count, pool, pool_len)
 
-def parse_vtt.unpack_157(tup: P.Tup2<P.U64, P.U64>, +input: List<&2, U32>, +t_start: P.I64, +t_end: P.I64, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +_fuel_150: Nat) -> CapParseResult:
+def parse_vtt.unpack_157(tup: P.Tup2<P.U64, P.U64>, +input: List<&2, U32>, +t_start: P.I64, +t_end: P.I64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +ok: Bool, +pos: P.U64, +_fuel_150: Nat) -> CapParseResult:
   match tup:
     case P.Tup2{+ta, +tb}:
       parse_vtt.unpack_158(emit_vtt_words(input, ta, tb, t_start, t_end, out, count, pool, pool_len), count, pool_len, ok, pos, input, _fuel_150, out, pool)
 
-def parse_vtt.unpack_156(tup: P.Tup2<P.U64, P.U64>, +pos: P.U64, +input: List<&2, U32>, +text_start: P.U64, +t_start: P.I64, +t_end: P.I64, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +ok: Bool, +_fuel_150: Nat) -> CapParseResult:
+def parse_vtt.unpack_156(tup: P.Tup2<P.U64, P.U64>, +pos: P.U64, +input: List<&2, U32>, +text_start: P.U64, +t_start: P.I64, +t_end: P.I64, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +ok: Bool, +_fuel_150: Nat) -> CapParseResult:
   match tup:
     case P.Tup2{+scan_end, +scan_next}:
       +pos = scan_next
       parse_vtt.unpack_157(trim_range(input, text_start, scan_end), input, t_start, t_end, out, count, pool, pool_len, ok, pos, _fuel_150)
 
-@unsafe def parse_vtt.if_155(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, +t_start: P.I64, +t_end: P.I64, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +ok: Bool, +_fuel_150: Nat) -> CapParseResult:
+@unsafe def parse_vtt.if_155(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, +_fuel_150: Nat, +ok: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +t_start: P.I64, +t_end: P.I64) -> CapParseResult:
   match cond:
     case True{}:
       +pos = advance_line(input, le)
@@ -1376,28 +1380,28 @@ def parse_vtt.unpack_156(tup: P.Tup2<P.U64, P.U64>, +pos: P.U64, +input: List<&2
       +text_start = pos
       parse_vtt.unpack_156(scan_text_lines(input, pos), pos, input, text_start, t_start, t_end, out, count, pool, pool_len, ok, _fuel_150)
 
-def parse_vtt.unpack_154(tup: P.Tup3<P.I64, P.I64, Bool>, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +ok: Bool, +_fuel_150: Nat) -> CapParseResult:
+def parse_vtt.unpack_154(tup: P.Tup3<P.I64, P.I64, Bool>, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, +_fuel_150: Nat, +ok: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64) -> CapParseResult:
   match tup:
     case P.Tup3{+t_start, +t_end, +t_ok}:
-      parse_vtt.if_155(Bool.not(t_ok), pos, input, le, t_start, t_end, out, count, pool, pool_len, ok, _fuel_150)
+      parse_vtt.if_155(Bool.not(t_ok), pos, input, le, _fuel_150, ok, out, count, pool, pool_len, t_start, t_end)
 
-@unsafe def parse_vtt.if_153(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +ok: Bool, +_fuel_150: Nat) -> CapParseResult:
+@unsafe def parse_vtt.if_153(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +le: P.U64, +_fuel_150: Nat, +ok: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64) -> CapParseResult:
   match cond:
     case True{}:
       +pos = skip_blanks(input, advance_line(input, le))
       parse_vtt.while_150(_fuel_150, (P.U64.is_lt(pos, P.U64.from_u32(P.List.len_u32(U32, input))) && ok), pos, input, ok, out, count, pool, pool_len)
     case False{}:
-      parse_vtt.unpack_154(parse_vtt_timing(input, pos, le), pos, input, le, out, count, pool, pool_len, ok, _fuel_150)
+      parse_vtt.unpack_154(parse_vtt_timing(input, pos, le), pos, input, le, _fuel_150, ok, out, count, pool, pool_len)
 
-def parse_vtt.if_152(cond: Bool, +input: List<&2, U32>, +pos: P.U64, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64, +ok: Bool, +_fuel_150: Nat) -> CapParseResult:
+def parse_vtt.if_152(cond: Bool, +pos: P.U64, +input: List<&2, U32>, +ok: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64, +_fuel_150: Nat) -> CapParseResult:
   match cond:
     case True{}:
       parse_vtt.while_exit_151(pos, input, ok, out, count, pool, pool_len)
     case False{}:
       +le = find_line_end(input, pos)
-      parse_vtt.if_153(is_vtt_comment(input, pos, le), pos, input, le, out, count, pool, pool_len, ok, _fuel_150)
+      parse_vtt.if_153(is_vtt_comment(input, pos, le), pos, input, le, _fuel_150, ok, out, count, pool, pool_len)
 
-@unsafe def parse_vtt.while_150(_fuel_150: Nat, _cond: Bool, +pos: P.U64, +input: List<&2, U32>, +ok: Bool, out: P.Buf, +count: P.U64, pool: P.Buf, +pool_len: P.U64) -> CapParseResult:
+@unsafe def parse_vtt.while_150(_fuel_150: Nat, _cond: Bool, +pos: P.U64, +input: List<&2, U32>, +ok: Bool, +out: List<&2, CaptionTok>, +count: P.U64, +pool: List<&2, U32>, +pool_len: P.U64) -> CapParseResult:
   match _fuel_150 _cond:
     case 0n _:
       parse_vtt.while_exit_151(pos, input, ok, out, count, pool, pool_len)
@@ -1405,38 +1409,39 @@ def parse_vtt.if_152(cond: Bool, +input: List<&2, U32>, +pos: P.U64, out: P.Buf,
       parse_vtt.while_exit_151(pos, input, ok, out, count, pool, pool_len)
     case 1n+_fuel_150 True{}:
       +pos = skip_blanks(input, pos)
-      parse_vtt.if_152(P.U64.is_ge(pos, P.U64.from_u32(P.List.len_u32(U32, input))), input, pos, out, count, pool, pool_len, ok, _fuel_150)
+      parse_vtt.if_152(P.U64.is_ge(pos, P.U64.from_u32(P.List.len_u32(U32, input))), pos, input, ok, out, count, pool, pool_len, _fuel_150)
 
-def parse_vtt(+input: List<&2, U32>, out: P.Buf, pool: P.Buf) -> CapParseResult:
+def parse_vtt(+input: List<&2, U32>, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> CapParseResult:
   +pos = skip_vtt_header(input, {P.U64{0, 0} : P.U64})
   +count = {P.U64{0, 0} : P.U64}
   +pool_len = {P.U64{0, 0} : P.U64}
   +ok = {True{} : Bool}
   parse_vtt.while_150(U32.to_nat(65536), (P.U64.is_lt(pos, P.U64.from_u32(P.List.len_u32(U32, input))) && ok), pos, input, ok, out, count, pool, pool_len)
 
-def tokens_from_word_table.while_exit_164(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_164(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_166(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_163: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_166(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_163: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_164(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_163(_fuel_163, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_165(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_163: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_165(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_163: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_164(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_166(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_163, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_166(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_163)
 
-@unsafe def tokens_from_word_table.while_163(_fuel_163: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_163(_fuel_163: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_163 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_164(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1445,31 +1450,32 @@ def tokens_from_word_table.if_165(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_163 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_165((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_163, word_offsets)
+      tokens_from_word_table.if_165((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_163)
 
-def tokens_from_word_table.while_exit_168(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_168(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_170(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_167: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_170(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_167: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_168(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_167(_fuel_167, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_169(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_167: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_169(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_167: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_168(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_170(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_167, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_170(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_167)
 
-@unsafe def tokens_from_word_table.while_167(_fuel_167: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_167(_fuel_167: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_167 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_168(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1478,12 +1484,12 @@ def tokens_from_word_table.if_169(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_167 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_169((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_167, word_offsets)
+      tokens_from_word_table.if_169((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_167)
 
-def tokens_from_word_table.if_162(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+def tokens_from_word_table.if_162(cond: Bool, +n: P.U64, +out: List<&2, CaptionTok>, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match cond:
     case True{}:
-      +n = P.U64{0, 0}
+      +n = P.U64.from_u32(P.List.len_u32(CaptionTok, out))
       +ok = {False{} : Bool}
       +plen = {P.U64{0, 0} : P.U64}
       +i = {P.U64{0, 0} : P.U64}
@@ -1493,29 +1499,30 @@ def tokens_from_word_table.if_162(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, 
       +i = {P.U64{0, 0} : P.U64}
       tokens_from_word_table.while_167(U32.to_nat(65536), P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.while_exit_173(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_173(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_175(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_172: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_175(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_172: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_173(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_172(_fuel_172, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_174(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_172: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_174(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_172: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_173(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_175(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_172, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_175(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_172)
 
-@unsafe def tokens_from_word_table.while_172(_fuel_172: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_172(_fuel_172: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_172 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_173(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1524,31 +1531,32 @@ def tokens_from_word_table.if_174(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_172 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_174((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_172, word_offsets)
+      tokens_from_word_table.if_174((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_172)
 
-def tokens_from_word_table.while_exit_177(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_177(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_179(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_176: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_179(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_176: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_177(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_176(_fuel_176, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_178(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_176: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_178(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_176: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_177(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_179(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_176, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_179(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_176)
 
-@unsafe def tokens_from_word_table.while_176(_fuel_176: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_176(_fuel_176: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_176 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_177(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1557,12 +1565,12 @@ def tokens_from_word_table.if_178(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_176 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_178((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_176, word_offsets)
+      tokens_from_word_table.if_178((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_176)
 
-def tokens_from_word_table.if_171(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+def tokens_from_word_table.if_171(cond: Bool, +n: P.U64, +out: List<&2, CaptionTok>, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match cond:
     case True{}:
-      +n = P.U64{0, 0}
+      +n = P.U64.from_u32(P.List.len_u32(CaptionTok, out))
       +ok = {False{} : Bool}
       +plen = {P.U64{0, 0} : P.U64}
       +i = {P.U64{0, 0} : P.U64}
@@ -1572,41 +1580,42 @@ def tokens_from_word_table.if_171(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, 
       +i = {P.U64{0, 0} : P.U64}
       tokens_from_word_table.while_176(U32.to_nat(65536), P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_161(cond: Bool, +full: P.U64, +word_offsets: List<&2, U32>, out: P.Buf, +words_bytes: List<&2, U32>, pool: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+def tokens_from_word_table.if_161(cond: Bool, +full: P.U64, +word_offsets: List<&2, U32>, +out: List<&2, CaptionTok>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match cond:
     case True{}:
       +full = P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, word_offsets)), {P.U64{0, 1} : P.U64})
       +ok = {True{} : Bool}
       +n = full
-      tokens_from_word_table.if_162(P.U64.is_lt(P.U64{0, 0}, n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
+      tokens_from_word_table.if_162(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(CaptionTok, out)), n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
     case False{}:
       +ok = {True{} : Bool}
       +n = full
-      tokens_from_word_table.if_171(P.U64.is_lt(P.U64{0, 0}, n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
+      tokens_from_word_table.if_171(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(CaptionTok, out)), n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
 
-def tokens_from_word_table.while_exit_183(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_183(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_185(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_182: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_185(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_182: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_183(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_182(_fuel_182, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_184(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_182: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_184(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_182: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_183(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_185(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_182, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_185(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_182)
 
-@unsafe def tokens_from_word_table.while_182(_fuel_182: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_182(_fuel_182: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_182 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_183(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1615,31 +1624,32 @@ def tokens_from_word_table.if_184(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_182 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_184((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_182, word_offsets)
+      tokens_from_word_table.if_184((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_182)
 
-def tokens_from_word_table.while_exit_187(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_187(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_189(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_186: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_189(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_186: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_187(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_186(_fuel_186, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_188(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_186: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_188(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_186: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_187(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_189(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_186, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_189(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_186)
 
-@unsafe def tokens_from_word_table.while_186(_fuel_186: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_186(_fuel_186: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_186 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_187(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1648,12 +1658,12 @@ def tokens_from_word_table.if_188(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_186 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_188((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_186, word_offsets)
+      tokens_from_word_table.if_188((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_186)
 
-def tokens_from_word_table.if_181(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+def tokens_from_word_table.if_181(cond: Bool, +n: P.U64, +out: List<&2, CaptionTok>, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match cond:
     case True{}:
-      +n = P.U64{0, 0}
+      +n = P.U64.from_u32(P.List.len_u32(CaptionTok, out))
       +ok = {False{} : Bool}
       +plen = {P.U64{0, 0} : P.U64}
       +i = {P.U64{0, 0} : P.U64}
@@ -1663,29 +1673,30 @@ def tokens_from_word_table.if_181(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, 
       +i = {P.U64{0, 0} : P.U64}
       tokens_from_word_table.while_186(U32.to_nat(65536), P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.while_exit_192(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_192(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_194(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_191: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_194(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_191: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_192(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_191(_fuel_191, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_193(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_191: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_193(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_191: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_192(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_194(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_191, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_194(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_191)
 
-@unsafe def tokens_from_word_table.while_191(_fuel_191: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_191(_fuel_191: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_191 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_192(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1694,31 +1705,32 @@ def tokens_from_word_table.if_193(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_191 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_193((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_191, word_offsets)
+      tokens_from_word_table.if_193((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_191)
 
-def tokens_from_word_table.while_exit_196(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
-  CapParseResult{i, plen, ok}
+def tokens_from_word_table.while_exit_196(+i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+  {CapParseResult{i, plen, ok} : CapParseResult}
 
-@unsafe def tokens_from_word_table.if_198(cond: Bool, +ok: Bool, +plen: P.U64, +pw: PoolWrite, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_195: Nat, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+@unsafe def tokens_from_word_table.if_198(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +pw: PoolWrite, +_fuel_195: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_196(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +plen = PoolWrite.get_new_len(pw)
+      +out = P.List.set_at(CaptionTok, out, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{P.List.get_i64(starts_ms, P.U64.to_u32(i)), P.List.get_i64(ends_ms, P.U64.to_u32(i)), PoolWrite.get_off(pw), PoolWrite.get_len(pw), P.I32.from_u32(65536)} : CaptionTok})
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       tokens_from_word_table.while_195(_fuel_195, P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_197(cond: Bool, +ok: Bool, +words_bytes: List<&2, U32>, +a: P.U64, +b: P.U64, pool: P.Buf, +plen: P.U64, out: P.Buf, +i: P.U64, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +n: P.U64, +_fuel_195: Nat, +word_offsets: List<&2, U32>) -> CapParseResult:
+def tokens_from_word_table.if_197(cond: Bool, +ok: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +a: P.U64, +b: P.U64, +_fuel_195: Nat) -> CapParseResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       tokens_from_word_table.while_exit_196(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
     case False{}:
       +pw = copy_range_to_pool(words_bytes, a, b, pool, plen, {False{} : Bool})
-      tokens_from_word_table.if_198(Bool.not(PoolWrite.get_ok(pw)), ok, plen, pw, out, i, starts_ms, ends_ms, n, _fuel_195, word_offsets, words_bytes, pool)
+      tokens_from_word_table.if_198(Bool.not(PoolWrite.get_ok(pw)), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, pw, _fuel_195)
 
-@unsafe def tokens_from_word_table.while_195(_fuel_195: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, pool: P.Buf, +plen: P.U64, out: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+@unsafe def tokens_from_word_table.while_195(_fuel_195: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +ok: Bool, +pool: List<&2, U32>, +plen: P.U64, +out: List<&2, CaptionTok>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match _fuel_195 _cond:
     case 0n _:
       tokens_from_word_table.while_exit_196(i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
@@ -1727,12 +1739,12 @@ def tokens_from_word_table.if_197(cond: Bool, +ok: Bool, +words_bytes: List<&2, 
     case 1n+_fuel_195 True{}:
       +a = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(i)))
       +b = P.U64.from_u32(P.List.get_u32(word_offsets, P.U64.to_u32(P.U64.add(i, {P.U64{0, 1} : P.U64}))))
-      tokens_from_word_table.if_197((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, words_bytes, a, b, pool, plen, out, i, starts_ms, ends_ms, n, _fuel_195, word_offsets)
+      tokens_from_word_table.if_197((P.U64.is_lt(b, a) || P.U64.is_gt(b, P.U64.from_u32(P.List.len_u32(U32, words_bytes)))), ok, i, n, word_offsets, words_bytes, pool, plen, out, starts_ms, ends_ms, a, b, _fuel_195)
 
-def tokens_from_word_table.if_190(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, pool: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+def tokens_from_word_table.if_190(cond: Bool, +n: P.U64, +out: List<&2, CaptionTok>, +ok: Bool, +word_offsets: List<&2, U32>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match cond:
     case True{}:
-      +n = P.U64{0, 0}
+      +n = P.U64.from_u32(P.List.len_u32(CaptionTok, out))
       +ok = {False{} : Bool}
       +plen = {P.U64{0, 0} : P.U64}
       +i = {P.U64{0, 0} : P.U64}
@@ -1742,19 +1754,19 @@ def tokens_from_word_table.if_190(cond: Bool, +n: P.U64, out: P.Buf, +ok: Bool, 
       +i = {P.U64{0, 0} : P.U64}
       tokens_from_word_table.while_195(U32.to_nat(65536), P.U64.is_lt(i, n), i, n, word_offsets, words_bytes, ok, pool, plen, out, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_180(cond: Bool, +full: P.U64, +word_offsets: List<&2, U32>, out: P.Buf, +words_bytes: List<&2, U32>, pool: P.Buf, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
+def tokens_from_word_table.if_180(cond: Bool, +full: P.U64, +word_offsets: List<&2, U32>, +out: List<&2, CaptionTok>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>) -> CapParseResult:
   match cond:
     case True{}:
       +full = P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, word_offsets)), {P.U64{0, 1} : P.U64})
       +ok = {True{} : Bool}
       +n = full
-      tokens_from_word_table.if_181(P.U64.is_lt(P.U64{0, 0}, n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
+      tokens_from_word_table.if_181(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(CaptionTok, out)), n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
     case False{}:
       +ok = {True{} : Bool}
       +n = full
-      tokens_from_word_table.if_190(P.U64.is_lt(P.U64{0, 0}, n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
+      tokens_from_word_table.if_190(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(CaptionTok, out)), n), n, out, ok, word_offsets, words_bytes, pool, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_160(cond: Bool, +full: P.U64, +ends_ms: List<&2, P.I64>, +word_offsets: List<&2, U32>, out: P.Buf, +words_bytes: List<&2, U32>, pool: P.Buf, +starts_ms: List<&2, P.I64>) -> CapParseResult:
+def tokens_from_word_table.if_160(cond: Bool, +full: P.U64, +ends_ms: List<&2, P.I64>, +word_offsets: List<&2, U32>, +out: List<&2, CaptionTok>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>, +starts_ms: List<&2, P.I64>) -> CapParseResult:
   match cond:
     case True{}:
       +full = P.U64.from_u32(P.List.len_u32(P.I64, ends_ms))
@@ -1762,31 +1774,32 @@ def tokens_from_word_table.if_160(cond: Bool, +full: P.U64, +ends_ms: List<&2, P
     case False{}:
       tokens_from_word_table.if_180(P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, word_offsets)), {P.U64{0, 1} : P.U64}), full), full, word_offsets, out, words_bytes, pool, starts_ms, ends_ms)
 
-def tokens_from_word_table.if_159(cond: Bool, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +word_offsets: List<&2, U32>, out: P.Buf, +words_bytes: List<&2, U32>, pool: P.Buf) -> CapParseResult:
+def tokens_from_word_table.if_159(cond: Bool, +starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +word_offsets: List<&2, U32>, +out: List<&2, CaptionTok>, +words_bytes: List<&2, U32>, +pool: List<&2, U32>) -> CapParseResult:
   match cond:
     case True{}:
-      CapParseResult{{P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {True{} : Bool}}
+      {CapParseResult{{P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {True{} : Bool}} : CapParseResult}
     case False{}:
       +full = P.U64.from_u32(P.List.len_u32(P.I64, starts_ms))
       tokens_from_word_table.if_160(P.U64.is_lt(P.U64.from_u32(P.List.len_u32(P.I64, ends_ms)), full), full, ends_ms, word_offsets, out, words_bytes, pool, starts_ms)
 
-def tokens_from_word_table(+starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +words_bytes: List<&2, U32>, +word_offsets: List<&2, U32>, out: P.Buf, pool: P.Buf) -> CapParseResult:
+def tokens_from_word_table(+starts_ms: List<&2, P.I64>, +ends_ms: List<&2, P.I64>, +words_bytes: List<&2, U32>, +word_offsets: List<&2, U32>, +out: List<&2, CaptionTok>, +pool: List<&2, U32>) -> CapParseResult:
   tokens_from_word_table.if_159((P.U64.is_eq(P.U64.from_u32(P.List.len_u32(U32, word_offsets)), {P.U64{0, 0} : P.U64}) || P.U64.is_eq(P.U64.from_u32(P.List.len_u32(P.I64, starts_ms)), {P.U64{0, 0} : P.U64})), starts_ms, ends_ms, word_offsets, out, words_bytes, pool)
 
-def write_byte.if_199(cond: Bool, out: P.Buf, +pos: P.U64, +b: U32) -> P.U64:
+def write_byte.if_199(cond: Bool, +out: List<&2, U32>, +pos: P.U64, +b: U32) -> P.U64:
   match cond:
     case True{}:
+      +out = P.List.set_at(U32, out, U32.to_nat(P.U64.to_u32(pos)), b)
       P.U64.add(pos, {P.U64{0, 1} : P.U64})
     case False{}:
       pos
 
-def write_byte(out: P.Buf, +pos: P.U64, +b: U32) -> P.U64:
-  write_byte.if_199(P.U64.is_lt(pos, P.U64{0, 0}), out, pos, b)
+def write_byte(+out: List<&2, U32>, +pos: P.U64, +b: U32) -> P.U64:
+  write_byte.if_199(P.U64.is_lt(pos, P.U64.from_u32(P.List.len_u32(U32, out))), out, pos, b)
 
-def write_bytes.while_exit_201(+i: U32, +bytes: List<&2, U32>, +pos: P.U64, out: P.Buf) -> P.U64:
+def write_bytes.while_exit_201(+i: U32, +bytes: List<&2, U32>, +pos: P.U64, +out: List<&2, U32>) -> P.U64:
   pos
 
-def write_bytes.while_200(_fuel_200: Nat, _cond: Bool, +i: U32, +bytes: List<&2, U32>, +pos: P.U64, out: P.Buf) -> P.U64:
+def write_bytes.while_200(_fuel_200: Nat, _cond: Bool, +i: U32, +bytes: List<&2, U32>, +pos: P.U64, +out: List<&2, U32>) -> P.U64:
   match _fuel_200 _cond:
     case 0n _:
       write_bytes.while_exit_201(i, bytes, pos, out)
@@ -1795,17 +1808,17 @@ def write_bytes.while_200(_fuel_200: Nat, _cond: Bool, +i: U32, +bytes: List<&2,
     case 1n+_fuel_200 True{}:
       +pos = write_byte(out, pos, P.List.get_u32(bytes, i))
       +i = (i + {1 : U32} : U32)
-      write_bytes.while_200(_fuel_200, U32.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, bytes))), i, bytes, pos, out)
+      write_bytes.while_200(_fuel_200, U32.is_lt(i, P.U64.to_u32(P.U64.from_u32(P.List.len_u32(U32, bytes)))), i, bytes, pos, out)
 
-def write_bytes(out: P.Buf, +pos_in: P.U64, +bytes: List<&2, U32>) -> P.U64:
+def write_bytes(+out: List<&2, U32>, +pos_in: P.U64, +bytes: List<&2, U32>) -> P.U64:
   +pos = pos_in
   +i = {0 : U32}
-  write_bytes.while_200(U32.to_nat(65536), U32.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, bytes))), i, bytes, pos, out)
+  write_bytes.while_200(U32.to_nat(65536), U32.is_lt(i, P.U64.to_u32(P.U64.from_u32(P.List.len_u32(U32, bytes)))), i, bytes, pos, out)
 
-def write_u64_dec.while_exit_206(+k: P.U64, +pos: P.U64, out: P.Buf, +buf: List<&2, U32>) -> P.U64:
+def write_u64_dec.while_exit_206(+k: P.U64, +pos: P.U64, +out: List<&2, U32>, +buf: List<&2, U32>) -> P.U64:
   pos
 
-def write_u64_dec.while_205(_fuel_205: Nat, _cond: Bool, +k: P.U64, +pos: P.U64, out: P.Buf, +buf: List<&2, U32>) -> P.U64:
+def write_u64_dec.while_205(_fuel_205: Nat, _cond: Bool, +k: P.U64, +pos: P.U64, +out: List<&2, U32>, +buf: List<&2, U32>) -> P.U64:
   match _fuel_205 _cond:
     case 0n _:
       write_u64_dec.while_exit_206(k, pos, out, buf)
@@ -1816,21 +1829,22 @@ def write_u64_dec.while_205(_fuel_205: Nat, _cond: Bool, +k: P.U64, +pos: P.U64,
       +pos = write_byte(out, pos, P.List.get_u32(buf, P.U64.to_u32(k)))
       write_u64_dec.while_205(_fuel_205, P.U64.is_gt(k, {P.U64{0, 0} : P.U64}), k, pos, out, buf)
 
-def write_u64_dec.while_exit_204(+v: P.U64, +k: P.U64, +buf: List<&2, U32>, +pos: P.U64, out: P.Buf) -> P.U64:
+def write_u64_dec.while_exit_204(+v: P.U64, +k: P.U64, +buf: List<&2, U32>, +pos: P.U64, +out: List<&2, U32>) -> P.U64:
   write_u64_dec.while_205(U32.to_nat(65536), P.U64.is_gt(k, {P.U64{0, 0} : P.U64}), k, pos, out, buf)
 
-def write_u64_dec.while_203(_fuel_203: Nat, _cond: Bool, +v: P.U64, +k: P.U64, +buf: List<&2, U32>, +pos: P.U64, out: P.Buf) -> P.U64:
+def write_u64_dec.while_203(_fuel_203: Nat, _cond: Bool, +v: P.U64, +k: P.U64, +buf: List<&2, U32>, +pos: P.U64, +out: List<&2, U32>) -> P.U64:
   match _fuel_203 _cond:
     case 0n _:
       write_u64_dec.while_exit_204(v, k, buf, pos, out)
     case 1n+_ False{}:
       write_u64_dec.while_exit_204(v, k, buf, pos, out)
     case 1n+_fuel_203 True{}:
+      +buf = P.List.set_at(U32, buf, U32.to_nat(P.U64.to_u32(k)), ({48 : U32} + P.U64.to_u32(P.U64.mod(v, {P.U64{0, 10} : P.U64})) : U32))
       +v = P.U64.div(v, {P.U64{0, 10} : P.U64})
       +k = P.U64.add(k, {P.U64{0, 1} : P.U64})
       write_u64_dec.while_203(_fuel_203, (P.U64.is_gt(v, {P.U64{0, 0} : P.U64}) && P.U64.is_lt(k, {P.U64{0, 20} : P.U64})), v, k, buf, pos, out)
 
-def write_u64_dec.if_202(cond: Bool, out: P.Buf, +pos: P.U64, +v_in: P.U64) -> P.U64:
+def write_u64_dec.if_202(cond: Bool, +out: List<&2, U32>, +pos: P.U64, +v_in: P.U64) -> P.U64:
   match cond:
     case True{}:
       write_byte(out, pos, {48 : U32})
@@ -1840,16 +1854,16 @@ def write_u64_dec.if_202(cond: Bool, out: P.Buf, +pos: P.U64, +v_in: P.U64) -> P
       +k = {P.U64{0, 0} : P.U64}
       write_u64_dec.while_203(U32.to_nat(65536), (P.U64.is_gt(v, {P.U64{0, 0} : P.U64}) && P.U64.is_lt(k, {P.U64{0, 20} : P.U64})), v, k, buf, pos, out)
 
-def write_u64_dec(out: P.Buf, +pos_in: P.U64, +v_in: P.U64) -> P.U64:
+def write_u64_dec(+out: List<&2, U32>, +pos_in: P.U64, +v_in: P.U64) -> P.U64:
   +pos = pos_in
   write_u64_dec.if_202(P.U64.is_eq(v_in, {P.U64{0, 0} : P.U64}), out, pos, v_in)
 
-def write_pad2(out: P.Buf, +pos_in: P.U64, +v: P.U64) -> P.U64:
+def write_pad2(+out: List<&2, U32>, +pos_in: P.U64, +v: P.U64) -> P.U64:
   +pos = write_byte(out, pos_in, ({48 : U32} + P.U64.to_u32(P.U64.mod(P.U64.div(v, {P.U64{0, 10} : P.U64}), {P.U64{0, 10} : P.U64})) : U32))
   +pos = write_byte(out, pos, ({48 : U32} + P.U64.to_u32(P.U64.mod(v, {P.U64{0, 10} : P.U64})) : U32))
   pos
 
-def write_pad3(out: P.Buf, +pos_in: P.U64, +v: P.U64) -> P.U64:
+def write_pad3(+out: List<&2, U32>, +pos_in: P.U64, +v: P.U64) -> P.U64:
   +pos = write_byte(out, pos_in, ({48 : U32} + P.U64.to_u32(P.U64.mod(P.U64.div(v, {P.U64{0, 100} : P.U64}), {P.U64{0, 10} : P.U64})) : U32))
   +pos = write_pad2(out, pos, P.U64.mod(v, {P.U64{0, 100} : P.U64}))
   pos
@@ -1861,7 +1875,7 @@ def write_time_srt.if_207(cond: Bool, +ms_in: P.I64) -> P.U64:
     case False{}:
       P.I64.to_u64(ms_in)
 
-def write_time_srt.if_208(cond: Bool, +pos: P.U64, out: P.Buf, +hours: P.U64, +mins: P.U64, +secs: P.U64, +millis: P.U64) -> P.U64:
+def write_time_srt.if_208(cond: Bool, +pos: P.U64, +out: List<&2, U32>, +hours: P.U64, +mins: P.U64, +secs: P.U64, +millis: P.U64) -> P.U64:
   match cond:
     case True{}:
       +pos = write_u64_dec(out, pos, hours)
@@ -1882,7 +1896,7 @@ def write_time_srt.if_208(cond: Bool, +pos: P.U64, out: P.Buf, +hours: P.U64, +m
       +pos = write_pad3(out, pos, millis)
       pos
 
-def write_time_srt(out: P.Buf, +pos_in: P.U64, +ms_in: P.I64) -> P.U64:
+def write_time_srt(+out: List<&2, U32>, +pos_in: P.U64, +ms_in: P.I64) -> P.U64:
   +pos = pos_in
   +ms = write_time_srt.if_207(P.I64.is_lt(ms_in, {P.I64{0, 0} : P.I64}), ms_in)
   +hours = P.U64.div(ms, {P.U64{0, 3600000} : P.U64})
@@ -1891,16 +1905,16 @@ def write_time_srt(out: P.Buf, +pos_in: P.U64, +ms_in: P.I64) -> P.U64:
   +millis = P.U64.mod(ms, {P.U64{0, 1000} : P.U64})
   write_time_srt.if_208(P.U64.is_ge(hours, {P.U64{0, 100} : P.U64}), pos, out, hours, mins, secs, millis)
 
-def serialize_srt.while_exit_210(+i: P.U64, +tokens: List<&2, CaptionTok>, +pos: P.U64, out: P.Buf, +pool: List<&2, U32>) -> P.U64:
+def serialize_srt.while_exit_210(+i: P.U64, +tokens: List<&2, CaptionTok>, +pos: P.U64, +out: List<&2, U32>, +pool: List<&2, U32>) -> P.U64:
   pos
 
-@unsafe def serialize_srt.while_exit_213(+k: P.U64, +slen: P.U64, +pos: P.U64, out: P.Buf, +pool: List<&2, U32>, +off: P.U64, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_209: Nat) -> P.U64:
+@unsafe def serialize_srt.while_exit_213(+k: P.U64, +slen: P.U64, +pos: P.U64, +out: List<&2, U32>, +pool: List<&2, U32>, +off: P.U64, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_209: Nat) -> P.U64:
   +pos = write_byte(out, pos, {10 : U32})
   +pos = write_byte(out, pos, {10 : U32})
   +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
   serialize_srt.while_209(_fuel_209, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, pos, out, pool)
 
-def serialize_srt.while_212(_fuel_212: Nat, _cond: Bool, +k: P.U64, +slen: P.U64, +pos: P.U64, out: P.Buf, +pool: List<&2, U32>, +off: P.U64, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_209: Nat) -> P.U64:
+def serialize_srt.while_212(_fuel_212: Nat, _cond: Bool, +k: P.U64, +slen: P.U64, +pos: P.U64, +out: List<&2, U32>, +pool: List<&2, U32>, +off: P.U64, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_209: Nat) -> P.U64:
   match _fuel_212 _cond:
     case 0n _:
       serialize_srt.while_exit_213(k, slen, pos, out, pool, off, i, tokens, _fuel_209)
@@ -1911,7 +1925,7 @@ def serialize_srt.while_212(_fuel_212: Nat, _cond: Bool, +k: P.U64, +slen: P.U64
       +k = P.U64.add(k, {P.U64{0, 1} : P.U64})
       serialize_srt.while_212(_fuel_212, P.U64.is_lt(k, slen), k, slen, pos, out, pool, off, i, tokens, _fuel_209)
 
-@unsafe def serialize_srt.if_211(cond: Bool, +slen: P.U64, +pos: P.U64, out: P.Buf, +pool: List<&2, U32>, +off: P.U64, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_209: Nat) -> P.U64:
+@unsafe def serialize_srt.if_211(cond: Bool, +slen: P.U64, +pos: P.U64, +out: List<&2, U32>, +pool: List<&2, U32>, +off: P.U64, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_209: Nat) -> P.U64:
   match cond:
     case True{}:
       +k = {P.U64{0, 0} : P.U64}
@@ -1922,96 +1936,96 @@ def serialize_srt.while_212(_fuel_212: Nat, _cond: Bool, +k: P.U64, +slen: P.U64
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       serialize_srt.while_209(_fuel_209, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, pos, out, pool)
 
-@unsafe def serialize_srt.while_209(_fuel_209: Nat, _cond: Bool, +i: P.U64, +tokens: List<&2, CaptionTok>, +pos: P.U64, out: P.Buf, +pool: List<&2, U32>) -> P.U64:
+@unsafe def serialize_srt.while_209(_fuel_209: Nat, _cond: Bool, +i: P.U64, +tokens: List<&2, CaptionTok>, +pos: P.U64, +out: List<&2, U32>, +pool: List<&2, U32>) -> P.U64:
   match _fuel_209 _cond:
     case 0n _:
       serialize_srt.while_exit_210(i, tokens, pos, out, pool)
     case 1n+_ False{}:
       serialize_srt.while_exit_210(i, tokens, pos, out, pool)
     case 1n+_fuel_209 True{}:
-      +tok = 0
+      +tok = P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok})
       +pos = write_u64_dec(out, pos, P.U64.add(i, {P.U64{0, 1} : P.U64}))
       +pos = write_byte(out, pos, {10 : U32})
-      +pos = write_time_srt(out, pos, U32.get_start_ms(tok))
-      +pos = write_bytes(out, pos, 0)
-      +pos = write_time_srt(out, pos, U32.get_end_ms(tok))
+      +pos = write_time_srt(out, pos, CaptionTok.get_start_ms(tok))
+      +pos = write_bytes(out, pos, {Nil{} : List<&2, U32>})
+      +pos = write_time_srt(out, pos, CaptionTok.get_end_ms(tok))
       +pos = write_byte(out, pos, {10 : U32})
-      +off = P.U64.from_u32(U32.get_str_off(tok))
-      +slen = P.U64.from_u32(U32.get_str_len(tok))
+      +off = P.U64.from_u32(CaptionTok.get_str_off(tok))
+      +slen = P.U64.from_u32(CaptionTok.get_str_len(tok))
       serialize_srt.if_211((P.U64.is_lt(off, P.U64.from_u32(P.List.len_u32(U32, pool))) && P.U64.is_le(slen, P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, pool)), off))), slen, pos, out, pool, off, i, tokens, _fuel_209)
 
-def serialize_srt(+tokens: List<&2, CaptionTok>, +pool: List<&2, U32>, out: P.Buf) -> P.U64:
+def serialize_srt(+tokens: List<&2, CaptionTok>, +pool: List<&2, U32>, +out: List<&2, U32>) -> P.U64:
   +pos = {P.U64{0, 0} : P.U64}
   +i = {P.U64{0, 0} : P.U64}
   serialize_srt.while_209(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, pos, out, pool)
 
-def tiktok_page_end_index.while_exit_215(+j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +pend: U32, +combine: P.I64, +pstart: U32) -> P.U64:
+def tiktok_page_end_index.while_exit_215(+j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +pend: P.I64, +combine: P.I64, +pstart: P.I64) -> P.U64:
   j
 
-@unsafe def tiktok_page_end_index.if_218(cond: Bool, +pend: U32, +tk: U32, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +_fuel_214: Nat, +combine: P.I64, +pstart: U32) -> P.U64:
+@unsafe def tiktok_page_end_index.if_218(cond: Bool, +pend: P.I64, +tk: CaptionTok, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +_fuel_214: Nat, +combine: P.I64, +pstart: P.I64) -> P.U64:
   match cond:
     case True{}:
-      +pend = U32.get_end_ms(tk)
+      +pend = CaptionTok.get_end_ms(tk)
       +j = P.U64.add(j, {P.U64{0, 1} : P.U64})
       tiktok_page_end_index.while_214(_fuel_214, (P.U64.is_lt(j, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))) && P.U64.is_lt(P.U64.sub(j, start), {P.U64{0, 8} : P.U64})), j, tokens, start, pend, combine, pstart)
     case False{}:
       +j = P.U64.add(j, {P.U64{0, 1} : P.U64})
       tiktok_page_end_index.while_214(_fuel_214, (P.U64.is_lt(j, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))) && P.U64.is_lt(P.U64.sub(j, start), {P.U64{0, 8} : P.U64})), j, tokens, start, pend, combine, pstart)
 
-def tiktok_page_end_index.if_217(cond: Bool, +tk: U32, +pend: U32, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +_fuel_214: Nat, +combine: P.I64, +pstart: U32) -> P.U64:
+def tiktok_page_end_index.if_217(cond: Bool, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +pend: P.I64, +combine: P.I64, +pstart: P.I64, +tk: CaptionTok, +_fuel_214: Nat) -> P.U64:
   match cond:
     case True{}:
       tiktok_page_end_index.while_exit_215(j, tokens, start, pend, combine, pstart)
     case False{}:
-      tiktok_page_end_index.if_218(U32.is_gt(U32.get_end_ms(tk), pend), pend, tk, j, tokens, start, _fuel_214, combine, pstart)
+      tiktok_page_end_index.if_218(P.I64.is_gt(CaptionTok.get_end_ms(tk), pend), pend, tk, j, tokens, start, _fuel_214, combine, pstart)
 
-def tiktok_page_end_index.if_216(cond: Bool, +tk: U32, +pstart: U32, +combine: P.I64, +pend: U32, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +_fuel_214: Nat) -> P.U64:
+def tiktok_page_end_index.if_216(cond: Bool, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +pend: P.I64, +combine: P.I64, +pstart: P.I64, +tk: CaptionTok, +_fuel_214: Nat) -> P.U64:
   match cond:
     case True{}:
       tiktok_page_end_index.while_exit_215(j, tokens, start, pend, combine, pstart)
     case False{}:
-      tiktok_page_end_index.if_217(U32.is_gt((U32.get_end_ms(tk) - pstart : U32), combine), tk, pend, j, tokens, start, _fuel_214, combine, pstart)
+      tiktok_page_end_index.if_217(P.I64.is_gt(P.I64.sub(CaptionTok.get_end_ms(tk), pstart), combine), j, tokens, start, pend, combine, pstart, tk, _fuel_214)
 
-@unsafe def tiktok_page_end_index.while_214(_fuel_214: Nat, _cond: Bool, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +pend: U32, +combine: P.I64, +pstart: U32) -> P.U64:
+@unsafe def tiktok_page_end_index.while_214(_fuel_214: Nat, _cond: Bool, +j: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +pend: P.I64, +combine: P.I64, +pstart: P.I64) -> P.U64:
   match _fuel_214 _cond:
     case 0n _:
       tiktok_page_end_index.while_exit_215(j, tokens, start, pend, combine, pstart)
     case 1n+_ False{}:
       tiktok_page_end_index.while_exit_215(j, tokens, start, pend, combine, pstart)
     case 1n+_fuel_214 True{}:
-      +tk = 0
-      tiktok_page_end_index.if_216(U32.is_gt((U32.get_start_ms(tk) - pend : U32), combine), tk, pstart, combine, pend, j, tokens, start, _fuel_214)
+      +tk = P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(j)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok})
+      tiktok_page_end_index.if_216(P.I64.is_gt(P.I64.sub(CaptionTok.get_start_ms(tk), pend), combine), j, tokens, start, pend, combine, pstart, tk, _fuel_214)
 
 def tiktok_page_end_index(+tokens: List<&2, CaptionTok>, +start: P.U64, +combine: P.I64) -> P.U64:
-  +pstart = U32.get_start_ms(0)
-  +pend = U32.get_end_ms(0)
+  +pstart = CaptionTok.get_start_ms(P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(start)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok}))
+  +pend = CaptionTok.get_end_ms(P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(start)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok}))
   +j = P.U64.add(start, {P.U64{0, 1} : P.U64})
   tiktok_page_end_index.while_214(U32.to_nat(65536), (P.U64.is_lt(j, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))) && P.U64.is_lt(P.U64.sub(j, start), {P.U64{0, 8} : P.U64})), j, tokens, start, pend, combine, pstart)
 
-def page_max_end_ms.while_exit_220(+i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +mx: U32) -> P.I64:
+def page_max_end_ms.while_exit_220(+i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +mx: P.I64) -> P.I64:
   mx
 
-@unsafe def page_max_end_ms.if_221(cond: Bool, +mx: U32, +tokens: List<&2, CaptionTok>, +i: P.U64, +end: P.U64, +_fuel_219: Nat) -> P.I64:
+@unsafe def page_max_end_ms.if_221(cond: Bool, +mx: P.I64, +tokens: List<&2, CaptionTok>, +i: P.U64, +end: P.U64, +_fuel_219: Nat) -> P.I64:
   match cond:
     case True{}:
-      +mx = U32.get_end_ms(0)
+      +mx = CaptionTok.get_end_ms(P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok}))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       page_max_end_ms.while_219(_fuel_219, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, mx)
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       page_max_end_ms.while_219(_fuel_219, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, mx)
 
-@unsafe def page_max_end_ms.while_219(_fuel_219: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +mx: U32) -> P.I64:
+@unsafe def page_max_end_ms.while_219(_fuel_219: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +mx: P.I64) -> P.I64:
   match _fuel_219 _cond:
     case 0n _:
       page_max_end_ms.while_exit_220(i, end, tokens, mx)
     case 1n+_ False{}:
       page_max_end_ms.while_exit_220(i, end, tokens, mx)
     case 1n+_fuel_219 True{}:
-      page_max_end_ms.if_221(U32.is_gt(U32.get_end_ms(0), mx), mx, tokens, i, end, _fuel_219)
+      page_max_end_ms.if_221(P.I64.is_gt(CaptionTok.get_end_ms(P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok})), mx), mx, tokens, i, end, _fuel_219)
 
 def page_max_end_ms(+tokens: List<&2, CaptionTok>, +start: P.U64, +end: P.U64) -> P.I64:
-  +mx = U32.get_end_ms(0)
+  +mx = CaptionTok.get_end_ms(P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(start)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok}))
   +i = P.U64.add(start, {P.U64{0, 1} : P.U64})
   page_max_end_ms.while_219(U32.to_nat(65536), (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, mx)
 
@@ -2022,193 +2036,201 @@ def create_tiktok_pages.if_222(cond: Bool, +combine_within_ms: P.I64) -> P.I64:
     case False{}:
       combine_within_ms
 
-def create_tiktok_pages.while_exit_225(+i: P.U64, +tokens: List<&2, CaptionTok>, +pages: P.U64, out_pages: P.Buf, +ok: Bool, +combine: P.I64) -> TikTokPageResult:
-  TikTokPageResult{pages, ok}
+def create_tiktok_pages.while_exit_225(+i: P.U64, +tokens: List<&2, CaptionTok>, +pages: P.U64, +out_pages: List<&2, TikTokPage>, +ok: Bool, +combine: P.I64) -> TikTokPageResult:
+  {TikTokPageResult{pages, ok} : TikTokPageResult}
 
-@unsafe def create_tiktok_pages.if_226(cond: Bool, +ok: Bool, +tokens: List<&2, CaptionTok>, +i: P.U64, +combine: P.I64, out_pages: P.Buf, +pages: P.U64, +_fuel_224: Nat) -> TikTokPageResult:
+def create_tiktok_pages.if_227(cond: Bool, +pstart: P.I64, +pend: P.I64) -> P.I64:
+  match cond:
+    case True{}:
+      pstart
+    case False{}:
+      pend
+
+@unsafe def create_tiktok_pages.if_226(cond: Bool, +ok: Bool, +i: P.U64, +tokens: List<&2, CaptionTok>, +pages: P.U64, +out_pages: List<&2, TikTokPage>, +combine: P.I64, +_fuel_224: Nat) -> TikTokPageResult:
   match cond:
     case True{}:
       +ok = {False{} : Bool}
       create_tiktok_pages.while_exit_225(i, tokens, pages, out_pages, ok, combine)
     case False{}:
       +j = tiktok_page_end_index(tokens, i, combine)
-      +pstart = U32.get_start_ms(0)
+      +pstart = CaptionTok.get_start_ms(P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok}))
       +pend = page_max_end_ms(tokens, i, j)
+      +out_pages = P.List.set_at(TikTokPage, out_pages, U32.to_nat(P.U64.to_u32(pages)), {TikTokPage{pstart, create_tiktok_pages.if_227(P.I64.is_lt(pend, pstart), pstart, pend), P.U64.to_u32(i), P.U64.to_u32(P.U64.sub(j, i))} : TikTokPage})
       +pages = P.U64.add(pages, {P.U64{0, 1} : P.U64})
       +i = j
       create_tiktok_pages.while_224(_fuel_224, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, pages, out_pages, ok, combine)
 
-@unsafe def create_tiktok_pages.while_224(_fuel_224: Nat, _cond: Bool, +i: P.U64, +tokens: List<&2, CaptionTok>, +pages: P.U64, out_pages: P.Buf, +ok: Bool, +combine: P.I64) -> TikTokPageResult:
+@unsafe def create_tiktok_pages.while_224(_fuel_224: Nat, _cond: Bool, +i: P.U64, +tokens: List<&2, CaptionTok>, +pages: P.U64, +out_pages: List<&2, TikTokPage>, +ok: Bool, +combine: P.I64) -> TikTokPageResult:
   match _fuel_224 _cond:
     case 0n _:
       create_tiktok_pages.while_exit_225(i, tokens, pages, out_pages, ok, combine)
     case 1n+_ False{}:
       create_tiktok_pages.while_exit_225(i, tokens, pages, out_pages, ok, combine)
     case 1n+_fuel_224 True{}:
-      create_tiktok_pages.if_226(P.U64.is_ge(pages, P.U64{0, 0}), ok, tokens, i, combine, out_pages, pages, _fuel_224)
+      create_tiktok_pages.if_226(P.U64.is_ge(pages, P.U64.from_u32(P.List.len_u32(TikTokPage, out_pages))), ok, i, tokens, pages, out_pages, combine, _fuel_224)
 
-def create_tiktok_pages.if_223(cond: Bool, +tokens: List<&2, CaptionTok>, out_pages: P.Buf, +combine: P.I64) -> TikTokPageResult:
+def create_tiktok_pages.if_223(cond: Bool, +tokens: List<&2, CaptionTok>, +out_pages: List<&2, TikTokPage>, +combine: P.I64) -> TikTokPageResult:
   match cond:
     case True{}:
-      TikTokPageResult{{P.U64{0, 0} : P.U64}, {True{} : Bool}}
+      {TikTokPageResult{{P.U64{0, 0} : P.U64}, {True{} : Bool}} : TikTokPageResult}
     case False{}:
       +i = {P.U64{0, 0} : P.U64}
       +pages = {P.U64{0, 0} : P.U64}
       +ok = {True{} : Bool}
       create_tiktok_pages.while_224(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, pages, out_pages, ok, combine)
 
-def create_tiktok_pages(+tokens: List<&2, CaptionTok>, +_pool: List<&2, U32>, out_pages: P.Buf, _pool_page: P.Buf, +combine_within_ms: P.I64) -> TikTokPageResult:
+def create_tiktok_pages(+tokens: List<&2, CaptionTok>, +_pool: List<&2, U32>, +out_pages: List<&2, TikTokPage>, +_pool_page: List<&2, U32>, +combine_within_ms: P.I64) -> TikTokPageResult:
   +combine = create_tiktok_pages.if_222(P.I64.is_lt(combine_within_ms, {P.I64{0, 0} : P.I64}), combine_within_ms)
   create_tiktok_pages.if_223(P.U64.is_eq(P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)), {P.U64{0, 0} : P.U64}), tokens, out_pages, combine)
 
-def active_page.while_exit_228(+i: P.U64, +pages: List<&2, TikTokPage>, +t_ms: P.I64) -> Maybe<&2, P.U64>:
-  None{}
+def active_page.while_exit_229(+i: P.U64, +pages: List<&2, TikTokPage>, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+  {None{} : Maybe<&2, P.U64>}
 
-@unsafe def active_page.if_229(cond: Bool, +i: P.U64, +pages: List<&2, TikTokPage>, +_fuel_227: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+@unsafe def active_page.if_230(cond: Bool, +i: P.U64, +pages: List<&2, TikTokPage>, +_fuel_228: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      Some{i}
+      {Some{i} : Maybe<&2, P.U64>}
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_page.while_227(_fuel_227, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(TikTokPage, pages))), i, pages, t_ms)
+      active_page.while_228(_fuel_228, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(TikTokPage, pages))), i, pages, t_ms)
 
-@unsafe def active_page.while_227(_fuel_227: Nat, _cond: Bool, +i: P.U64, +pages: List<&2, TikTokPage>, +t_ms: P.I64) -> Maybe<&2, P.U64>:
-  match _fuel_227 _cond:
+@unsafe def active_page.while_228(_fuel_228: Nat, _cond: Bool, +i: P.U64, +pages: List<&2, TikTokPage>, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+  match _fuel_228 _cond:
     case 0n _:
-      active_page.while_exit_228(i, pages, t_ms)
+      active_page.while_exit_229(i, pages, t_ms)
     case 1n+_ False{}:
-      active_page.while_exit_228(i, pages, t_ms)
-    case 1n+_fuel_227 True{}:
-      +p = 0
-      active_page.if_229((P.I64.is_ge(t_ms, U32.get_start_ms(p)) && P.I64.is_lt(t_ms, U32.get_end_ms(p))), i, pages, _fuel_227, t_ms)
+      active_page.while_exit_229(i, pages, t_ms)
+    case 1n+_fuel_228 True{}:
+      +p = P.List.get_or(TikTokPage, pages, U32.to_nat(P.U64.to_u32(i)), {TikTokPage{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}} : TikTokPage})
+      active_page.if_230((P.I64.is_ge(t_ms, TikTokPage.get_start_ms(p)) && P.I64.is_lt(t_ms, TikTokPage.get_end_ms(p))), i, pages, _fuel_228, t_ms)
 
 def active_page(+pages: List<&2, TikTokPage>, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   +i = {P.U64{0, 0} : P.U64}
-  active_page.while_227(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(TikTokPage, pages))), i, pages, t_ms)
+  active_page.while_228(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(TikTokPage, pages))), i, pages, t_ms)
 
-def active_token_in_page.while_exit_232(+i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
+def active_token_in_page.while_exit_233(+i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
   best
 
-@unsafe def active_token_in_page.if_234(cond: Bool, +best: Maybe<&2, P.U64>, +i: P.U64, +best_start: P.I64, +tk: U32, +found: Bool, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_231: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+@unsafe def active_token_in_page.if_235(cond: Bool, +best: Maybe<&2, P.U64>, +i: P.U64, +best_start: P.I64, +tk: CaptionTok, +found: Bool, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_232: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      +best = Some{i}
-      +best_start = U32.get_start_ms(tk)
+      +best = {Some{i} : Maybe<&2, P.U64>}
+      +best_start = CaptionTok.get_start_ms(tk)
       +found = {True{} : Bool}
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token_in_page.while_231(_fuel_231, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_232(_fuel_232, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token_in_page.while_231(_fuel_231, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_232(_fuel_232, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
 
-@unsafe def active_token_in_page.if_233(cond: Bool, +found: Bool, +tk: U32, +best_start: P.I64, +best: Maybe<&2, P.U64>, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_231: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+@unsafe def active_token_in_page.if_234(cond: Bool, +found: Bool, +tk: CaptionTok, +best_start: P.I64, +best: Maybe<&2, P.U64>, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_232: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      active_token_in_page.if_234((Bool.not(found) || U32.is_ge(U32.get_start_ms(tk), best_start)), best, i, best_start, tk, found, end, tokens, _fuel_231, t_ms)
+      active_token_in_page.if_235((Bool.not(found) || P.I64.is_ge(CaptionTok.get_start_ms(tk), best_start)), best, i, best_start, tk, found, end, tokens, _fuel_232, t_ms)
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token_in_page.while_231(_fuel_231, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_232(_fuel_232, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
 
-@unsafe def active_token_in_page.while_231(_fuel_231: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
-  match _fuel_231 _cond:
+@unsafe def active_token_in_page.while_232(_fuel_232: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
+  match _fuel_232 _cond:
     case 0n _:
-      active_token_in_page.while_exit_232(i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_exit_233(i, end, tokens, t_ms, found, best_start, best)
     case 1n+_ False{}:
-      active_token_in_page.while_exit_232(i, end, tokens, t_ms, found, best_start, best)
-    case 1n+_fuel_231 True{}:
-      +tk = 0
-      active_token_in_page.if_233((P.I64.is_ge(t_ms, U32.get_start_ms(tk)) && P.I64.is_lt(t_ms, U32.get_end_ms(tk))), found, tk, best_start, best, i, end, tokens, _fuel_231, t_ms)
+      active_token_in_page.while_exit_233(i, end, tokens, t_ms, found, best_start, best)
+    case 1n+_fuel_232 True{}:
+      +tk = P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok})
+      active_token_in_page.if_234((P.I64.is_ge(t_ms, CaptionTok.get_start_ms(tk)) && P.I64.is_lt(t_ms, CaptionTok.get_end_ms(tk))), found, tk, best_start, best, i, end, tokens, _fuel_232, t_ms)
 
-def active_token_in_page.while_exit_236(+i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
+def active_token_in_page.while_exit_237(+i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
   best
 
-@unsafe def active_token_in_page.if_238(cond: Bool, +best: Maybe<&2, P.U64>, +i: P.U64, +best_start: P.I64, +tk: U32, +found: Bool, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_235: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+@unsafe def active_token_in_page.if_239(cond: Bool, +best: Maybe<&2, P.U64>, +i: P.U64, +best_start: P.I64, +tk: CaptionTok, +found: Bool, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_236: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      +best = Some{i}
-      +best_start = U32.get_start_ms(tk)
+      +best = {Some{i} : Maybe<&2, P.U64>}
+      +best_start = CaptionTok.get_start_ms(tk)
       +found = {True{} : Bool}
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token_in_page.while_235(_fuel_235, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_236(_fuel_236, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token_in_page.while_235(_fuel_235, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_236(_fuel_236, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
 
-@unsafe def active_token_in_page.if_237(cond: Bool, +found: Bool, +tk: U32, +best_start: P.I64, +best: Maybe<&2, P.U64>, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_235: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+@unsafe def active_token_in_page.if_238(cond: Bool, +found: Bool, +tk: CaptionTok, +best_start: P.I64, +best: Maybe<&2, P.U64>, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_236: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      active_token_in_page.if_238((Bool.not(found) || U32.is_ge(U32.get_start_ms(tk), best_start)), best, i, best_start, tk, found, end, tokens, _fuel_235, t_ms)
+      active_token_in_page.if_239((Bool.not(found) || P.I64.is_ge(CaptionTok.get_start_ms(tk), best_start)), best, i, best_start, tk, found, end, tokens, _fuel_236, t_ms)
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token_in_page.while_235(_fuel_235, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_236(_fuel_236, (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
 
-@unsafe def active_token_in_page.while_235(_fuel_235: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
-  match _fuel_235 _cond:
+@unsafe def active_token_in_page.while_236(_fuel_236: Nat, _cond: Bool, +i: P.U64, +end: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
+  match _fuel_236 _cond:
     case 0n _:
-      active_token_in_page.while_exit_236(i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_exit_237(i, end, tokens, t_ms, found, best_start, best)
     case 1n+_ False{}:
-      active_token_in_page.while_exit_236(i, end, tokens, t_ms, found, best_start, best)
-    case 1n+_fuel_235 True{}:
-      +tk = 0
-      active_token_in_page.if_237((P.I64.is_ge(t_ms, U32.get_start_ms(tk)) && P.I64.is_lt(t_ms, U32.get_end_ms(tk))), found, tk, best_start, best, i, end, tokens, _fuel_235, t_ms)
+      active_token_in_page.while_exit_237(i, end, tokens, t_ms, found, best_start, best)
+    case 1n+_fuel_236 True{}:
+      +tk = P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok})
+      active_token_in_page.if_238((P.I64.is_ge(t_ms, CaptionTok.get_start_ms(tk)) && P.I64.is_lt(t_ms, CaptionTok.get_end_ms(tk))), found, tk, best_start, best, i, end, tokens, _fuel_236, t_ms)
 
-def active_token_in_page.if_230(cond: Bool, +end: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+def active_token_in_page.if_231(cond: Bool, +end: P.U64, +tokens: List<&2, CaptionTok>, +start: P.U64, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
       +end = P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))
-      +best = None{}
+      +best = {None{} : Maybe<&2, P.U64>}
       +best_start = {P.I64{0, 0} : P.I64}
       +found = {False{} : Bool}
       +i = start
-      active_token_in_page.while_231(U32.to_nat(65536), (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_232(U32.to_nat(65536), (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
     case False{}:
-      +best = None{}
+      +best = {None{} : Maybe<&2, P.U64>}
       +best_start = {P.I64{0, 0} : P.I64}
       +found = {False{} : Bool}
       +i = start
-      active_token_in_page.while_235(U32.to_nat(65536), (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
+      active_token_in_page.while_236(U32.to_nat(65536), (P.U64.is_lt(i, end) && P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens)))), i, end, tokens, t_ms, found, best_start, best)
 
 def active_token_in_page(+tokens: List<&2, CaptionTok>, +page: TikTokPage, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   +start = P.U64.from_u32(TikTokPage.get_tok_start(page))
   +end = P.U64.add(start, P.U64.from_u32(TikTokPage.get_tok_count(page)))
-  active_token_in_page.if_230(P.U64.is_gt(end, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), end, tokens, start, t_ms)
+  active_token_in_page.if_231(P.U64.is_gt(end, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), end, tokens, start, t_ms)
 
-def active_token.while_exit_240(+i: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
+def active_token.while_exit_241(+i: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
   best
 
-@unsafe def active_token.if_242(cond: Bool, +best: Maybe<&2, P.U64>, +i: P.U64, +best_start: P.I64, +tk: U32, +found: Bool, +tokens: List<&2, CaptionTok>, +_fuel_239: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+@unsafe def active_token.if_243(cond: Bool, +best: Maybe<&2, P.U64>, +i: P.U64, +best_start: P.I64, +tk: CaptionTok, +found: Bool, +tokens: List<&2, CaptionTok>, +_fuel_240: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      +best = Some{i}
-      +best_start = U32.get_start_ms(tk)
+      +best = {Some{i} : Maybe<&2, P.U64>}
+      +best_start = CaptionTok.get_start_ms(tk)
       +found = {True{} : Bool}
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token.while_239(_fuel_239, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)
+      active_token.while_240(_fuel_240, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token.while_239(_fuel_239, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)
+      active_token.while_240(_fuel_240, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)
 
-@unsafe def active_token.if_241(cond: Bool, +found: Bool, +tk: U32, +best_start: P.I64, +best: Maybe<&2, P.U64>, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_239: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
+@unsafe def active_token.if_242(cond: Bool, +found: Bool, +tk: CaptionTok, +best_start: P.I64, +best: Maybe<&2, P.U64>, +i: P.U64, +tokens: List<&2, CaptionTok>, +_fuel_240: Nat, +t_ms: P.I64) -> Maybe<&2, P.U64>:
   match cond:
     case True{}:
-      active_token.if_242((Bool.not(found) || U32.is_ge(U32.get_start_ms(tk), best_start)), best, i, best_start, tk, found, tokens, _fuel_239, t_ms)
+      active_token.if_243((Bool.not(found) || P.I64.is_ge(CaptionTok.get_start_ms(tk), best_start)), best, i, best_start, tk, found, tokens, _fuel_240, t_ms)
     case False{}:
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
-      active_token.while_239(_fuel_239, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)
+      active_token.while_240(_fuel_240, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)
 
-@unsafe def active_token.while_239(_fuel_239: Nat, _cond: Bool, +i: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
-  match _fuel_239 _cond:
+@unsafe def active_token.while_240(_fuel_240: Nat, _cond: Bool, +i: P.U64, +tokens: List<&2, CaptionTok>, +t_ms: P.I64, +found: Bool, +best_start: P.I64, +best: Maybe<&2, P.U64>) -> Maybe<&2, P.U64>:
+  match _fuel_240 _cond:
     case 0n _:
-      active_token.while_exit_240(i, tokens, t_ms, found, best_start, best)
+      active_token.while_exit_241(i, tokens, t_ms, found, best_start, best)
     case 1n+_ False{}:
-      active_token.while_exit_240(i, tokens, t_ms, found, best_start, best)
-    case 1n+_fuel_239 True{}:
-      +tk = 0
-      active_token.if_241((P.I64.is_ge(t_ms, U32.get_start_ms(tk)) && P.I64.is_lt(t_ms, U32.get_end_ms(tk))), found, tk, best_start, best, i, tokens, _fuel_239, t_ms)
+      active_token.while_exit_241(i, tokens, t_ms, found, best_start, best)
+    case 1n+_fuel_240 True{}:
+      +tk = P.List.get_or(CaptionTok, tokens, U32.to_nat(P.U64.to_u32(i)), {CaptionTok{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}, {P.I32{0} : P.I32}} : CaptionTok})
+      active_token.if_242((P.I64.is_ge(t_ms, CaptionTok.get_start_ms(tk)) && P.I64.is_lt(t_ms, CaptionTok.get_end_ms(tk))), found, tk, best_start, best, i, tokens, _fuel_240, t_ms)
 
 def active_token(+tokens: List<&2, CaptionTok>, +t_ms: P.I64) -> Maybe<&2, P.U64>:
-  +best = None{}
+  +best = {None{} : Maybe<&2, P.U64>}
   +best_start = {P.I64{0, 0} : P.I64}
   +found = {False{} : Bool}
   +i = {P.U64{0, 0} : P.U64}
-  active_token.while_239(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)
+  active_token.while_240(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(CaptionTok, tokens))), i, tokens, t_ms, found, best_start, best)

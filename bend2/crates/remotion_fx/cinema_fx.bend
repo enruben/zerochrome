@@ -64,16 +64,16 @@ def draw_hex_ring(+canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I
   draw_hex_ring.while_2(U32.to_nat(65536), P.U64.is_lt(i, {P.U64{0, 6} : P.U64}), i, cx, cy, radius, scale_pct, yaw_q16, pitch_q16, canvas, col)
 
 def emotion_weight_pct(+idx: P.U64, +local: U32) -> P.I64:
-  +base = Con{{P.I64{0, 88} : P.I64}, Con{{P.I64{0, 64} : P.I64}, Con{{P.I64{0, 58} : P.I64}, Con{{P.I64{0, 72} : P.I64}, Con{{P.I64{0, 62} : P.I64}, Con{{P.I64{0, 54} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}
+  +base = {Con{{P.I64{0, 88} : P.I64}, Con{{P.I64{0, 64} : P.I64}, Con{{P.I64{0, 58} : P.I64}, Con{{P.I64{0, 72} : P.I64}, Con{{P.I64{0, 62} : P.I64}, Con{{P.I64{0, 54} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}} : List<&2, P.I64>}
   +phase = P.I64.add(P.I64.mul(P.I64.from_u32(local), {P.I64{0, 2600} : P.I64}), P.I64.mul(P.I64.from_u64(idx), {P.I64{0, 11200} : P.I64}))
   +wave = P.I64.div(P.I64.mul(C_remotion_animate_trig.sin_q16(phase), {P.I64{0, 20} : P.I64}), C_remotion_animate_fixed.SCALE())
   +pulse = P.I64.div(P.I64.mul(C_remotion_animate_trig.cos_q16(P.I64.div(P.I64.mul(phase, {P.I64{0, 2} : P.I64}), {P.I64{0, 3} : P.I64})), {P.I64{0, 10} : P.I64}), C_remotion_animate_fixed.SCALE())
   C_remotion_animate_fixed.clamp_i64(P.I64.add(P.I64.add(P.List.get_i64(base, P.U64.to_u32(idx)), wave), pulse), {P.I64{0, 34} : P.I64}, {P.I64{0, 98} : P.I64})
 
-def draw_hex_data_poly.while_exit_11(+e: P.U64, +canvas: C_remotion_render_canvas.Canvas, +pts_x: List<&2, U32>, +pts_y: List<&2, U32>, +edge_col: C_remotion_render_color.Rgba) -> Unit:
+def draw_hex_data_poly.while_exit_11(+e: P.U64, +canvas: C_remotion_render_canvas.Canvas, +pts_x: List<&2, P.I32>, +pts_y: List<&2, P.I32>, +edge_col: C_remotion_render_color.Rgba) -> Unit:
   Unit{}
 
-def draw_hex_data_poly.while_10(_fuel_10: Nat, _cond: Bool, +e: P.U64, +canvas: C_remotion_render_canvas.Canvas, +pts_x: List<&2, U32>, +pts_y: List<&2, U32>, +edge_col: C_remotion_render_color.Rgba) -> Unit:
+def draw_hex_data_poly.while_10(_fuel_10: Nat, _cond: Bool, +e: P.U64, +canvas: C_remotion_render_canvas.Canvas, +pts_x: List<&2, P.I32>, +pts_y: List<&2, P.I32>, +edge_col: C_remotion_render_color.Rgba) -> Unit:
   match _fuel_10 _cond:
     case 0n _:
       draw_hex_data_poly.while_exit_11(e, canvas, pts_x, pts_y, edge_col)
@@ -81,16 +81,16 @@ def draw_hex_data_poly.while_10(_fuel_10: Nat, _cond: Bool, +e: P.U64, +canvas: 
       draw_hex_data_poly.while_exit_11(e, canvas, pts_x, pts_y, edge_col)
     case 1n+_fuel_10 True{}:
       +n = P.U64.mod(P.U64.add(e, {P.U64{0, 1} : P.U64}), {P.U64{0, 6} : P.U64})
-      _ = C_remotion_render_shapes.draw_line(canvas, P.List.get_u32(pts_x, P.U64.to_u32(e)), P.List.get_u32(pts_y, P.U64.to_u32(e)), P.List.get_u32(pts_x, P.U64.to_u32(n)), P.List.get_u32(pts_y, P.U64.to_u32(n)), P.I32.from_u32(3), edge_col)
-      _ = C_remotion_render_shapes.draw_circle_aa(canvas, P.List.get_u32(pts_x, P.U64.to_u32(e)), P.List.get_u32(pts_y, P.U64.to_u32(e)), P.I32.from_u32(5), C_remotion_render_color.Rgba.rgba({255 : U32}, {224 : U32}, {255 : U32}, {245 : U32}))
+      _ = C_remotion_render_shapes.draw_line(canvas, P.List.get_i32(pts_x, P.U64.to_u32(e)), P.List.get_i32(pts_y, P.U64.to_u32(e)), P.List.get_i32(pts_x, P.U64.to_u32(n)), P.List.get_i32(pts_y, P.U64.to_u32(n)), P.I32.from_u32(3), edge_col)
+      _ = C_remotion_render_shapes.draw_circle_aa(canvas, P.List.get_i32(pts_x, P.U64.to_u32(e)), P.List.get_i32(pts_y, P.U64.to_u32(e)), P.I32.from_u32(5), C_remotion_render_color.Rgba.rgba({255 : U32}, {224 : U32}, {255 : U32}, {245 : U32}))
       +e = P.U64.add(e, {P.U64{0, 1} : P.U64})
       draw_hex_data_poly.while_10(_fuel_10, P.U64.is_lt(e, {P.U64{0, 6} : P.U64}), e, canvas, pts_x, pts_y, edge_col)
 
-def draw_hex_data_poly.while_exit_9(+t: P.U64, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +pts_x: List<&2, U32>, +pts_y: List<&2, U32>, +fill_col: C_remotion_render_color.Rgba, +edge_col: C_remotion_render_color.Rgba) -> Unit:
+def draw_hex_data_poly.while_exit_9(+t: P.U64, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +pts_x: List<&2, P.I32>, +pts_y: List<&2, P.I32>, +fill_col: C_remotion_render_color.Rgba, +edge_col: C_remotion_render_color.Rgba) -> Unit:
   +e = {P.U64{0, 0} : P.U64}
   draw_hex_data_poly.while_10(U32.to_nat(65536), P.U64.is_lt(e, {P.U64{0, 6} : P.U64}), e, canvas, pts_x, pts_y, edge_col)
 
-def draw_hex_data_poly.while_8(_fuel_8: Nat, _cond: Bool, +t: P.U64, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +pts_x: List<&2, U32>, +pts_y: List<&2, U32>, +fill_col: C_remotion_render_color.Rgba, +edge_col: C_remotion_render_color.Rgba) -> Unit:
+def draw_hex_data_poly.while_8(_fuel_8: Nat, _cond: Bool, +t: P.U64, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +pts_x: List<&2, P.I32>, +pts_y: List<&2, P.I32>, +fill_col: C_remotion_render_color.Rgba, +edge_col: C_remotion_render_color.Rgba) -> Unit:
   match _fuel_8 _cond:
     case 0n _:
       draw_hex_data_poly.while_exit_9(t, canvas, cx, cy, pts_x, pts_y, fill_col, edge_col)
@@ -98,23 +98,25 @@ def draw_hex_data_poly.while_8(_fuel_8: Nat, _cond: Bool, +t: P.U64, +canvas: C_
       draw_hex_data_poly.while_exit_9(t, canvas, cx, cy, pts_x, pts_y, fill_col, edge_col)
     case 1n+_fuel_8 True{}:
       +n = P.U64.mod(P.U64.add(t, {P.U64{0, 1} : P.U64}), {P.U64{0, 6} : P.U64})
-      _ = C_remotion_render_shapes.draw_triangle(canvas, cx, cy, P.List.get_u32(pts_x, P.U64.to_u32(t)), P.List.get_u32(pts_y, P.U64.to_u32(t)), P.List.get_u32(pts_x, P.U64.to_u32(n)), P.List.get_u32(pts_y, P.U64.to_u32(n)), fill_col)
+      _ = C_remotion_render_shapes.draw_triangle(canvas, cx, cy, P.List.get_i32(pts_x, P.U64.to_u32(t)), P.List.get_i32(pts_y, P.U64.to_u32(t)), P.List.get_i32(pts_x, P.U64.to_u32(n)), P.List.get_i32(pts_y, P.U64.to_u32(n)), fill_col)
       +t = P.U64.add(t, {P.U64{0, 1} : P.U64})
       draw_hex_data_poly.while_8(_fuel_8, P.U64.is_lt(t, {P.U64{0, 6} : P.U64}), t, canvas, cx, cy, pts_x, pts_y, fill_col, edge_col)
 
-def draw_hex_data_poly.while_exit_7(+k: P.U64, +local: U32, +cx: P.I32, +cy: P.I32, +r64: P.I64, +yaw: P.I64, +pitch: P.I64, +pts_x: List<&2, U32>, +pts_y: List<&2, U32>, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
+def draw_hex_data_poly.while_exit_7(+k: P.U64, +local: U32, +cx: P.I32, +cy: P.I32, +r64: P.I64, +yaw: P.I64, +pitch: P.I64, +pts_x: List<&2, P.I32>, +pts_y: List<&2, P.I32>, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
   +fill_col = C_remotion_render_color.Rgba.rgba({232 : U32}, {48 : U32}, {198 : U32}, {86 : U32})
   +edge_col = C_remotion_render_color.Rgba.rgba({255 : U32}, {110 : U32}, {236 : U32}, {235 : U32})
   +t = {P.U64{0, 0} : P.U64}
   draw_hex_data_poly.while_8(U32.to_nat(65536), P.U64.is_lt(t, {P.U64{0, 6} : P.U64}), t, canvas, cx, cy, pts_x, pts_y, fill_col, edge_col)
 
-@unsafe def draw_hex_data_poly.unpack_12(tup: P.Tup2<P.I32, P.I32>, +pts_x: List<&2, U32>, +k: P.U64, +pts_y: List<&2, U32>, +_fuel_6: Nat, +local: U32, +cx: P.I32, +cy: P.I32, +r64: P.I64, +yaw: P.I64, +pitch: P.I64, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
+@unsafe def draw_hex_data_poly.unpack_12(tup: P.Tup2<P.I32, P.I32>, +pts_x: List<&2, P.I32>, +k: P.U64, +pts_y: List<&2, P.I32>, +_fuel_6: Nat, +local: U32, +cx: P.I32, +cy: P.I32, +r64: P.I64, +yaw: P.I64, +pitch: P.I64, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
   match tup:
     case P.Tup2{+px, +py}:
+      +pts_x = P.List.set_at(P.I32, pts_x, U32.to_nat(P.U64.to_u32(k)), px)
+      +pts_y = P.List.set_at(P.I32, pts_y, U32.to_nat(P.U64.to_u32(k)), py)
       +k = P.U64.add(k, {P.U64{0, 1} : P.U64})
       draw_hex_data_poly.while_6(_fuel_6, P.U64.is_lt(k, {P.U64{0, 6} : P.U64}), k, local, cx, cy, r64, yaw, pitch, pts_x, pts_y, canvas)
 
-@unsafe def draw_hex_data_poly.while_6(_fuel_6: Nat, _cond: Bool, +k: P.U64, +local: U32, +cx: P.I32, +cy: P.I32, +r64: P.I64, +yaw: P.I64, +pitch: P.I64, +pts_x: List<&2, U32>, +pts_y: List<&2, U32>, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
+@unsafe def draw_hex_data_poly.while_6(_fuel_6: Nat, _cond: Bool, +k: P.U64, +local: U32, +cx: P.I32, +cy: P.I32, +r64: P.I64, +yaw: P.I64, +pitch: P.I64, +pts_x: List<&2, P.I32>, +pts_y: List<&2, P.I32>, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
   match _fuel_6 _cond:
     case 0n _:
       draw_hex_data_poly.while_exit_7(k, local, cx, cy, r64, yaw, pitch, pts_x, pts_y, canvas)
@@ -125,8 +127,8 @@ def draw_hex_data_poly.while_exit_7(+k: P.U64, +local: U32, +cx: P.I32, +cy: P.I
       draw_hex_data_poly.unpack_12(proj_hex_pt(cx, cy, r64, k, w, yaw, pitch), pts_x, k, pts_y, _fuel_6, local, cx, cy, r64, yaw, pitch, canvas)
 
 def draw_hex_data_poly(+canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +r64: P.I64, +yaw: P.I64, +pitch: P.I64, +local: U32) -> Unit:
-  +pts_x = P.List.repeat(U32, {6 : U32}, {0 : U32})
-  +pts_y = P.List.repeat(U32, {6 : U32}, {0 : U32})
+  +pts_x = P.List.repeat(P.I32, {6 : U32}, P.I32.from_u32(0))
+  +pts_y = P.List.repeat(P.I32, {6 : U32}, P.I32.from_u32(0))
   +k = {P.U64{0, 0} : P.U64}
   draw_hex_data_poly.while_6(U32.to_nat(65536), P.U64.is_lt(k, {P.U64{0, 6} : P.U64}), k, local, cx, cy, r64, yaw, pitch, pts_x, pts_y, canvas)
 
@@ -324,7 +326,7 @@ def draw_rain_streaks.if_35(cond: Bool, +alpha: U32) -> U32:
     case False{}:
       ((alpha * {58 : U32} : U32) / {100 : U32} : U32)
 
-def draw_rain_streaks.if_36(cond: Bool, +a: U32) -> U32:
+def draw_rain_streaks.if_36(cond: Bool, +a: U32) -> C_remotion_render_color.Rgba:
   match cond:
     case True{}:
       C_remotion_render_color.Rgba.rgba({218 : U32}, {226 : U32}, {255 : U32}, a)
@@ -352,12 +354,12 @@ def draw_rain_streaks.while_30(_fuel_30: Nat, _cond: Bool, +i: P.I32, +count: P.
       +len = draw_rain_streaks.if_33(near, h2)
       +x0 = P.I32.mod(P.I32.sub(P.I32.sub(P.I32.from_u32((h1 % (P.I32.to_u32(w) + {240 : U32} : U32) : U32)), P.I32.from_u32(80)), P.I32.div(P.I32.mul(P.I32.from_u32(local), slant), P.I32.from_u32(4))), P.I32.add(w, P.I32.from_u32(240)))
       +sx = draw_rain_streaks.if_34(P.I32.is_lt(x0, P.I32.neg(P.I32.from_u32(80))), x0, w)
-      +sy = P.I32.sub(P.I32.mod(P.I32.add(P.I32.from_u32((h2 % (P.I32.to_u32(h) + {120 : U32} : U32) : U32)), P.I32.mul(P.I32.from_u32(local), speed)), P.I32.add(h, P.I32.from_u32(120))), P.I32.from_u32(60))
+      +sy = P.I32.sub(P.I32.mod(P.I32.add(P.I32.from_u32((h2 % (P.I32.to_u32(h) + {120 : U32} : U32) : U32)), P.I32.mul(P.I32.from_u32(local), P.I32.from_u32(speed))), P.I32.add(h, P.I32.from_u32(120))), P.I32.from_u32(60))
       +dx = P.I32.div(P.I32.neg(P.I32.mul(len, slant)), P.I32.from_u32(100))
       +a = draw_rain_streaks.if_35(near, alpha)
       +col = draw_rain_streaks.if_36(near, a)
       +thick = draw_rain_streaks.if_37(near)
-      _ = C_remotion_render_shapes.draw_line(canvas, sx, sy, P.I32.add(sx, dx), P.I32.add(sy, len), thick, col)
+      _ = C_remotion_render_shapes.draw_line(canvas, sx, sy, P.I32.add(sx, dx), P.I32.add(sy, len), P.I32.from_u32(thick), col)
       +i = P.I32.add(i, P.I32.from_u32(1))
       draw_rain_streaks.while_30(_fuel_30, P.I32.is_lt(i, count), i, count, w, local, slant, h, alpha, canvas)
 
@@ -540,7 +542,7 @@ def draw_wire_arcs(+canvas: C_remotion_render_canvas.Canvas, +local: U32, +alpha
 def draw_sparkle_field.while_exit_60(+i: P.U64, +local: U32, +alpha: U32, +canvas: C_remotion_render_canvas.Canvas, +xs: List<&2, P.I32>, +ys: List<&2, P.I32>, +rs: List<&2, P.I32>) -> Unit:
   Unit{}
 
-def draw_sparkle_field.if_61(cond: Bool) -> U32:
+def draw_sparkle_field.if_61(cond: Bool) -> C_remotion_render_color.Rgba:
   match cond:
     case True{}:
       C_remotion_render_color.Rgba.rgb({255 : U32}, {224 : U32}, {112 : U32})
@@ -594,9 +596,9 @@ def draw_sparkle_field.while_exit_63(+i: U32, +local: U32, +alpha: U32, +canvas:
 def draw_sparkle_field.if_58(cond: Bool, +local: U32, +alpha: U32, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
   match cond:
     case True{}:
-      +xs = Con{P.I32.from_u32(348), Con{P.I32.from_u32(386), Con{P.I32.from_u32(902), Con{P.I32.from_u32(938), Con{P.I32.from_u32(424), Con{P.I32.from_u32(868), {Nil{} : List<&2, P.I32>}}}}}}}
-      +ys = Con{P.I32.from_u32(286), Con{P.I32.from_u32(426), Con{P.I32.from_u32(280), Con{P.I32.from_u32(422), Con{P.I32.from_u32(232), Con{P.I32.from_u32(466), {Nil{} : List<&2, P.I32>}}}}}}}
-      +rs = Con{P.I32.from_u32(28), Con{P.I32.from_u32(20), Con{P.I32.from_u32(26), Con{P.I32.from_u32(30), Con{P.I32.from_u32(16), Con{P.I32.from_u32(18), {Nil{} : List<&2, P.I32>}}}}}}}
+      +xs = {Con{P.I32.from_u32(348), Con{P.I32.from_u32(386), Con{P.I32.from_u32(902), Con{P.I32.from_u32(938), Con{P.I32.from_u32(424), Con{P.I32.from_u32(868), {Nil{} : List<&2, P.I32>}}}}}}} : List<&2, P.I32>}
+      +ys = {Con{P.I32.from_u32(286), Con{P.I32.from_u32(426), Con{P.I32.from_u32(280), Con{P.I32.from_u32(422), Con{P.I32.from_u32(232), Con{P.I32.from_u32(466), {Nil{} : List<&2, P.I32>}}}}}}} : List<&2, P.I32>}
+      +rs = {Con{P.I32.from_u32(28), Con{P.I32.from_u32(20), Con{P.I32.from_u32(26), Con{P.I32.from_u32(30), Con{P.I32.from_u32(16), Con{P.I32.from_u32(18), {Nil{} : List<&2, P.I32>}}}}}}} : List<&2, P.I32>}
       +i = {P.U64{0, 0} : P.U64}
       draw_sparkle_field.while_59(U32.to_nat(65536), P.U64.is_lt(i, {P.U64{0, 6} : P.U64}), i, local, alpha, canvas, xs, ys, rs)
     case False{}:

@@ -304,18 +304,18 @@ def sfnt_kind_at(+bytes: List<&2, U32>, +off: U32) -> U32:
 def sfnt_info.if_17(cond: Bool, +off: U32, +bytes: List<&2, U32>, +o: P.U64) -> SfntInfo:
   match cond:
     case True{}:
-      SfntInfo{off, {0 : U32}, SFNT_KIND_INVALID(), {False{} : Bool}}
+      {SfntInfo{off, {0 : U32}, SFNT_KIND_INVALID(), {False{} : Bool}} : SfntInfo}
     case False{}:
       +kind = sfnt_kind_at(bytes, off)
       +num_tables = read_be_u16(bytes, P.U64.add(o, {P.U64{0, 12} : P.U64}))
       +dir_end = P.U64.add(P.U64.add(P.U64.from_u32(off), {P.U64{0, 12} : P.U64}), P.U64.mul(P.U64.from_u32(num_tables), {P.U64{0, 16} : P.U64}))
       +valid = ((U32.is_ne(kind, SFNT_KIND_INVALID()) && U32.is_gt(num_tables, {0 : U32})) && P.U64.is_le(dir_end, P.U64.from_u32(P.List.len_u32(U32, bytes))))
-      SfntInfo{off, num_tables, kind, valid}
+      {SfntInfo{off, num_tables, kind, valid} : SfntInfo}
 
 def sfnt_info.if_16(cond: Bool, +off: U32, +bytes: List<&2, U32>) -> SfntInfo:
   match cond:
     case True{}:
-      SfntInfo{off, {0 : U32}, SFNT_KIND_INVALID(), {False{} : Bool}}
+      {SfntInfo{off, {0 : U32}, SFNT_KIND_INVALID(), {False{} : Bool}} : SfntInfo}
     case False{}:
       +o = P.U64.from_u32(off)
       sfnt_info.if_17((P.U64.is_ge(o, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), o), {P.U64{0, 12} : P.U64})), off, bytes, o)
@@ -325,17 +325,17 @@ def sfnt_info(+bytes: List<&2, U32>, +ttc_index: U32) -> SfntInfo:
   sfnt_info.if_16(U32.is_eq(off, SFNT_INVALID_OFFSET()), off, bytes)
 
 def find_table.while_exit_19(+i: U32, +num: U32, +base_off: P.U64, +bytes: List<&2, U32>, +tag: U32) -> TableRec:
-  TableRec{{0 : U32}, {0 : U32}, {False{} : Bool}}
+  {TableRec{{0 : U32}, {0 : U32}, {False{} : Bool}} : TableRec}
 
 @unsafe def find_table.if_21(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +i: U32, +num: U32, +_fuel_18: Nat, +base_off: P.U64, +tag: U32) -> TableRec:
   match cond:
     case True{}:
-      TableRec{read_be_u32(bytes, P.U64.add(p, {P.U64{0, 8} : P.U64})), read_be_u32(bytes, P.U64.add(p, {P.U64{0, 12} : P.U64})), {True{} : Bool}}
+      {TableRec{read_be_u32(bytes, P.U64.add(p, {P.U64{0, 8} : P.U64})), read_be_u32(bytes, P.U64.add(p, {P.U64{0, 12} : P.U64})), {True{} : Bool}} : TableRec}
     case False{}:
       +i = (i + {1 : U32} : U32)
       find_table.while_18(_fuel_18, (U32.is_lt(i, num) && U32.is_lt(i, {4096 : U32})), i, num, base_off, bytes, tag)
 
-def find_table.if_20(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +tag: U32, +i: U32, +num: U32, +_fuel_18: Nat, +base_off: P.U64) -> TableRec:
+def find_table.if_20(cond: Bool, +i: U32, +num: U32, +base_off: P.U64, +bytes: List<&2, U32>, +tag: U32, +p: P.U64, +_fuel_18: Nat) -> TableRec:
   match cond:
     case True{}:
       find_table.while_exit_19(i, num, base_off, bytes, tag)
@@ -350,7 +350,7 @@ def find_table.if_20(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +tag: U32, +i
       find_table.while_exit_19(i, num, base_off, bytes, tag)
     case 1n+_fuel_18 True{}:
       +p = P.U64.add(base_off, P.U64.mul(P.U64.from_u32(i), {P.U64{0, 16} : P.U64}))
-      find_table.if_20((P.U64.is_ge(p, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), p), {P.U64{0, 16} : P.U64})), bytes, p, tag, i, num, _fuel_18, base_off)
+      find_table.if_20((P.U64.is_ge(p, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), p), {P.U64{0, 16} : P.U64})), i, num, base_off, bytes, tag, p, _fuel_18)
 
 def find_table(+bytes: List<&2, U32>, +sfnt_off: U32, +tag: U32) -> TableRec:
   +base_off = P.U64.add(P.U64.from_u32(sfnt_off), {P.U64{0, 12} : P.U64})
@@ -368,12 +368,12 @@ def parse_head.if_23(cond: Bool, +ilf_raw: P.I64) -> U32:
 def parse_head.if_22(cond: Bool, +bytes: List<&2, U32>, +o: P.U64) -> Head:
   match cond:
     case True{}:
-      Head{{False{} : Bool}, {0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+      {Head{{False{} : Bool}, {0 : U32}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Head}
     case False{}:
       +upem = read_be_u16(bytes, P.U64.add(o, {P.U64{0, 18} : P.U64}))
       +ilf_raw = read_be_i16(bytes, P.U64.add(o, {P.U64{0, 50} : P.U64}))
       +ilf = parse_head.if_23((P.I64.is_eq(ilf_raw, {P.I64{0, 0} : P.I64}) || P.I64.is_eq(ilf_raw, {P.I64{0, 1} : P.I64})), ilf_raw)
-      Head{U32.is_gt(upem, {0 : U32}), upem, ilf, read_be_i16(bytes, P.U64.add(o, {P.U64{0, 36} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 38} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 40} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 42} : P.U64}))}
+      {Head{U32.is_gt(upem, {0 : U32}), upem, ilf, read_be_i16(bytes, P.U64.add(o, {P.U64{0, 36} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 38} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 40} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 42} : P.U64}))} : Head}
 
 def parse_head(+bytes: List<&2, U32>, +off: U32) -> Head:
   +o = P.U64.from_u32(off)
@@ -382,9 +382,9 @@ def parse_head(+bytes: List<&2, U32>, +off: U32) -> Head:
 def parse_maxp.if_24(cond: Bool, +bytes: List<&2, U32>, +o: P.U64) -> Maxp:
   match cond:
     case True{}:
-      Maxp{{False{} : Bool}, {0 : U32}}
+      {Maxp{{False{} : Bool}, {0 : U32}} : Maxp}
     case False{}:
-      Maxp{{True{} : Bool}, read_be_u16(bytes, P.U64.add(o, {P.U64{0, 4} : P.U64}))}
+      {Maxp{{True{} : Bool}, read_be_u16(bytes, P.U64.add(o, {P.U64{0, 4} : P.U64}))} : Maxp}
 
 def parse_maxp(+bytes: List<&2, U32>, +off: U32) -> Maxp:
   +o = P.U64.from_u32(off)
@@ -393,9 +393,9 @@ def parse_maxp(+bytes: List<&2, U32>, +off: U32) -> Maxp:
 def parse_hhea.if_25(cond: Bool, +bytes: List<&2, U32>, +o: P.U64) -> Hhea:
   match cond:
     case True{}:
-      Hhea{{False{} : Bool}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+      {Hhea{{False{} : Bool}, {0 : U32}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Hhea}
     case False{}:
-      Hhea{{True{} : Bool}, read_be_u16(bytes, P.U64.add(o, {P.U64{0, 34} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 4} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 6} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 8} : P.U64}))}
+      {Hhea{{True{} : Bool}, read_be_u16(bytes, P.U64.add(o, {P.U64{0, 34} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 4} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 6} : P.U64})), read_be_i16(bytes, P.U64.add(o, {P.U64{0, 8} : P.U64}))} : Hhea}
 
 def parse_hhea(+bytes: List<&2, U32>, +off: U32) -> Hhea:
   +o = P.U64.from_u32(off)
@@ -446,12 +446,12 @@ def loca_entry.if_31(cond: Bool, +idx: U32) -> P.U64:
     case False{}:
       P.U64.mul(P.U64.from_u32(idx), {P.U64{0, 4} : P.U64})
 
-def loca_entry.if_32(cond: Bool) -> U32:
+def loca_entry.if_32(cond: Bool) -> P.U64:
   match cond:
     case True{}:
-      {2 : U32}
+      {P.U64{0, 2} : P.U64}
     case False{}:
-      {4 : U32}
+      {P.U64{0, 4} : P.U64}
 
 def loca_entry.if_35(cond: Bool, +bytes: List<&2, U32>, +pos: P.U64) -> U32:
   match cond:
@@ -467,7 +467,7 @@ def loca_entry.if_34(cond: Bool, +loc_fmt: U32, +bytes: List<&2, U32>, +pos: P.U
     case False{}:
       loca_entry.if_35(U32.is_eq(loc_fmt, {0 : U32}), bytes, pos)
 
-def loca_entry.if_33(cond: Bool, +base: P.U64, +rel: P.U64, +bytes: List<&2, U32>, +need: U32, +loc_fmt: U32) -> U32:
+def loca_entry.if_33(cond: Bool, +base: P.U64, +rel: P.U64, +bytes: List<&2, U32>, +need: P.U64, +loc_fmt: U32) -> U32:
   match cond:
     case True{}:
       SFNT_INVALID_OFFSET()
@@ -544,7 +544,7 @@ def kern_search_pairs.if_43(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +lk: U
     case False{}:
       kern_search_pairs.if_44(U32.is_lt(lk, key), lo, mid, guard, hi, _fuel_40, pairs_off, bytes, key)
 
-def kern_search_pairs.if_42(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +key: U32, +lo: U32, +mid: U32, +hi: U32, +guard: U32, +_fuel_40: Nat, +pairs_off: P.U64) -> P.I64:
+def kern_search_pairs.if_42(cond: Bool, +lo: U32, +hi: U32, +guard: U32, +pairs_off: P.U64, +bytes: List<&2, U32>, +key: U32, +p: P.U64, +mid: U32, +_fuel_40: Nat) -> P.I64:
   match cond:
     case True{}:
       kern_search_pairs.while_exit_41(lo, hi, guard, pairs_off, bytes, key)
@@ -561,7 +561,7 @@ def kern_search_pairs.if_42(cond: Bool, +bytes: List<&2, U32>, +p: P.U64, +key: 
     case 1n+_fuel_40 True{}:
       +mid = (lo + ((hi - lo : U32) / {2 : U32} : U32) : U32)
       +p = P.U64.add(pairs_off, P.U64.mul(P.U64.from_u32(mid), {P.U64{0, 6} : P.U64}))
-      kern_search_pairs.if_42((P.U64.is_ge(p, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), p), {P.U64{0, 6} : P.U64})), bytes, p, key, lo, mid, hi, guard, _fuel_40, pairs_off)
+      kern_search_pairs.if_42((P.U64.is_ge(p, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), p), {P.U64{0, 6} : P.U64})), lo, hi, guard, pairs_off, bytes, key, p, mid, _fuel_40)
 
 def kern_search_pairs(+bytes: List<&2, U32>, +pairs_off: P.U64, +n_pairs: U32, +left_gid: U32, +right_gid: U32) -> P.I64:
   +key = U32.or(U32.shln(U32.and(left_gid, {65535 : U32}), U32.to_nat({16 : U32})), U32.and(right_gid, {65535 : U32}))

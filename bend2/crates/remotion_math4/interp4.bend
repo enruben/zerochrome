@@ -165,7 +165,7 @@ def interpolate_q16_eased(+input: P.I64, +in_min: P.I64, +in_max: P.I64, +out_mi
 def find_segment.while_exit_20(+i: P.U64, +m: P.U64, +inputs: List<&2, P.I64>, +input: P.I64) -> P.U64:
   P.U64.sub(i, {P.U64{0, 1} : P.U64})
 
-@unsafe def find_segment.if_21(cond: Bool, +i: P.U64, +m: P.U64, +_fuel_19: Nat, +inputs: List<&2, P.I64>, +input: P.I64) -> P.U64:
+@unsafe def find_segment.if_21(cond: Bool, +i: P.U64, +m: P.U64, +inputs: List<&2, P.I64>, +input: P.I64, +_fuel_19: Nat) -> P.U64:
   match cond:
     case True{}:
       find_segment.while_exit_20(i, m, inputs, input)
@@ -180,7 +180,7 @@ def find_segment.while_exit_20(+i: P.U64, +m: P.U64, +inputs: List<&2, P.I64>, +
     case 1n+_ False{}:
       find_segment.while_exit_20(i, m, inputs, input)
     case 1n+_fuel_19 True{}:
-      find_segment.if_21(P.I64.is_ge(P.List.get_i64(inputs, P.U64.to_u32(i)), input), i, m, _fuel_19, inputs, input)
+      find_segment.if_21(P.I64.is_ge(P.List.get_i64(inputs, P.U64.to_u32(i)), input), i, m, inputs, input, _fuel_19)
 
 def find_segment(+input: P.I64, +inputs: List<&2, P.I64>, +m: P.U64) -> P.U64:
   +i = {P.U64{0, 1} : P.U64}

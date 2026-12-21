@@ -33,13 +33,13 @@ def GlyphSegs.get_len(s: GlyphSegs) -> P.U64:
       len
 
 def VFONT_SEGS() -> List<&2, U32>:
-  0
+  {Nil{} : List<&2, U32>}
 
 def VFONT_OFFSETS() -> List<&2, U32>:
-  0
+  {Nil{} : List<&2, U32>}
 
 def VFONT_COUNTS() -> List<&2, U32>:
-  0
+  {Nil{} : List<&2, U32>}
 
 def isqrt_i64.while_exit_3(+y: P.I64, +x: P.I64, +n: P.I64) -> P.I64:
   x
@@ -335,7 +335,7 @@ def load_glyph_segs.if_29(cond: Bool, +g: GlyphSegs, +idx: P.U64, +size_px: P.I3
       load_glyph_segs.while_33(U32.to_nat(65536), P.U64.is_lt(k, cnt), k, cnt, start, g, x_base, w_q8, y_base, h_q8)
 
 def load_glyph_segs(+idx: P.U64, +x: P.I32, +y: P.I32, +size_px: P.I32, +is_lower: Bool) -> GlyphSegs:
-  +g = GlyphSegs{P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), {P.U64{0, 0} : P.U64}}
+  +g = {GlyphSegs{P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), P.List.repeat(P.I64, {16 : U32}, {P.I64{0, 0} : P.I64}), {P.U64{0, 0} : P.U64}} : GlyphSegs}
   load_glyph_segs.if_29(P.U64.is_ge(idx, {P.U64{0, 49} : P.U64}), g, idx, size_px, is_lower, x, y)
 
 def min_glyph_dist2.while_exit_37(+k: P.U64, +segs: GlyphSegs, +px_q8: P.I64, +py_q8: P.I64, +best: P.I64) -> P.I64:
@@ -491,7 +491,7 @@ def draw_vchar.while_exit_55(+py: P.I32, +y1: P.I32, +x0: P.I32, +x1: P.I32, +se
     case 1n+_ False{}:
       draw_vchar.while_exit_57(px, x1, segs, py_q8, inner2, outer, outer2, span, color, canvas, py, y1, _fuel_54, x0)
     case 1n+_fuel_56 True{}:
-      +d2 = min_glyph_dist2(0, P.I64.add(P.I64.mul(P.I64.from_i32(px), {P.I64{0, 256} : P.I64}), {P.I64{0, 128} : P.I64}), py_q8)
+      +d2 = min_glyph_dist2({GlyphSegs{{Nil{} : List<&2, P.I64>}, {Nil{} : List<&2, P.I64>}, {Nil{} : List<&2, P.I64>}, {Nil{} : List<&2, P.I64>}, {P.U64{0, 0} : P.U64}} : GlyphSegs}, P.I64.add(P.I64.mul(P.I64.from_i32(px), {P.I64{0, 256} : P.I64}), {P.I64{0, 128} : P.I64}), py_q8)
       +cov = cov_from_dist2(d2, inner2, outer, outer2, span)
       draw_vchar.if_58(P.I64.is_gt(cov, {P.I64{0, 0} : P.I64}), color, cov, canvas, px, py, x1, _fuel_56, segs, py_q8, inner2, outer, outer2, span, y1, _fuel_54, x0)
 

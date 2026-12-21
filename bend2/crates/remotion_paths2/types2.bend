@@ -110,22 +110,22 @@ def KIND_CLOSE() -> U32:
   {4 : U32}
 
 def pc_zero() -> PCmd:
-  PCmd{{0 : U32}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}
+  {PCmd{{0 : U32}, {Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}} : PCmd}
 
 def pc_move(+x: P.I64, +y: P.I64) -> PCmd:
-  PCmd{KIND_MOVE(), Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}
+  {PCmd{KIND_MOVE(), {Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}} : PCmd}
 
 def pc_line(+x: P.I64, +y: P.I64) -> PCmd:
-  PCmd{KIND_LINE(), Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}
+  {PCmd{KIND_LINE(), {Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}} : PCmd}
 
 def pc_quad(+cx: P.I64, +cy: P.I64, +x: P.I64, +y: P.I64) -> PCmd:
-  PCmd{KIND_QUAD(), Con{cx, Con{cy, Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}
+  {PCmd{KIND_QUAD(), {Con{cx, Con{cy, Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}} : PCmd}
 
 def pc_cubic(+c1x: P.I64, +c1y: P.I64, +c2x: P.I64, +c2y: P.I64, +x: P.I64, +y: P.I64) -> PCmd:
-  PCmd{KIND_CUBIC(), Con{c1x, Con{c1y, Con{c2x, Con{c2y, Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}
+  {PCmd{KIND_CUBIC(), {Con{c1x, Con{c1y, Con{c2x, Con{c2y, Con{x, Con{y, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}} : PCmd}
 
 def pc_close() -> PCmd:
-  PCmd{KIND_CLOSE(), Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}}}
+  {PCmd{KIND_CLOSE(), {Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, Con{{P.I64{0, 0} : P.I64}, {Nil{} : List<&2, P.I64>}}}}}}}}} : List<&2, P.I64>}} : PCmd}
 
 def pc_end_x.if_3(cond: Bool, +c: PCmd) -> P.I64:
   match cond:
@@ -178,47 +178,48 @@ def pc_end_y(+c: PCmd) -> P.I64:
 def pc_is_close(+c: PCmd) -> Bool:
   U32.is_eq(PCmd.get_kind(c), KIND_CLOSE())
 
-def pc_push.if_7(cond: Bool, +n: P.U64, out: P.Buf, +cmd: PCmd) -> P.Tup2<P.U64, Bool>:
+def pc_push.if_7(cond: Bool, +n: P.U64, +out: List<&2, PCmd>, +cmd: PCmd) -> P.Tup2<P.U64, Bool>:
   match cond:
     case True{}:
       P.Tup2{n, {False{} : Bool}}
     case False{}:
+      +out = P.List.set_at(PCmd, out, U32.to_nat(P.U64.to_u32(n)), cmd)
       P.Tup2{P.U64.add(n, {P.U64{0, 1} : P.U64}), {True{} : Bool}}
 
-def pc_push(out: P.Buf, +n: P.U64, +cmd: PCmd) -> P.Tup2<P.U64, Bool>:
-  pc_push.if_7(P.U64.is_ge(n, P.U64{0, 0}), n, out, cmd)
+def pc_push(+out: List<&2, PCmd>, +n: P.U64, +cmd: PCmd) -> P.Tup2<P.U64, Bool>:
+  pc_push.if_7(P.U64.is_ge(n, P.U64.from_u32(P.List.len_u32(PCmd, out))), n, out, cmd)
 
-def pc_push_move(out: P.Buf, +n: P.U64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
+def pc_push_move(+out: List<&2, PCmd>, +n: P.U64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
   pc_push(out, n, pc_move(x, y))
 
-def pc_push_line(out: P.Buf, +n: P.U64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
+def pc_push_line(+out: List<&2, PCmd>, +n: P.U64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
   pc_push(out, n, pc_line(x, y))
 
-def pc_push_quad(out: P.Buf, +n: P.U64, +cx: P.I64, +cy: P.I64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
+def pc_push_quad(+out: List<&2, PCmd>, +n: P.U64, +cx: P.I64, +cy: P.I64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
   pc_push(out, n, pc_quad(cx, cy, x, y))
 
-def pc_push_cubic(out: P.Buf, +n: P.U64, +c1x: P.I64, +c1y: P.I64, +c2x: P.I64, +c2y: P.I64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
+def pc_push_cubic(+out: List<&2, PCmd>, +n: P.U64, +c1x: P.I64, +c1y: P.I64, +c2x: P.I64, +c2y: P.I64, +x: P.I64, +y: P.I64) -> P.Tup2<P.U64, Bool>:
   pc_push(out, n, pc_cubic(c1x, c1y, c2x, c2y, x, y))
 
-def pc_push_close(out: P.Buf, +n: P.U64) -> P.Tup2<P.U64, Bool>:
+def pc_push_close(+out: List<&2, PCmd>, +n: P.U64) -> P.Tup2<P.U64, Bool>:
   pc_push(out, n, pc_close())
 
 def affine_identity() -> Affine2:
-  Affine2{M_math2.SCALE_Q16(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_math2.SCALE_Q16(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+  {Affine2{M_math2.SCALE_Q16(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_math2.SCALE_Q16(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Affine2}
 
 def affine_translate(+dx: P.I64, +dy: P.I64) -> Affine2:
-  Affine2{M_math2.SCALE_Q16(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_math2.SCALE_Q16(), dx, dy}
+  {Affine2{M_math2.SCALE_Q16(), {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, M_math2.SCALE_Q16(), dx, dy} : Affine2}
 
 def affine_scale(+sx: P.I64, +sy: P.I64) -> Affine2:
-  Affine2{sx, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, sy, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+  {Affine2{sx, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, sy, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Affine2}
 
 def affine_rotate(+angle_turn: P.I64) -> Affine2:
   +s = M_math2.qsin_turn(angle_turn)
   +c = M_math2.qcos_turn(angle_turn)
-  Affine2{c, P.I64.neg(s), s, c, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}}
+  {Affine2{c, P.I64.neg(s), s, c, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Affine2}
 
 def affine_compose(+self_: Affine2, +other: Affine2) -> Affine2:
-  Affine2{P.I64.add(M_math2.qmul(Affine2.get_a(self_), Affine2.get_a(other)), M_math2.qmul(Affine2.get_b(self_), Affine2.get_c(other))), P.I64.add(M_math2.qmul(Affine2.get_a(self_), Affine2.get_b(other)), M_math2.qmul(Affine2.get_b(self_), Affine2.get_d(other))), P.I64.add(M_math2.qmul(Affine2.get_c(self_), Affine2.get_a(other)), M_math2.qmul(Affine2.get_d(self_), Affine2.get_c(other))), P.I64.add(M_math2.qmul(Affine2.get_c(self_), Affine2.get_b(other)), M_math2.qmul(Affine2.get_d(self_), Affine2.get_d(other))), P.I64.add(P.I64.add(M_math2.qmul(Affine2.get_a(self_), Affine2.get_tx(other)), M_math2.qmul(Affine2.get_b(self_), Affine2.get_ty(other))), Affine2.get_tx(self_)), P.I64.add(P.I64.add(M_math2.qmul(Affine2.get_c(self_), Affine2.get_tx(other)), M_math2.qmul(Affine2.get_d(self_), Affine2.get_ty(other))), Affine2.get_ty(self_))}
+  {Affine2{P.I64.add(M_math2.qmul(Affine2.get_a(self_), Affine2.get_a(other)), M_math2.qmul(Affine2.get_b(self_), Affine2.get_c(other))), P.I64.add(M_math2.qmul(Affine2.get_a(self_), Affine2.get_b(other)), M_math2.qmul(Affine2.get_b(self_), Affine2.get_d(other))), P.I64.add(M_math2.qmul(Affine2.get_c(self_), Affine2.get_a(other)), M_math2.qmul(Affine2.get_d(self_), Affine2.get_c(other))), P.I64.add(M_math2.qmul(Affine2.get_c(self_), Affine2.get_b(other)), M_math2.qmul(Affine2.get_d(self_), Affine2.get_d(other))), P.I64.add(P.I64.add(M_math2.qmul(Affine2.get_a(self_), Affine2.get_tx(other)), M_math2.qmul(Affine2.get_b(self_), Affine2.get_ty(other))), Affine2.get_tx(self_)), P.I64.add(P.I64.add(M_math2.qmul(Affine2.get_c(self_), Affine2.get_tx(other)), M_math2.qmul(Affine2.get_d(self_), Affine2.get_ty(other))), Affine2.get_ty(self_))} : Affine2}
 
 def affine_apply(+m: Affine2, +x: P.I64, +y: P.I64) -> P.Tup2<P.I64, P.I64>:
   +nx = P.I64.add(P.I64.add(M_math2.qmul(Affine2.get_a(m), x), M_math2.qmul(Affine2.get_b(m), y)), Affine2.get_tx(m))

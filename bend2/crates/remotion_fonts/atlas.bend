@@ -72,19 +72,19 @@ def atlas_new.if_1(cond: Bool, +pad: P.I64) -> P.I64:
 def atlas_new(+atlas_w: P.I64, +atlas_h: P.I64, +pad: P.I64) -> AtlasState:
   +p = atlas_new.if_1(P.I64.is_lt(pad, {P.I64{0, 0} : P.I64}), pad)
   +ok = (P.I64.is_gt(atlas_w, {P.I64{0, 0} : P.I64}) && P.I64.is_gt(atlas_h, {P.I64{0, 0} : P.I64}))
-  AtlasState{atlas_w, atlas_h, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, p, ok}
+  {AtlasState{atlas_w, atlas_h, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, p, ok} : AtlasState}
 
 def atlas_place.if_5(cond: Bool, +s: AtlasState, +h: P.I64, +px: P.I64, +py: P.I64) -> AtlasPlacement:
   match cond:
     case True{}:
-      AtlasPlacement{px, py, s, {True{} : Bool}}
+      {AtlasPlacement{px, py, s, {True{} : Bool}} : AtlasPlacement}
     case False{}:
-      AtlasPlacement{px, py, s, {True{} : Bool}}
+      {AtlasPlacement{px, py, s, {True{} : Bool}} : AtlasPlacement}
 
 def atlas_place.if_4(cond: Bool, +s: AtlasState, +w: P.I64, +h: P.I64) -> AtlasPlacement:
   match cond:
     case True{}:
-      AtlasPlacement{{P.I64{4294967295, 4294967295} : P.I64}, {P.I64{4294967295, 4294967295} : P.I64}, s, {False{} : Bool}}
+      {AtlasPlacement{{P.I64{4294967295, 4294967295} : P.I64}, {P.I64{4294967295, 4294967295} : P.I64}, s, {False{} : Bool}} : AtlasPlacement}
     case False{}:
       +px = AtlasState.get_shelf_x(s)
       +py = AtlasState.get_shelf_y(s)
@@ -93,14 +93,14 @@ def atlas_place.if_4(cond: Bool, +s: AtlasState, +w: P.I64, +h: P.I64) -> AtlasP
 def atlas_place.if_7(cond: Bool, +s: AtlasState, +h: P.I64, +px: P.I64, +py: P.I64) -> AtlasPlacement:
   match cond:
     case True{}:
-      AtlasPlacement{px, py, s, {True{} : Bool}}
+      {AtlasPlacement{px, py, s, {True{} : Bool}} : AtlasPlacement}
     case False{}:
-      AtlasPlacement{px, py, s, {True{} : Bool}}
+      {AtlasPlacement{px, py, s, {True{} : Bool}} : AtlasPlacement}
 
 def atlas_place.if_6(cond: Bool, +s: AtlasState, +w: P.I64, +h: P.I64) -> AtlasPlacement:
   match cond:
     case True{}:
-      AtlasPlacement{{P.I64{4294967295, 4294967295} : P.I64}, {P.I64{4294967295, 4294967295} : P.I64}, s, {False{} : Bool}}
+      {AtlasPlacement{{P.I64{4294967295, 4294967295} : P.I64}, {P.I64{4294967295, 4294967295} : P.I64}, s, {False{} : Bool}} : AtlasPlacement}
     case False{}:
       +px = AtlasState.get_shelf_x(s)
       +py = AtlasState.get_shelf_y(s)
@@ -116,7 +116,7 @@ def atlas_place.if_3(cond: Bool, +s: AtlasState, +h: P.I64, +w: P.I64) -> AtlasP
 def atlas_place.if_2(cond: Bool, +st: AtlasState, +w: P.I64, +h: P.I64) -> AtlasPlacement:
   match cond:
     case True{}:
-      AtlasPlacement{{P.I64{4294967295, 4294967295} : P.I64}, {P.I64{4294967295, 4294967295} : P.I64}, st, {False{} : Bool}}
+      {AtlasPlacement{{P.I64{4294967295, 4294967295} : P.I64}, {P.I64{4294967295, 4294967295} : P.I64}, st, {False{} : Bool}} : AtlasPlacement}
     case False{}:
       +s = st
       atlas_place.if_3((P.I64.is_gt(AtlasState.get_shelf_x(s), {P.I64{0, 0} : P.I64}) && P.I64.is_gt(P.I64.add(AtlasState.get_shelf_x(s), w), AtlasState.get_atlas_w(s))), s, h, w)
@@ -124,19 +124,21 @@ def atlas_place.if_2(cond: Bool, +st: AtlasState, +w: P.I64, +h: P.I64) -> Atlas
 def atlas_place(+st: AtlasState, +w: P.I64, +h: P.I64) -> AtlasPlacement:
   atlas_place.if_2(((((Bool.not(AtlasState.get_ok(st)) || P.I64.is_le(w, {P.I64{0, 0} : P.I64})) || P.I64.is_le(h, {P.I64{0, 0} : P.I64})) || P.I64.is_gt(w, AtlasState.get_atlas_w(st))) || P.I64.is_gt(h, AtlasState.get_atlas_h(st))), st, w, h)
 
-def atlas_pack_rects.while_exit_11(+i: U32, +count: U32, +st: AtlasState, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, out_x: P.Buf, out_y: P.Buf) -> Bool:
+def atlas_pack_rects.while_exit_11(+i: U32, +count: U32, +st: AtlasState, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, +out_x: List<&2, P.I64>, +out_y: List<&2, P.I64>) -> Bool:
   {True{} : Bool}
 
-@unsafe def atlas_pack_rects.if_12(cond: Bool, out_x: P.Buf, +i: U32, +pl: AtlasPlacement, out_y: P.Buf, +st: AtlasState, +count: U32, +_fuel_10: Nat, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>) -> Bool:
+@unsafe def atlas_pack_rects.if_12(cond: Bool, +out_x: List<&2, P.I64>, +i: U32, +pl: AtlasPlacement, +out_y: List<&2, P.I64>, +st: AtlasState, +count: U32, +_fuel_10: Nat, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
+      +out_x = P.List.set_at(P.I64, out_x, U32.to_nat(P.U64.to_u32(P.U64.from_u32(i))), AtlasPlacement.get_x(pl))
+      +out_y = P.List.set_at(P.I64, out_y, U32.to_nat(P.U64.to_u32(P.U64.from_u32(i))), AtlasPlacement.get_y(pl))
       +st = AtlasPlacement.get_state(pl)
       +i = (i + {1 : U32} : U32)
       atlas_pack_rects.while_10(_fuel_10, U32.is_lt(i, count), i, count, st, rects_w, rects_h, out_x, out_y)
 
-@unsafe def atlas_pack_rects.while_10(_fuel_10: Nat, _cond: Bool, +i: U32, +count: U32, +st: AtlasState, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, out_x: P.Buf, out_y: P.Buf) -> Bool:
+@unsafe def atlas_pack_rects.while_10(_fuel_10: Nat, _cond: Bool, +i: U32, +count: U32, +st: AtlasState, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, +out_x: List<&2, P.I64>, +out_y: List<&2, P.I64>) -> Bool:
   match _fuel_10 _cond:
     case 0n _:
       atlas_pack_rects.while_exit_11(i, count, st, rects_w, rects_h, out_x, out_y)
@@ -146,7 +148,7 @@ def atlas_pack_rects.while_exit_11(+i: U32, +count: U32, +st: AtlasState, +rects
       +pl = atlas_place(st, P.List.get_i64(rects_w, P.U64.to_u32(P.U64.from_u32(i))), P.List.get_i64(rects_h, P.U64.to_u32(P.U64.from_u32(i))))
       atlas_pack_rects.if_12(Bool.not(AtlasPlacement.get_ok(pl)), out_x, i, pl, out_y, st, count, _fuel_10, rects_w, rects_h)
 
-def atlas_pack_rects.if_9(cond: Bool, +atlas_w: P.I64, +atlas_h: P.I64, +pad: P.I64, +count: U32, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, out_x: P.Buf, out_y: P.Buf) -> Bool:
+def atlas_pack_rects.if_9(cond: Bool, +atlas_w: P.I64, +atlas_h: P.I64, +pad: P.I64, +count: U32, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, +out_x: List<&2, P.I64>, +out_y: List<&2, P.I64>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
@@ -155,14 +157,14 @@ def atlas_pack_rects.if_9(cond: Bool, +atlas_w: P.I64, +atlas_h: P.I64, +pad: P.
       +i = {0 : U32}
       atlas_pack_rects.while_10(U32.to_nat(65536), U32.is_lt(i, count), i, count, st, rects_w, rects_h, out_x, out_y)
 
-def atlas_pack_rects.if_8(cond: Bool, +count: U32, out_x: P.Buf, out_y: P.Buf, +atlas_w: P.I64, +atlas_h: P.I64, +pad: P.I64, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>) -> Bool:
+def atlas_pack_rects.if_8(cond: Bool, +count: U32, +out_x: List<&2, P.I64>, +out_y: List<&2, P.I64>, +atlas_w: P.I64, +atlas_h: P.I64, +pad: P.I64, +rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      atlas_pack_rects.if_9((P.U64.is_gt(P.U64.from_u32(count), P.U64{0, 0}) || P.U64.is_gt(P.U64.from_u32(count), P.U64{0, 0})), atlas_w, atlas_h, pad, count, rects_w, rects_h, out_x, out_y)
+      atlas_pack_rects.if_9((P.U64.is_gt(P.U64.from_u32(count), P.U64.from_u32(P.List.len_u32(P.I64, out_x))) || P.U64.is_gt(P.U64.from_u32(count), P.U64.from_u32(P.List.len_u32(P.I64, out_y)))), atlas_w, atlas_h, pad, count, rects_w, rects_h, out_x, out_y)
 
-def atlas_pack_rects(+rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, +count: U32, +atlas_w: P.I64, +atlas_h: P.I64, +pad: P.I64, out_x: P.Buf, out_y: P.Buf) -> Bool:
+def atlas_pack_rects(+rects_w: List<&2, P.I64>, +rects_h: List<&2, P.I64>, +count: U32, +atlas_w: P.I64, +atlas_h: P.I64, +pad: P.I64, +out_x: List<&2, P.I64>, +out_y: List<&2, P.I64>) -> Bool:
   atlas_pack_rects.if_8((P.U64.is_gt(P.U64.from_u32(count), P.U64.from_u32(P.List.len_u32(P.I64, rects_w))) || P.U64.is_gt(P.U64.from_u32(count), P.U64.from_u32(P.List.len_u32(P.I64, rects_h)))), count, out_x, out_y, atlas_w, atlas_h, pad, rects_w, rects_h)
 
 def atlas_cache_key(+font_id: U32, +gid: U32, +size_bucket: U32) -> P.U64:
@@ -203,13 +205,16 @@ def atlas_cache_find(+keys: List<&2, P.U64>, +count: U32, +key: P.U64) -> P.I64:
   +i = {P.U64{0, 0} : P.U64}
   atlas_cache_find.while_14(U32.to_nat(65536), P.U64.is_lt(i, n), i, n, keys, key)
 
-def atlas_cache_insert.if_17(cond: Bool, +count: U32, keys: P.Buf, +idx: P.U64, +key: P.U64, xs: P.Buf, +x: P.I64, ys: P.Buf, +y: P.I64) -> U32:
+def atlas_cache_insert.if_17(cond: Bool, +count: U32, +keys: List<&2, P.U64>, +idx: P.U64, +key: P.U64, +xs: List<&2, P.I64>, +x: P.I64, +ys: List<&2, P.I64>, +y: P.I64) -> U32:
   match cond:
     case True{}:
       count
     case False{}:
+      +keys = P.List.set_at(P.U64, keys, U32.to_nat(P.U64.to_u32(idx)), key)
+      +xs = P.List.set_at(P.I64, xs, U32.to_nat(P.U64.to_u32(idx)), x)
+      +ys = P.List.set_at(P.I64, ys, U32.to_nat(P.U64.to_u32(idx)), y)
       (count + {1 : U32} : U32)
 
-def atlas_cache_insert(keys: P.Buf, xs: P.Buf, ys: P.Buf, +count: U32, +key: P.U64, +x: P.I64, +y: P.I64) -> U32:
+def atlas_cache_insert(+keys: List<&2, P.U64>, +xs: List<&2, P.I64>, +ys: List<&2, P.I64>, +count: U32, +key: P.U64, +x: P.I64, +y: P.I64) -> U32:
   +idx = P.U64.from_u32(count)
-  atlas_cache_insert.if_17(((P.U64.is_ge(idx, P.U64{0, 0}) || P.U64.is_ge(idx, P.U64{0, 0})) || P.U64.is_ge(idx, P.U64{0, 0})), count, keys, idx, key, xs, x, ys, y)
+  atlas_cache_insert.if_17(((P.U64.is_ge(idx, P.U64.from_u32(P.List.len_u32(P.U64, keys))) || P.U64.is_ge(idx, P.U64.from_u32(P.List.len_u32(P.I64, xs)))) || P.U64.is_ge(idx, P.U64.from_u32(P.List.len_u32(P.I64, ys)))), count, keys, idx, key, xs, x, ys, y)

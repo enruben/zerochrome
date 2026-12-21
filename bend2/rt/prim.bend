@@ -647,3 +647,12 @@ def List.repeat.go(-T: Data, n: Nat, +v: T, acc: List<&2, T>) -> List<&2, T>:
 
 def List.repeat(-T: Data, count: U32, +v: T) -> List<&2, T>:
   List.repeat.go(T, U32.to_nat(count), v, Nil{})
+
+def List.set_at(-T: Data, xs: List<&2, T>, idx: Nat, v: T) -> List<&2, T>:
+  match xs idx:
+    case Nil{} _:
+      Nil{}
+    case Con{_, t} 0n:
+      Con{v, t}
+    case Con{h, t} 1n+p:
+      Con{h, List.set_at(T, t, p, v)}
