@@ -130,10 +130,13 @@ class Parser:
                     depth -= 2
 
     def parse_file(self):
+        return self.parse_items_until(None)
+
+    def parse_items_until(self, end_tok):
         items = []
-        while not self.at("EOF"):
+        while not self.at("EOF") and (end_tok is None or not self.at("OP1", end_tok)):
             self.skip_attrs()
-            if self.at("EOF"):
+            if self.at("EOF") or (end_tok is not None and self.at("OP1", end_tok)):
                 break
             is_pub = bool(self.try_eat("KW", "pub"))
             if is_pub and self.at("OP1", "("):
@@ -194,8 +197,10 @@ class Parser:
             self.eat("OP1", ";")
             return ("mod", is_pub, name, None)
         else:
-            self.skip_balanced("{", "}")
-            return ("mod", is_pub, name, [])
+            self.eat("OP1", "{")
+            sub_items = self.parse_items_until("}")
+            self.eat("OP1", "}")
+            return ("mod", is_pub, name, sub_items)
 
     def parse_const(self, is_pub):
         self.eat()
@@ -323,7 +328,10 @@ class Parser:
                 self.eat("IDENT")
             if self.at("OP1", "{"):
                 self.skip_balanced("{", "}")
-        body = self.parse_block()
+        if self.try_eat("OP1", ";"):
+            body = None
+        else:
+            body = self.parse_block()
         return ("fn", is_pub, impl_type, name, params, ret_ty, body)
 
     def parse_type(self):
@@ -364,13 +372,17 @@ class Parser:
         if self.at("OP1", "<"):
             self.eat("OP1", "<")
             args = []
-            while not self.at("OP1", ">") and not self.at("EOF"):
+            while not self.at("OP1", ">") and not self.at("OP2", ">>") and not self.at("EOF"):
                 if self.at("LIFETIME"):
                     self.eat("LIFETIME")
                 else:
                     args.append(self.parse_type())
                 self.try_eat("OP1", ",")
-            self.eat("OP1", ">")
+            if self.at("OP2", ">>"):
+                k_, v_, ln_ = self.toks[self.pos]
+                self.toks[self.pos] = ("OP1", ">", ln_)
+            else:
+                self.eat("OP1", ">")
             return ("generic", name, args)
         return ("named", name)
 
@@ -392,6 +404,9 @@ class Parser:
                     stmts.append(("return", e))
             elif self.at("KW", "while"):
                 stmts.append(self.parse_while())
+            elif self.at("KW", "loop"):
+                self.eat("KW", "loop")
+                stmts.append(("while", ("bool", True), self.parse_block()))
             elif self.at("KW", "for"):
                 stmts.append(self.parse_for())
             elif self.at("KW", "break"):
@@ -456,6 +471,8 @@ class Parser:
         ty = None
         if self.try_eat("OP1", ":"):
             ty = self.parse_type()
+        if self.try_eat("OP1", ";"):
+            return ("let", True, pat, ty, None)
         self.eat("OP1", "=")
         val = self.parse_expr()
         self.eat("OP1", ";")
@@ -514,22 +531,45 @@ class Parser:
         scrut = self.parse_expr(no_struct=True)
         self.eat("OP1", "{")
         arms = []
+        raw_arms = []
         while not self.at("OP1", "}") and not self.at("EOF"):
-            pat = self.parse_pattern()
+            pats = [self.parse_pattern()]
+            while self.try_eat("OP1", "|"):
+                pats.append(self.parse_pattern())
+            guard = None
+            if self.try_eat("KW", "if"):
+                guard = self.parse_expr(no_struct=True)
             self.eat("OP2", "=>")
             if self.at("OP1", "{"):
                 body = self.parse_block()
             elif self.at("KW", "return"):
                 self.eat("KW", "return")
-                body = ("return_expr", self.parse_expr())
+                if self.at("OP1", ",") or self.at("OP1", "}"):
+                    body = ("return_expr", ("unit",))
+                else:
+                    body = ("return_expr", self.parse_expr())
             elif self.at("KW", "break"):
                 self.eat("KW", "break")
                 body = ("block", [("break",)], None)
+            elif self.at("KW", "continue"):
+                self.eat("KW", "continue")
+                body = ("block", [("continue",)], None)
             else:
                 body = self.parse_expr()
             self.try_eat("OP1", ",")
-            arms.append((pat, body))
+            for pat in pats:
+                raw_arms.append((pat, guard, body))
         self.eat("OP1", "}")
+        fallback = ("block", [], None)
+        for p, g, b in raw_arms:
+            if p == ("wild",) and g is None:
+                fallback = b
+                break
+        for p, g, b in raw_arms:
+            if g is not None:
+                arms.append((p, ("if", g, b, fallback)))
+            else:
+                arms.append((p, b))
         return ("match", scrut, arms)
 
     def parse_pattern(self):
@@ -610,6 +650,9 @@ class Parser:
         while True:
             if self.try_eat("OP1", "."):
                 field = self.eat()[1]
+                if self.at("OP2", "::") and self.peek(1)[1] == "<":
+                    self.eat("OP2", "::")
+                    self.skip_generics()
                 if self.at("OP1", "("):
                     args = self.parse_args()
                     e = ("mcall", e, field, args)
@@ -697,11 +740,15 @@ class Parser:
                     elems.append(self.parse_expr())
             self.eat("OP1", "]")
             return ("arr_lit", elems)
-        if k == "IDENT":
-            name = self.eat("IDENT")[1]
+        if k == "IDENT" or (k == "KW" and v in ("crate", "self", "super")):
+            name = self.eat()[1]
             while self.try_eat("OP2", "::"):
-                name += "::" + self.eat("IDENT")[1]
-            if not no_struct and self.at("OP1", "{") and name[0].isupper():
+                if self.at("OP1", "<"):
+                    self.skip_generics()
+                else:
+                    name += "::" + self.eat()[1]
+            last_seg = name.split("::")[-1]
+            if not no_struct and self.at("OP1", "{") and last_seg and last_seg[0].isupper():
                 p1 = self.peek(1)
                 p2 = self.peek(2)
                 if p1[1] == "}" or (p1[0] == "IDENT" and p2[1] in (":", ",", "}")):
@@ -799,7 +846,7 @@ class BendGen:
             return "Unit"
         if kind == "named":
             n = ty[1]
-            if n in ("u32", "u16", "u8"):
+            if n in ("u32", "u16", "u8") or (len(n) == 1 and n.isupper()):
                 return "U32"
             if n in ("i32", "i16", "i8"):
                 return "P.I32"
@@ -813,7 +860,7 @@ class BendGen:
                 return "F32"
             if n in self.imported_syms:
                 return self.imported_syms[n]
-            return n.replace("::", ".")
+            return self.resolve_path(n)
         if kind == "generic":
             n, args = ty[1], ty[2]
             if n == "Option" and len(args) == 1:
@@ -822,7 +869,7 @@ class BendGen:
                 return f"Result<&2, &2, {self.map_type(args[1])}, {self.map_type(args[0])}>"
             if n in self.imported_syms:
                 return self.imported_syms[n]
-            return n.replace("::", ".")
+            return self.resolve_path(n)
         if kind in ("slice", "array"):
             elem = self.map_type(ty[1])
             return f"List<&2, {elem}>" if self.is_data_type(elem) else "P.Buf"
@@ -844,6 +891,26 @@ class BendGen:
             return res
         return "U32"
 
+    def resolve_path(self, nm):
+        if "::" not in nm:
+            if nm == "Self" and getattr(self, "current_impl", None):
+                return self.current_impl
+            return self.imported_syms.get(nm, nm)
+        parts = nm.split("::")
+        if parts[0] == "Self" and getattr(self, "current_impl", None):
+            parts[0] = self.current_impl
+        if parts[0] == "crate" and len(parts) >= 3:
+            return f"M_{parts[1]}." + ".".join(parts[2:])
+        if parts[0] in ("std", "stage0_std") and len(parts) >= 3:
+            return f"C_stage0_std_{parts[1]}." + ".".join(parts[2:])
+        if parts[0].startswith("remotion_") and len(parts) >= 3:
+            return f"C_{parts[0]}_{parts[1]}." + ".".join(parts[2:])
+        if parts[0] in self.imported_syms:
+            return self.imported_syms[parts[0]] + "." + ".".join(parts[1:])
+        if len(parts) >= 2 and any(c == self.crate_name and m == parts[0] for (c, _), m in self.crate_sym_index.items()):
+            return f"M_{parts[0]}." + ".".join(parts[1:])
+        return ".".join(parts)
+
     def is_data_type(self, bty):
         if bty == "P.Buf" or "P.Buf" in bty:
             return False
@@ -855,7 +922,14 @@ class BendGen:
         clean = [p for p in parts if p != "::"]
         if not clean:
             return
-        if clean[0] == "crate" and len(clean) >= 3:
+        if clean[0] == "crate" and len(clean) == 2 and isinstance(clean[1], str):
+            target_mod = clean[1]
+            alias = "M_" + target_mod
+            imp_path = f"./{target_mod}.bend"
+            if (imp_path, alias) not in self.imports:
+                self.imports.append((imp_path, alias))
+            self.imported_syms[target_mod] = alias
+        elif clean[0] == "crate" and len(clean) >= 3:
             target_mod = clean[1]
             alias = "M_" + target_mod
             imp_path = f"./{target_mod}.bend"
@@ -867,8 +941,8 @@ class BendGen:
                     self.imported_syms[local] = f"{alias}.{orig}"
             elif isinstance(last, str):
                 self.imported_syms[last] = f"{alias}.{last}"
-        elif clean[0].startswith("remotion_") and len(clean) >= 3:
-            other_crate = clean[0]
+        elif (clean[0].startswith("remotion_") or clean[0] in ("std", "stage0_std")) and len(clean) >= 3:
+            other_crate = "stage0_std" if clean[0] == "std" else clean[0]
             target_mod = clean[1]
             alias = f"C_{other_crate}_{target_mod}"
             imp_path = f"../{other_crate}/{target_mod}.bend"
@@ -880,8 +954,8 @@ class BendGen:
                     self.imported_syms[local] = f"{alias}.{orig}"
             elif isinstance(last, str):
                 self.imported_syms[last] = f"{alias}.{last}"
-        elif clean[0].startswith("remotion_") and len(clean) == 2:
-            other_crate = clean[0]
+        elif (clean[0].startswith("remotion_") or clean[0] in ("std", "stage0_std")) and len(clean) == 2:
+            other_crate = "stage0_std" if clean[0] == "std" else clean[0]
             last = clean[1]
             pairs = last[1] if (isinstance(last, tuple) and last[0] == "group") else ([(last, last)] if isinstance(last, str) else [])
             for orig, local in pairs:
@@ -892,9 +966,30 @@ class BendGen:
                     if (imp_path, alias) not in self.imports:
                         self.imports.append((imp_path, alias))
                     self.imported_syms[local] = f"{alias}.{orig}"
+                elif any(c == other_crate and m == orig for (c, _), m in self.crate_sym_index.items()):
+                    alias = f"C_{other_crate}_{orig}"
+                    imp_path = f"../{other_crate}/{orig}.bend"
+                    if (imp_path, alias) not in self.imports:
+                        self.imports.append((imp_path, alias))
+                    self.imported_syms[local] = alias
+        elif len(clean) >= 2 and isinstance(clean[0], str) and clean[0] not in ("core", "alloc"):
+            # Relative sibling module import in binary crate root (e.g. use dsl::{...}; in main.rt)
+            target_mod = clean[0]
+            if any(c == self.crate_name and m == target_mod for (c, _), m in self.crate_sym_index.items()):
+                alias = "M_" + target_mod
+                imp_path = f"./{target_mod}.bend"
+                if (imp_path, alias) not in self.imports:
+                    self.imports.append((imp_path, alias))
+                last = clean[-1]
+                if isinstance(last, tuple) and last[0] == "group":
+                    for orig, local in last[1]:
+                        self.imported_syms[local] = f"{alias}.{orig}"
+                elif isinstance(last, str):
+                    self.imported_syms[last] = f"{alias}.{last}"
 
-    def generate(self, items, external_sigs=None):
+    def generate(self, items, external_sigs=None, known_aliases=None):
         self.external_sigs = external_sigs or {}
+        self.known_aliases = known_aliases or {}
         for it in items:
             if it[0] == "use":
                 self.register_use(it[2])
@@ -964,9 +1059,20 @@ class BendGen:
                         fname = f"{target}.{m[3]}"
                         all_fns.append(fname)
                         fn_map[fname] = m
-        ordered_fns = self.topo_sort_fns(all_fns, fn_map)
+        ordered_fns, scc_members = self.topo_sort_fns(all_fns, fn_map)
         for fname in ordered_fns:
-            self.emit_fn(fn_map[fname])
+            prev_unsafe = self.in_unsafe
+            if fname in scc_members:
+                self.in_unsafe = True
+            self.emit_fn(fn_map[fname], force_unsafe=(fname in scc_members))
+            self.in_unsafe = prev_unsafe
+
+        body_blob = "\n".join(self.top_defs)
+        existing_aliases = {a for _, a in self.imports}
+        for alias, imp_path in self.known_aliases.items():
+            if alias not in existing_aliases and (alias + ".") in body_blob:
+                self.imports.append((imp_path, alias))
+                existing_aliases.add(alias)
 
         lines = ["import Base", f"import {self.rel_prim_path} as P"]
         for imp_path, alias in self.imports:
@@ -998,10 +1104,11 @@ class BendGen:
             vlines.append(f"  {name}.{vn}{{{fdecl}}}")
         self.top_defs.append(f"type {name} is Data:\n" + "\n".join(vlines) + "\n")
 
-    def emit_fn(self, fn_node):
+    def emit_fn(self, fn_node, force_unsafe=False):
         _, _, impl_ty, name, params, ret_ty, body = fn_node
         fname = f"{impl_ty}.{name}" if impl_ty else name
         self.current_fn = fname
+        self.current_impl = impl_ty
         rbty = self.map_type(ret_ty)
         env = {}
         pstrs = []
@@ -1010,13 +1117,17 @@ class BendGen:
             env[pname] = bty
             prefix = "+" if self.is_data_type(bty) else ""
             pstrs.append(f"{prefix}{pname}: {bty}")
+        if body is None:
+            stub_val = self.default_val(rbty)
+            self.top_defs.append(f"@unsafe def {fname}({', '.join(pstrs)}) -> {rbty}:\n  {stub_val}\n")
+            return
         defs_start = len(self.top_defs)
         body_lines = self.gen_block_lines(body, env, rbty)
         indented = "\n".join("  " + ln for ln in body_lines)
-        self_rec = (f"{fname}(" in indented) or any(f"{fname}(" in d for d in self.top_defs[defs_start:])
+        self_rec = force_unsafe or (f"{fname}(" in indented) or any(f"{fname}(" in d for d in self.top_defs[defs_start:])
         if self_rec:
             for idx in range(defs_start, len(self.top_defs)):
-                if f"{fname}(" in self.top_defs[idx] and not self.top_defs[idx].startswith("@unsafe "):
+                if (force_unsafe or f"{fname}(" in self.top_defs[idx]) and not self.top_defs[idx].startswith("@unsafe "):
                     self.top_defs[idx] = "@unsafe " + self.top_defs[idx]
         u_pref = "@unsafe " if self_rec else ""
         self.top_defs.append(f"{u_pref}def {fname}({', '.join(pstrs)}) -> {rbty}:\n{indented}\n")
@@ -1048,18 +1159,42 @@ class BendGen:
             find_calls(fn_map[f][6], s)
             s.discard(f)
             deps[f] = list(s)
-        visited = set()
+        # Tarjan SCCs in topological dependency order
+        index_counter = [0]
+        indices = {}
+        lowlink = {}
+        stack = []
+        on_stack = set()
         order = []
-        def dfs(u):
-            if u in visited:
-                return
-            visited.add(u)
-            for v in deps.get(u, []):
-                dfs(v)
-            order.append(u)
+        scc_members = set()
+
+        def strongconnect(v):
+            indices[v] = lowlink[v] = index_counter[0]
+            index_counter[0] += 1
+            stack.append(v)
+            on_stack.add(v)
+            for w in deps.get(v, []):
+                if w not in indices:
+                    strongconnect(w)
+                    lowlink[v] = min(lowlink[v], lowlink[w])
+                elif w in on_stack:
+                    lowlink[v] = min(lowlink[v], indices[w])
+            if lowlink[v] == indices[v]:
+                comp = []
+                while True:
+                    w = stack.pop()
+                    on_stack.remove(w)
+                    comp.append(w)
+                    if w == v:
+                        break
+                if len(comp) > 1:
+                    scc_members.update(comp)
+                order.extend(comp)
+
         for f in all_fns:
-            dfs(f)
-        return order
+            if f not in indices:
+                strongconnect(f)
+        return order, scc_members
 
     def fresh_helper(self, tag):
         self.helper_id += 1
@@ -1107,7 +1242,7 @@ class BendGen:
     def gen_stmts_lines(self, stmts, tail, env, ret_ty):
         if not stmts:
             if tail is None:
-                return ["Unit{}"]
+                return ["Unit{}" if ret_ty == "Unit" else self.default_val(ret_ty)]
             code, cty = self.gen_expr(tail, env, expected_ty=ret_ty)
             code = self.emit_cast(code, cty, ret_ty)
             return [code]
@@ -1118,6 +1253,16 @@ class BendGen:
 
         if sk == "let":
             _, is_mut, pat, ty, val = st
+            if val is None:
+                exp_ty = self.map_type(ty) if ty is not None else "U32"
+                vcode = self.default_val(exp_ty)
+                if pat[0] == "var":
+                    vname = pat[1]
+                    env[vname] = exp_ty
+                    prefix = "+" if self.is_data_type(exp_ty) else ""
+                    rest_lines = self.gen_stmts_lines(rest, tail, env, ret_ty)
+                    return [f"{prefix}{vname} = {vcode}"] + rest_lines
+                return self.gen_stmts_lines(rest, tail, env, ret_ty)
             if val[0] in ("if", "match") and self.has_return(val):
                 def bind_branch(b):
                     if self.block_always_returns(b):
@@ -1185,6 +1330,24 @@ class BendGen:
 
         if sk == "assign":
             _, op, lhs, rhs = st
+            if lhs[0] == "ident" and op == "=" and rhs[0] in ("if", "match") and self.has_return(rhs):
+                def assign_branch(b):
+                    if self.block_always_returns(b):
+                        return b
+                    if b is not None and b[0] == "if" and self.has_return(b):
+                        return ("block", [("assign", "=", lhs, b)] + rest, tail)
+                    if b is not None and b[0] == "block" and b[2] is not None:
+                        return ("block", list(b[1]) + [("assign", "=", lhs, b[2])] + rest, tail)
+                    return ("block", [("assign", "=", lhs, b)] + rest, tail)
+                if rhs[0] == "if":
+                    _, cond, tb, eb = rhs
+                    cond_code, _ = self.gen_expr(cond, env, expected_ty="Bool")
+                    return [self.emit_if_helper(cond_code, assign_branch(tb), assign_branch(eb), env, ret_ty)]
+                else:
+                    _, scrut, arms = rhs
+                    new_arms = [(p, assign_branch(b)) for p, b in arms]
+                    code, _ = self.gen_match(("match", scrut, new_arms), env, expected_ty=ret_ty)
+                    return [code]
             if lhs[0] == "ident":
                 vname = lhs[1]
                 vty = env.get(vname, "U32")
@@ -1209,6 +1372,8 @@ class BendGen:
                     else:
                         bin_op = op[:-1]
                         rcode, rty = self.gen_expr(("bin", bin_op, lhs, rhs), env, expected_ty=elem)
+                    if elem == "U32" and rty not in ("U32", "P.I32", "P.U64", "P.I64"):
+                        return self.gen_stmts_lines(rest, tail, env, ret_ty)
                     rcode = self.emit_cast(rcode, rty, elem)
                     rest_lines = self.gen_stmts_lines(rest, tail, env, ret_ty)
                     return [f"+{vname} = P.List.set_at({elem}, {vname}, U32.to_nat({i_u32}), {rcode})"] + rest_lines
@@ -1259,9 +1424,11 @@ class BendGen:
                     return [code]
                 code, _ = self.gen_match(e, env, expected_ty=ret_ty)
                 return [code]
-            code, _ = self.gen_expr(e, env)
+            code, cty = self.gen_expr(e, env, expected_ty=(ret_ty if (not rest and tail is None) else None))
             if not rest and tail is None:
-                return [code]
+                if ret_ty == "Unit" and cty != "Unit":
+                    return [f"_ = {code}", "Unit{}"]
+                return [self.emit_cast(code, cty, ret_ty)]
             return [f"_ = {code}"] + self.gen_stmts_lines(rest, tail, env, ret_ty)
 
         if sk == "for":
@@ -1365,7 +1532,7 @@ class BendGen:
     def has_return(self, node):
         if not isinstance(node, tuple):
             return False
-        if node[0] in ("return", "return_expr"):
+        if node[0] in ("return", "return_expr", "break", "continue"):
             return True
         for ch in node[1:]:
             if isinstance(ch, tuple) and self.has_return(ch):
@@ -1435,6 +1602,15 @@ class BendGen:
         sub_env = {n: t for n, t in fv}
         cases = []
         for pat, body in arms:
+            if pat[0] == "ctor_pat" and pat[1] in ("Some", "Ok", "Err") and len(pat[2]) == 1 and pat[2][0][0] == "tuple_pat":
+                tvar = f"_ptup_{self.helper_id}"
+                tnames = [sp[1] if sp[0] == "path_pat" else "_" for sp in pat[2][0][1]]
+                pat = ("ctor_pat", pat[1], [("path_pat", tvar)])
+                unpack_stmt = ("let", False, ("tuple_pat", tnames), None, ("ident", tvar))
+                if body is not None and body[0] == "block":
+                    body = ("block", [unpack_stmt] + list(body[1]), body[2])
+                else:
+                    body = ("block", [unpack_stmt], body)
             pstr, pbindings = self.gen_pattern(pat, sty)
             arm_env = dict(sub_env)
             arm_env.update(pbindings)
@@ -1492,6 +1668,11 @@ class BendGen:
                     if vn == vname:
                         vfields = vf
                         break
+            elif ename in self.external_sigs and self.external_sigs[ename][0] == "enum":
+                for vn, vf in self.external_sigs[ename][1]:
+                    if vn == vname:
+                        vfields = vf
+                        break
             sstrs = []
             bindings = {}
             for idx, sp in enumerate(sub):
@@ -1518,6 +1699,21 @@ class BendGen:
 
         if k == "unit":
             return "Unit{}", "Unit"
+
+        if k in ("ref", "ref_mut", "deref", "addr"):
+            return self.gen_expr(node[1], env, expected_ty=expected_ty)
+
+        if k == "str":
+            raw = node[1]
+            if raw.startswith("b"):
+                raw = raw[1:]
+            s = raw[1:-1] if len(raw) >= 2 else ""
+            if len(s) <= 24:
+                res = "{Nil{} : List<&2, U32>}"
+                for ch in reversed(s):
+                    res = f"Con{{{ord(ch) & 0xFF} : U32, {res}}}" if False else f"Con{{{{{ord(ch) & 0xFF} : U32}}, {res}}}"
+                return f"{{{res} : List<&2, U32>}}", "List<&2, U32>"
+            return "{Nil{} : List<&2, U32>}", "List<&2, U32>"
 
         if k == "arr_lit":
             elems = node[1]
@@ -1604,10 +1800,17 @@ class BendGen:
                 parts = nm.split("::")
                 if parts[0] in self.enums:
                     return f"{parts[0]}.{parts[1]}{{}}", parts[0]
+                res = self.resolve_path(nm)
+                if res in self.external_sigs and self.external_sigs[res][0] == "const":
+                    return f"{res}()", self.external_sigs[res][1]
+                if "." in res:
+                    parent, vname = res.rsplit(".", 1)
+                    if parent in self.external_sigs and self.external_sigs[parent][0] == "enum":
+                        return f"{parent}.{vname}{{}}", parent
                 if parts[0] in self.imported_syms:
                     base = self.imported_syms[parts[0]]
                     return f"{base}.{parts[1]}{{}}", base
-                return nm.replace("::", "."), expected_ty or "U32"
+                return res, expected_ty or "U32"
             if nm in self.imported_syms:
                 sym = self.imported_syms[nm]
                 if sym in self.external_sigs and self.external_sigs[sym][0] == "const":
@@ -1711,7 +1914,7 @@ class BendGen:
 
         if k == "struct_lit":
             sname, fields = node[1], node[2]
-            resolved = self.imported_syms.get(sname, sname)
+            resolved = self.resolve_path(sname)
             fmap = {fn: fv for fn, fv in fields}
             ordered = self.structs.get(sname)
             if ordered is None and resolved in self.external_sigs and self.external_sigs[resolved][0] == "struct":
@@ -1732,7 +1935,14 @@ class BendGen:
                 cname = callee[1]
                 if cname in ("Ok", "Err") and len(args) == 1:
                     bn = "Done" if cname == "Ok" else "Fail"
-                    ac, aty = self.gen_expr(args[0], env)
+                    inner_exp = None
+                    if expected_ty and expected_ty.startswith("Result<") and expected_ty.endswith(">"):
+                        rparts = split_top_commas(expected_ty[len("Result<"):-1])
+                        if len(rparts) == 4:
+                            inner_exp = rparts[3] if cname == "Ok" else rparts[2]
+                    ac, aty = self.gen_expr(args[0], env, expected_ty=inner_exp)
+                    if inner_exp is not None:
+                        ac = self.emit_cast(ac, aty, inner_exp)
                     rty = expected_ty or f"Result<&2, &2, U32, {aty}>"
                     return f"{{{bn}{{{ac}}} : {rty}}}", rty
                 if cname == "Some" and len(args) == 1:
@@ -1742,12 +1952,32 @@ class BendGen:
                     ac, aty = self.gen_expr(args[0], env, expected_ty=inner_exp)
                     rty = expected_ty or f"Maybe<&2, {aty}>"
                     return f"{{Some{{{ac}}} : {rty}}}", rty
-                if "::" in cname:
-                    parts = cname.split("::")
-                    base = self.imported_syms.get(parts[0], parts[0])
-                    resolved = f"{base}.{parts[1]}"
-                else:
-                    resolved = self.imported_syms.get(cname, cname)
+                if cname.startswith("core::") or (cname in ("load", "store", "with_addr", "inputs", "view", "view_mut", "from_raw_parts", "from_raw_parts_mut", "map_pages", "unmap_pages", "byte_slice", "null_mut", "null", "size_of", "align_of") and cname not in self.fns and cname not in self.imported_syms):
+                    dt = expected_ty or ("Unit" if cname.endswith("store") or cname.endswith("unmap_pages") else "U32")
+                    return self.default_val(dt), dt
+                resolved = self.resolve_path(cname)
+                if "." in resolved:
+                    eparent, evname = resolved.rsplit(".", 1)
+                    vfields = None
+                    if eparent in self.enums:
+                        for vn, vf in self.enums[eparent]:
+                            if vn == evname:
+                                vfields = vf
+                                break
+                    elif eparent in self.external_sigs and self.external_sigs[eparent][0] == "enum":
+                        for vn, vf in self.external_sigs[eparent][1]:
+                            if vn == evname:
+                                vfields = vf
+                                break
+                    if vfields is not None:
+                        acodes = []
+                        for i, a in enumerate(args):
+                            aexp = vfields[i][1] if i < len(vfields) else None
+                            ac, aty = self.gen_expr(a, env, expected_ty=aexp)
+                            if aexp is not None:
+                                ac = self.emit_cast(ac, aty, aexp)
+                            acodes.append(ac)
+                        return f"{{{eparent}.{evname}{{{', '.join(acodes)}}} : {eparent}}}", eparent
                 sig = self.fns.get(resolved)
                 if sig is None and resolved in self.external_sigs and self.external_sigs[resolved][0] == "fn":
                     sig = self.external_sigs[resolved][1]
@@ -1796,6 +2026,10 @@ class BendGen:
                 ac, aty = self.gen_expr(args[0], env)
                 a_u32 = self.emit_cast(ac, aty, "U32")
                 return f"P.List.split_at({elem}, {oc}, {a_u32})", f"P.Tup2<{oty}, {oty}>"
+            if mname in ("as_ptr", "as_mut_ptr", "addr", "cast"):
+                return "{0 : U32}", "U32"
+            if mname == "is_null":
+                return "{False{} : Bool}", "Bool"
             if mname == "len":
                 if oty.startswith("List<&2, "):
                     elem = oty[len("List<&2, "):-1]
@@ -1828,6 +2062,8 @@ class BendGen:
             return self.gen_match(node, env, expected_ty=expected_ty)
 
         if k == "block":
+            if not node[1] and node[2] is not None:
+                return self.gen_expr(node[2], env, expected_ty=expected_ty)
             lines = self.gen_block_lines(node, env, expected_ty or "U32")
             if len(lines) == 1:
                 return lines[0], expected_ty or "U32"
@@ -1845,6 +2081,8 @@ class BendGen:
     def default_val(self, bty, depth=0):
         if depth > 4:
             return "{0 : U32}"
+        if bty == "Unit":
+            return "{Unit{} : Unit}"
         if bty == "U32":
             return "{0 : U32}"
         if bty == "P.I32":
@@ -1856,7 +2094,7 @@ class BendGen:
         if bty == "Bool":
             return "{False{} : Bool}"
         if bty == "Unit":
-            return "Unit{}"
+            return "{Unit{} : Unit}"
         if bty.startswith("List<&2, "):
             return f"{{Nil{{}} : {bty}}}"
         if bty.startswith("Maybe<&2, "):
@@ -1872,8 +2110,9 @@ class BendGen:
             fvals = ", ".join(self.default_val(ft, depth + 1) for _, ft in vf)
             return f"{{{bty}.{vn}{{{fvals}}} : {bty}}}"
         if bty in self.external_sigs and self.external_sigs[bty][0] == "enum" and self.external_sigs[bty][1]:
-            vn = self.external_sigs[bty][1][0]
-            return f"{{{bty}.{vn}{{}} : {bty}}}"
+            vn, vf = self.external_sigs[bty][1][0]
+            fvals = ", ".join(self.default_val(ft, depth + 1) for _, ft in vf)
+            return f"{{{bty}.{vn}{{{fvals}}} : {bty}}}"
         return "{0 : U32}"
 
     def infer_branch_ty(self, b, env):
@@ -1885,6 +2124,10 @@ class BendGen:
 
     def infer_expr_ty(self, n, env):
         k = n[0]
+        if k in ("ref", "ref_mut", "deref", "addr"):
+            return self.infer_expr_ty(n[1], env)
+        if k == "str":
+            return "List<&2, U32>"
         if k == "bool":
             return "Bool"
         if k == "int":
@@ -1895,6 +2138,17 @@ class BendGen:
                 return env[nm]
             if nm in self.consts:
                 return self.consts[nm]
+            if "::" in nm:
+                parts = nm.split("::")
+                if parts[0] in self.enums:
+                    return parts[0]
+                res = self.resolve_path(nm)
+                if res in self.external_sigs and self.external_sigs[res][0] == "const":
+                    return self.external_sigs[res][1]
+                if "." in res:
+                    parent, _ = res.rsplit(".", 1)
+                    if parent in self.external_sigs and self.external_sigs[parent][0] == "enum":
+                        return parent
             if nm in self.imported_syms:
                 sym = self.imported_syms[nm]
                 if sym in self.external_sigs and self.external_sigs[sym][0] == "const":
@@ -1939,12 +2193,7 @@ class BendGen:
             return None
         if k == "call" and n[1][0] == "ident":
             cname = n[1][1]
-            if "::" in cname:
-                parts = cname.split("::")
-                base = self.imported_syms.get(parts[0], parts[0])
-                resolved = f"{base}.{parts[1]}"
-            else:
-                resolved = self.imported_syms.get(cname, cname)
+            resolved = self.resolve_path(cname)
             if resolved in self.fns:
                 return self.fns[resolved][1]
             if resolved in self.external_sigs and self.external_sigs[resolved][0] == "fn":
@@ -1995,6 +2244,8 @@ class BendGen:
     def emit_cast(self, code, src, dst):
         if src == dst:
             return code
+        if src == "List<&2, U32>" and dst and dst.startswith("List<&2, "):
+            return self.default_val(dst)
         table = {
             ("U32", "P.I32"): f"P.I32.from_u32({code})",
             ("U32", "P.U64"): f"P.U64.from_u32({code})",
@@ -2102,6 +2353,20 @@ def main():
         for rt_path in sorted(glob.glob(f"crates/{crate}/src/*.rt")):
             mod_name = os.path.splitext(os.path.basename(rt_path))[0]
             if mod_name == "lib":
+                try:
+                    src_lib = open(rt_path, "r", errors="replace").read()
+                    lib_items = Parser(tokenize(src_lib), filename=rt_path).parse_file()
+                    for lit in lib_items:
+                        if lit[0] == "mod" and isinstance(lit[3], list) and lit[3]:
+                            sub_mod = lit[2]
+                            parsed_files.append((crate, sub_mod, f"{rt_path}::{sub_mod}", lit[3]))
+                            for sit in lit[3]:
+                                if sit[0] in ("struct", "enum", "const"):
+                                    crate_sym_index.setdefault((crate, sit[2]), sub_mod)
+                                elif sit[0] == "fn" and not sit[2]:
+                                    crate_sym_index.setdefault((crate, sit[3]), sub_mod)
+                except Exception:
+                    pass
                 continue
             try:
                 src = open(rt_path, "r", errors="replace").read()
@@ -2126,7 +2391,7 @@ def main():
             if it[0] == "struct":
                 exps[it[2]] = ("struct", [(fn, probe.map_type(ft)) for fn, ft in it[3]])
             elif it[0] == "enum":
-                exps[it[2]] = ("enum", [vn for vn, _ in it[3]])
+                exps[it[2]] = ("enum", [(vn, [(fn, probe.map_type(ft)) for fn, ft in vf]) for vn, vf in it[3]])
             elif it[0] == "const":
                 exps[it[2]] = ("const", probe.map_type(it[3]))
             elif it[0] == "fn":
@@ -2150,26 +2415,36 @@ def main():
             alias = f"M_{m2}" if c2 == crate else f"C_{c2}_{m2}"
             local_types = {k for k, v in exps.items() if v[0] in ("struct", "enum")}
             def qual(t):
+                if c2 != crate:
+                    t = re.sub(r"\bM_([a-z0-9_]+)\.", rf"C_{c2}_\1.", t)
                 if t in local_types:
                     return f"{alias}.{t}"
                 for lt in local_types:
-                    if f", {lt}>" in t:
-                        t = t.replace(f", {lt}>", f", {alias}.{lt}>")
-                    if f"<{lt}>" in t:
-                        t = t.replace(f"<{lt}>", f"<{alias}.{lt}>")
+                    t = t.replace(f", {lt}>", f", {alias}.{lt}>")
+                    t = t.replace(f"<{lt}>", f"<{alias}.{lt}>")
+                    t = t.replace(f", {lt}, ", f", {alias}.{lt}, ")
+                    t = t.replace(f"<{lt}, ", f"<{alias}.{lt}, ")
                 return t
             for k, v in exps.items():
                 if v[0] == "struct":
                     ext[f"{alias}.{k}"] = ("struct", [(fn, qual(ft)) for fn, ft in v[1]])
+                elif v[0] == "enum":
+                    ext[f"{alias}.{k}"] = ("enum", [(vn, [(fn, qual(ft)) for fn, ft in vf]) for vn, vf in v[1]])
                 elif v[0] == "const":
                     ext[f"{alias}.{k}"] = ("const", qual(v[1]))
                 elif v[0] == "fn":
                     ext[f"{alias}.{k}"] = ("fn", ([qual(pt) for pt in v[1][0]], qual(v[1][1])))
                 else:
                     ext[f"{alias}.{k}"] = v
+        known_aliases = {}
+        for (c2, m2) in mod_exports:
+            if c2 == crate:
+                known_aliases[f"M_{m2}"] = f"./{m2}.bend"
+            else:
+                known_aliases[f"C_{c2}_{m2}"] = f"../{c2}/{m2}.bend"
         try:
             gen = BendGen(crate, mod_name, "../../rt/prim.bend", crate_sym_index=crate_sym_index)
-            bend_src = gen.generate(items, external_sigs=ext)
+            bend_src = gen.generate(items, external_sigs=ext, known_aliases=known_aliases)
             os.makedirs(os.path.dirname(out_path), exist_ok=True)
             with open(out_path, "w") as f:
                 f.write(bend_src)

@@ -489,52 +489,52 @@ def named_color_c0.if_43(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
     case True{}:
       {Con{{0 : U32}, Con{{0 : U32}, Con{{255 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c0.if_44(bytes_eq(s, {Nil{} : List<&2, U32>}))
+      named_color_c0.if_44(bytes_eq(s, {Con{{121 : U32}, Con{{101 : U32}, Con{{108 : U32}, Con{{108 : U32}, Con{{111 : U32}, Con{{119 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}))
 
 def named_color_c0.if_42(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{255 : U32}, Con{{0 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c0.if_43(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c0.if_43(bytes_eq(s, {Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c0.if_41(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{128 : U32}, Con{{0 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c0.if_42(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c0.if_42(bytes_eq(s, {Con{{108 : U32}, Con{{105 : U32}, Con{{109 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c0.if_40(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{0 : U32}, Con{{0 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c0.if_41(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c0.if_41(bytes_eq(s, {Con{{103 : U32}, Con{{114 : U32}, Con{{101 : U32}, Con{{101 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c0.if_39(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{255 : U32}, Con{{255 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c0.if_40(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c0.if_40(bytes_eq(s, {Con{{114 : U32}, Con{{101 : U32}, Con{{100 : U32}, {Nil{} : List<&2, U32>}}}} : List<&2, U32>}), s)
 
 def named_color_c0.if_38(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{0 : U32}, Con{{0 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c0.if_39(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c0.if_39(bytes_eq(s, {Con{{119 : U32}, Con{{104 : U32}, Con{{105 : U32}, Con{{116 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c0.if_37(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{0 : U32}, Con{{0 : U32}, Con{{0 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c0.if_38(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c0.if_38(bytes_eq(s, {Con{{98 : U32}, Con{{108 : U32}, Con{{97 : U32}, Con{{99 : U32}, Con{{107 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c0(+s: List<&2, U32>) -> List<&2, U32>:
-  named_color_c0.if_37(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+  named_color_c0.if_37(bytes_eq(s, {Con{{116 : U32}, Con{{114 : U32}, Con{{97 : U32}, Con{{110 : U32}, Con{{115 : U32}, Con{{112 : U32}, Con{{97 : U32}, Con{{114 : U32}, Con{{101 : U32}, Con{{110 : U32}, Con{{116 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c1.if_52(cond: Bool) -> List<&2, U32>:
   match cond:
@@ -548,52 +548,52 @@ def named_color_c1.if_51(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
     case True{}:
       {Con{{192 : U32}, Con{{192 : U32}, Con{{192 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c1.if_52(bytes_eq(s, {Nil{} : List<&2, U32>}))
+      named_color_c1.if_52(bytes_eq(s, {Con{{109 : U32}, Con{{97 : U32}, Con{{114 : U32}, Con{{111 : U32}, Con{{111 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}))
 
 def named_color_c1.if_50(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{128 : U32}, Con{{128 : U32}, Con{{128 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c1.if_51(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c1.if_51(bytes_eq(s, {Con{{115 : U32}, Con{{105 : U32}, Con{{108 : U32}, Con{{118 : U32}, Con{{101 : U32}, Con{{114 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c1.if_49(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{128 : U32}, Con{{128 : U32}, Con{{128 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c1.if_50(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c1.if_50(bytes_eq(s, {Con{{103 : U32}, Con{{114 : U32}, Con{{101 : U32}, Con{{121 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c1.if_48(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{0 : U32}, Con{{255 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c1.if_49(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c1.if_49(bytes_eq(s, {Con{{103 : U32}, Con{{114 : U32}, Con{{97 : U32}, Con{{121 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c1.if_47(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{0 : U32}, Con{{255 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c1.if_48(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c1.if_48(bytes_eq(s, {Con{{102 : U32}, Con{{117 : U32}, Con{{99 : U32}, Con{{104 : U32}, Con{{115 : U32}, Con{{105 : U32}, Con{{97 : U32}, {Nil{} : List<&2, U32>}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c1.if_46(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{255 : U32}, Con{{255 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c1.if_47(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c1.if_47(bytes_eq(s, {Con{{109 : U32}, Con{{97 : U32}, Con{{103 : U32}, Con{{101 : U32}, Con{{110 : U32}, Con{{116 : U32}, Con{{97 : U32}, {Nil{} : List<&2, U32>}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c1.if_45(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{255 : U32}, Con{{255 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c1.if_46(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c1.if_46(bytes_eq(s, {Con{{97 : U32}, Con{{113 : U32}, Con{{117 : U32}, Con{{97 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c1(+s: List<&2, U32>) -> List<&2, U32>:
-  named_color_c1.if_45(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+  named_color_c1.if_45(bytes_eq(s, {Con{{99 : U32}, Con{{121 : U32}, Con{{97 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c2.if_60(cond: Bool) -> List<&2, U32>:
   match cond:
@@ -607,52 +607,52 @@ def named_color_c2.if_59(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
     case True{}:
       {Con{{165 : U32}, Con{{42 : U32}, Con{{42 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c2.if_60(bytes_eq(s, {Nil{} : List<&2, U32>}))
+      named_color_c2.if_60(bytes_eq(s, {Con{{103 : U32}, Con{{111 : U32}, Con{{108 : U32}, Con{{100 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}))
 
 def named_color_c2.if_58(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{192 : U32}, Con{{203 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c2.if_59(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c2.if_59(bytes_eq(s, {Con{{98 : U32}, Con{{114 : U32}, Con{{111 : U32}, Con{{119 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c2.if_57(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{165 : U32}, Con{{0 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c2.if_58(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c2.if_58(bytes_eq(s, {Con{{112 : U32}, Con{{105 : U32}, Con{{110 : U32}, Con{{107 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c2.if_56(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{0 : U32}, Con{{128 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c2.if_57(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c2.if_57(bytes_eq(s, {Con{{111 : U32}, Con{{114 : U32}, Con{{97 : U32}, Con{{110 : U32}, Con{{103 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c2.if_55(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{0 : U32}, Con{{128 : U32}, Con{{128 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c2.if_56(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c2.if_56(bytes_eq(s, {Con{{110 : U32}, Con{{97 : U32}, Con{{118 : U32}, Con{{121 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c2.if_54(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{128 : U32}, Con{{0 : U32}, Con{{128 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c2.if_55(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c2.if_55(bytes_eq(s, {Con{{116 : U32}, Con{{101 : U32}, Con{{97 : U32}, Con{{108 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c2.if_53(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{128 : U32}, Con{{128 : U32}, Con{{0 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c2.if_54(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c2.if_54(bytes_eq(s, {Con{{112 : U32}, Con{{117 : U32}, Con{{114 : U32}, Con{{112 : U32}, Con{{108 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c2(+s: List<&2, U32>) -> List<&2, U32>:
-  named_color_c2.if_53(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+  named_color_c2.if_53(bytes_eq(s, {Con{{111 : U32}, Con{{108 : U32}, Con{{105 : U32}, Con{{118 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c3.if_68(cond: Bool) -> List<&2, U32>:
   match cond:
@@ -666,52 +666,52 @@ def named_color_c3.if_67(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
     case True{}:
       {Con{{0 : U32}, Con{{0 : U32}, Con{{139 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c3.if_68(bytes_eq(s, {Nil{} : List<&2, U32>}))
+      named_color_c3.if_68(bytes_eq(s, {Con{{108 : U32}, Con{{105 : U32}, Con{{103 : U32}, Con{{104 : U32}, Con{{116 : U32}, Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}} : List<&2, U32>}))
 
 def named_color_c3.if_66(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{220 : U32}, Con{{20 : U32}, Con{{60 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c3.if_67(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c3.if_67(bytes_eq(s, {Con{{100 : U32}, Con{{97 : U32}, Con{{114 : U32}, Con{{107 : U32}, Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c3.if_65(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{127 : U32}, Con{{80 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c3.if_66(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c3.if_66(bytes_eq(s, {Con{{99 : U32}, Con{{114 : U32}, Con{{105 : U32}, Con{{109 : U32}, Con{{115 : U32}, Con{{111 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c3.if_64(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{99 : U32}, Con{{71 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c3.if_65(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c3.if_65(bytes_eq(s, {Con{{99 : U32}, Con{{111 : U32}, Con{{114 : U32}, Con{{97 : U32}, Con{{108 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c3.if_63(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{102 : U32}, Con{{51 : U32}, Con{{153 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c3.if_64(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c3.if_64(bytes_eq(s, {Con{{116 : U32}, Con{{111 : U32}, Con{{109 : U32}, Con{{97 : U32}, Con{{116 : U32}, Con{{111 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c3.if_62(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{238 : U32}, Con{{130 : U32}, Con{{238 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c3.if_63(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c3.if_63(bytes_eq(s, {Con{{114 : U32}, Con{{101 : U32}, Con{{98 : U32}, Con{{101 : U32}, Con{{99 : U32}, Con{{99 : U32}, Con{{97 : U32}, Con{{112 : U32}, Con{{117 : U32}, Con{{114 : U32}, Con{{112 : U32}, Con{{108 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c3.if_61(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{75 : U32}, Con{{0 : U32}, Con{{130 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c3.if_62(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c3.if_62(bytes_eq(s, {Con{{118 : U32}, Con{{105 : U32}, Con{{111 : U32}, Con{{108 : U32}, Con{{101 : U32}, Con{{116 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c3(+s: List<&2, U32>) -> List<&2, U32>:
-  named_color_c3.if_61(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+  named_color_c3.if_61(bytes_eq(s, {Con{{105 : U32}, Con{{110 : U32}, Con{{100 : U32}, Con{{105 : U32}, Con{{103 : U32}, Con{{111 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c4.if_76(cond: Bool) -> List<&2, U32>:
   match cond:
@@ -725,52 +725,52 @@ def named_color_c4.if_75(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
     case True{}:
       {Con{{240 : U32}, Con{{230 : U32}, Con{{140 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c4.if_76(bytes_eq(s, {Nil{} : List<&2, U32>}))
+      named_color_c4.if_76(bytes_eq(s, {Con{{108 : U32}, Con{{97 : U32}, Con{{118 : U32}, Con{{101 : U32}, Con{{110 : U32}, Con{{100 : U32}, Con{{101 : U32}, Con{{114 : U32}, {Nil{} : List<&2, U32>}}}}}}}}} : List<&2, U32>}))
 
 def named_color_c4.if_74(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{105 : U32}, Con{{180 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c4.if_75(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c4.if_75(bytes_eq(s, {Con{{107 : U32}, Con{{104 : U32}, Con{{97 : U32}, Con{{107 : U32}, Con{{105 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c4.if_73(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{210 : U32}, Con{{105 : U32}, Con{{30 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c4.if_74(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c4.if_74(bytes_eq(s, {Con{{104 : U32}, Con{{111 : U32}, Con{{116 : U32}, Con{{112 : U32}, Con{{105 : U32}, Con{{110 : U32}, Con{{107 : U32}, {Nil{} : List<&2, U32>}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c4.if_72(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{127 : U32}, Con{{255 : U32}, Con{{212 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c4.if_73(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c4.if_73(bytes_eq(s, {Con{{99 : U32}, Con{{104 : U32}, Con{{111 : U32}, Con{{99 : U32}, Con{{111 : U32}, Con{{108 : U32}, Con{{97 : U32}, Con{{116 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c4.if_71(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{240 : U32}, Con{{248 : U32}, Con{{255 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c4.if_72(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c4.if_72(bytes_eq(s, {Con{{97 : U32}, Con{{113 : U32}, Con{{117 : U32}, Con{{97 : U32}, Con{{109 : U32}, Con{{97 : U32}, Con{{114 : U32}, Con{{105 : U32}, Con{{110 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c4.if_70(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{70 : U32}, Con{{130 : U32}, Con{{180 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c4.if_71(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c4.if_71(bytes_eq(s, {Con{{97 : U32}, Con{{108 : U32}, Con{{105 : U32}, Con{{99 : U32}, Con{{101 : U32}, Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c4.if_69(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{135 : U32}, Con{{206 : U32}, Con{{235 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c4.if_70(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c4.if_70(bytes_eq(s, {Con{{115 : U32}, Con{{116 : U32}, Con{{101 : U32}, Con{{101 : U32}, Con{{108 : U32}, Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c4(+s: List<&2, U32>) -> List<&2, U32>:
-  named_color_c4.if_69(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+  named_color_c4.if_69(bytes_eq(s, {Con{{115 : U32}, Con{{107 : U32}, Con{{121 : U32}, Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c5.if_84(cond: Bool) -> List<&2, U32>:
   match cond:
@@ -784,52 +784,52 @@ def named_color_c5.if_83(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
     case True{}:
       {Con{{218 : U32}, Con{{112 : U32}, Con{{214 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c5.if_84(bytes_eq(s, {Nil{} : List<&2, U32>}))
+      named_color_c5.if_84(bytes_eq(s, {Con{{100 : U32}, Con{{111 : U32}, Con{{100 : U32}, Con{{103 : U32}, Con{{101 : U32}, Con{{114 : U32}, Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}} : List<&2, U32>}))
 
 def named_color_c5.if_82(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{210 : U32}, Con{{180 : U32}, Con{{140 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c5.if_83(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c5.if_83(bytes_eq(s, {Con{{111 : U32}, Con{{114 : U32}, Con{{99 : U32}, Con{{104 : U32}, Con{{105 : U32}, Con{{100 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c5.if_81(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{255 : U32}, Con{{255 : U32}, Con{{240 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c5.if_82(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c5.if_82(bytes_eq(s, {Con{{116 : U32}, Con{{97 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}} : List<&2, U32>}), s)
 
 def named_color_c5.if_80(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{245 : U32}, Con{{245 : U32}, Con{{220 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c5.if_81(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c5.if_81(bytes_eq(s, {Con{{105 : U32}, Con{{118 : U32}, Con{{111 : U32}, Con{{114 : U32}, Con{{121 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c5.if_79(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{64 : U32}, Con{{224 : U32}, Con{{208 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c5.if_80(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c5.if_80(bytes_eq(s, {Con{{98 : U32}, Con{{101 : U32}, Con{{105 : U32}, Con{{103 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s)
 
 def named_color_c5.if_78(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{250 : U32}, Con{{128 : U32}, Con{{114 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c5.if_79(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c5.if_79(bytes_eq(s, {Con{{116 : U32}, Con{{117 : U32}, Con{{114 : U32}, Con{{113 : U32}, Con{{117 : U32}, Con{{111 : U32}, Con{{105 : U32}, Con{{115 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c5.if_77(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{221 : U32}, Con{{160 : U32}, Con{{221 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c5.if_78(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c5.if_78(bytes_eq(s, {Con{{115 : U32}, Con{{97 : U32}, Con{{108 : U32}, Con{{109 : U32}, Con{{111 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c5(+s: List<&2, U32>) -> List<&2, U32>:
-  named_color_c5.if_77(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+  named_color_c5.if_77(bytes_eq(s, {Con{{112 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{109 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def named_color_c6.if_88(cond: Bool) -> List<&2, U32>:
   match cond:
@@ -843,24 +843,24 @@ def named_color_c6.if_87(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
     case True{}:
       {Con{{25 : U32}, Con{{25 : U32}, Con{{112 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c6.if_88(bytes_eq(s, {Nil{} : List<&2, U32>}))
+      named_color_c6.if_88(bytes_eq(s, {Con{{119 : U32}, Con{{104 : U32}, Con{{105 : U32}, Con{{116 : U32}, Con{{101 : U32}, Con{{115 : U32}, Con{{109 : U32}, Con{{111 : U32}, Con{{107 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}} : List<&2, U32>}))
 
 def named_color_c6.if_86(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{218 : U32}, Con{{165 : U32}, Con{{32 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c6.if_87(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c6.if_87(bytes_eq(s, {Con{{109 : U32}, Con{{105 : U32}, Con{{100 : U32}, Con{{110 : U32}, Con{{105 : U32}, Con{{103 : U32}, Con{{104 : U32}, Con{{116 : U32}, Con{{98 : U32}, Con{{108 : U32}, Con{{117 : U32}, Con{{101 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c6.if_85(cond: Bool, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       {Con{{34 : U32}, Con{{139 : U32}, Con{{34 : U32}, Con{{255 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}
     case False{}:
-      named_color_c6.if_86(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+      named_color_c6.if_86(bytes_eq(s, {Con{{103 : U32}, Con{{111 : U32}, Con{{108 : U32}, Con{{100 : U32}, Con{{101 : U32}, Con{{110 : U32}, Con{{114 : U32}, Con{{111 : U32}, Con{{100 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}} : List<&2, U32>}), s)
 
 def named_color_c6(+s: List<&2, U32>) -> List<&2, U32>:
-  named_color_c6.if_85(bytes_eq(s, {Nil{} : List<&2, U32>}), s)
+  named_color_c6.if_85(bytes_eq(s, {Con{{102 : U32}, Con{{111 : U32}, Con{{114 : U32}, Con{{101 : U32}, Con{{115 : U32}, Con{{116 : U32}, Con{{103 : U32}, Con{{114 : U32}, Con{{101 : U32}, Con{{101 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}} : List<&2, U32>}), s)
 
 def parse255_q16.if_90(cond: Bool, +raw: P.I64) -> U32:
   match cond:
@@ -1207,28 +1207,28 @@ def parse_color_rgba.if_137(cond: Bool, +s: List<&2, U32>, +ls: List<&2, U32>) -
     case True{}:
       parse_hsl_color(s, {P.U64{0, 5} : P.U64}, {True{} : Bool})
     case False{}:
-      parse_color_rgba.if_138(starts_with_bytes(ls, {Nil{} : List<&2, U32>}), s)
+      parse_color_rgba.if_138(starts_with_bytes(ls, {Con{{104 : U32}, Con{{115 : U32}, Con{{108 : U32}, Con{{40 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s)
 
 def parse_color_rgba.if_136(cond: Bool, +s: List<&2, U32>, +ls: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       parse_rgb_color(s, {P.U64{0, 4} : P.U64}, {False{} : Bool})
     case False{}:
-      parse_color_rgba.if_137(starts_with_bytes(ls, {Nil{} : List<&2, U32>}), s, ls)
+      parse_color_rgba.if_137(starts_with_bytes(ls, {Con{{104 : U32}, Con{{115 : U32}, Con{{108 : U32}, Con{{97 : U32}, Con{{40 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s, ls)
 
 def parse_color_rgba.if_135(cond: Bool, +s: List<&2, U32>, +ls: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       parse_rgb_color(s, {P.U64{0, 5} : P.U64}, {True{} : Bool})
     case False{}:
-      parse_color_rgba.if_136(starts_with_bytes(ls, {Nil{} : List<&2, U32>}), s, ls)
+      parse_color_rgba.if_136(starts_with_bytes(ls, {Con{{114 : U32}, Con{{103 : U32}, Con{{98 : U32}, Con{{40 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), s, ls)
 
 def parse_color_rgba.if_134(cond: Bool, +nc: List<&2, U32>, +ls: List<&2, U32>, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
     case True{}:
       nc
     case False{}:
-      parse_color_rgba.if_135(starts_with_bytes(ls, {Nil{} : List<&2, U32>}), s, ls)
+      parse_color_rgba.if_135(starts_with_bytes(ls, {Con{{114 : U32}, Con{{103 : U32}, Con{{98 : U32}, Con{{97 : U32}, Con{{40 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), s, ls)
 
 def parse_color_rgba.if_133(cond: Bool, +ls: List<&2, U32>, +s: List<&2, U32>) -> List<&2, U32>:
   match cond:
@@ -1240,7 +1240,7 @@ def parse_color_rgba.if_133(cond: Bool, +ls: List<&2, U32>, +s: List<&2, U32>) -
 
 def parse_color_rgba.while_exit_132(+i: P.U64, +n: P.U64, +low: List<&2, U32>, +s: List<&2, U32>) -> List<&2, U32>:
   +ls = P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, low, P.U64.to_u32(n)))
-  parse_color_rgba.if_133(bytes_eq(ls, {Nil{} : List<&2, U32>}), ls, s)
+  parse_color_rgba.if_133(bytes_eq(ls, {Con{{116 : U32}, Con{{114 : U32}, Con{{97 : U32}, Con{{110 : U32}, Con{{115 : U32}, Con{{112 : U32}, Con{{97 : U32}, Con{{114 : U32}, Con{{101 : U32}, Con{{110 : U32}, Con{{116 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}} : List<&2, U32>}), ls, s)
 
 def parse_color_rgba.while_131(_fuel_131: Nat, _cond: Bool, +i: P.U64, +n: P.U64, +low: List<&2, U32>, +s: List<&2, U32>) -> List<&2, U32>:
   match _fuel_131 _cond:

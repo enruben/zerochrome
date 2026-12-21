@@ -1377,9 +1377,9 @@ def parse_svg_d.while_exit_140(+st: PState, +d: List<&2, U32>, +out: List<&2, M_
 def parse_svg_d.if_142(cond: Bool, +out: List<&2, M_types2.PCmd>, +st: PState, +d: List<&2, U32>, +_fuel_139: Nat, +cmd: U32) -> M_types2.ParseResult:
   match cond:
     case True{}:
-      parse_svg_d.if_143(Bool.not(exec_close(out, {PState{{P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}} : PState})), st, d, _fuel_139, out)
+      parse_svg_d.if_143(Bool.not(exec_close(out, st)), st, d, _fuel_139, out)
     case False{}:
-      parse_svg_d.if_144(Bool.not(parse_nonclose(d, out, {PState{{P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}} : PState}, cmd)), st, d, _fuel_139, out)
+      parse_svg_d.if_144(Bool.not(parse_nonclose(d, out, st, cmd)), st, d, _fuel_139, out)
 
 def parse_svg_d.if_141(cond: Bool, +st: PState, +cmd: U32, +out: List<&2, M_types2.PCmd>, +d: List<&2, U32>, +_fuel_139: Nat) -> M_types2.ParseResult:
   match cond:

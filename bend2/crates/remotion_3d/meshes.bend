@@ -115,20 +115,30 @@ def grid_fade_alpha(+base_a: U32, +num: P.I64, +den: P.I64) -> U32:
 def draw_grid_horiz.while_exit_8(+i: P.I64, +frac: P.I64, +color: C_remotion_render_color.Rgba, +z_far: P.I64, +half_w: P.I64, +floor_y: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
   Unit{}
 
-@unsafe def draw_grid_horiz.match_10(+scrut: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +a: U32, +i: P.I64, +_fuel_7: Nat, +frac: P.I64, +z_far: P.I64, +half_w: P.I64, +floor_y: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64) -> Unit:
-  match scrut:
-    case Some{_}:
+@unsafe def draw_grid_horiz.unpack_12(tup: P.Tup2<P.I32, P.I32>, +canvas: C_remotion_render_canvas.Canvas, +x0: P.I32, +y0: P.I32, +color: C_remotion_render_color.Rgba, +a: U32, +i: P.I64, +_fuel_7: Nat, +frac: P.I64, +z_far: P.I64, +half_w: P.I64, +floor_y: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64) -> Unit:
+  match tup:
+    case P.Tup2{+x1, +y1}:
       _ = C_remotion_render_shapes.draw_line(canvas, x0, y0, x1, y1, P.I32.from_u32(1), C_remotion_render_color.Rgba.with_alpha(color, a))
       +i = P.I64.add(i, {P.I64{0, 1} : P.I64})
       draw_grid_horiz.while_7(_fuel_7, P.I64.is_lt(i, {P.I64{0, 13} : P.I64}), i, frac, color, z_far, half_w, floor_y, cx, cy, focal, canvas)
+
+@unsafe def draw_grid_horiz.match_11(+scrut: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +x0: P.I32, +y0: P.I32, +color: C_remotion_render_color.Rgba, +a: U32, +i: P.I64, +_fuel_7: Nat, +frac: P.I64, +z_far: P.I64, +half_w: P.I64, +floor_y: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64) -> Unit:
+  match scrut:
+    case Some{+_ptup_11}:
+      draw_grid_horiz.unpack_12(_ptup_11, canvas, x0, y0, color, a, i, _fuel_7, frac, z_far, half_w, floor_y, cx, cy, focal)
     case None{}:
       +i = P.I64.add(i, {P.I64{0, 1} : P.I64})
       draw_grid_horiz.while_7(_fuel_7, P.I64.is_lt(i, {P.I64{0, 13} : P.I64}), i, frac, color, z_far, half_w, floor_y, cx, cy, focal, canvas)
 
+def draw_grid_horiz.unpack_10(tup: P.Tup2<P.I32, P.I32>, +p1: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +a: U32, +i: P.I64, +_fuel_7: Nat, +frac: P.I64, +z_far: P.I64, +half_w: P.I64, +floor_y: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64) -> Unit:
+  match tup:
+    case P.Tup2{+x0, +y0}:
+      draw_grid_horiz.match_11(p1, canvas, x0, y0, color, a, i, _fuel_7, frac, z_far, half_w, floor_y, cx, cy, focal)
+
 @unsafe def draw_grid_horiz.match_9(+scrut: Maybe<&2, P.Tup2<P.I32, P.I32>>, +p1: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +a: U32, +i: P.I64, +_fuel_7: Nat, +frac: P.I64, +z_far: P.I64, +half_w: P.I64, +floor_y: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64) -> Unit:
   match scrut:
-    case Some{_}:
-      draw_grid_horiz.match_10(p1, canvas, color, a, i, _fuel_7, frac, z_far, half_w, floor_y, cx, cy, focal)
+    case Some{+_ptup_9}:
+      draw_grid_horiz.unpack_10(_ptup_9, p1, canvas, color, a, i, _fuel_7, frac, z_far, half_w, floor_y, cx, cy, focal)
     case None{}:
       +i = P.I64.add(i, {P.I64{0, 1} : P.I64})
       draw_grid_horiz.while_7(_fuel_7, P.I64.is_lt(i, {P.I64{0, 13} : P.I64}), i, frac, color, z_far, half_w, floor_y, cx, cy, focal, canvas)
@@ -154,130 +164,140 @@ def draw_grid_horiz(+canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P
   +i = {P.I64{0, 0} : P.I64}
   draw_grid_horiz.while_7(U32.to_nat(65536), P.I64.is_lt(i, {P.I64{0, 13} : P.I64}), i, frac, color, z_far, half_w, floor_y, cx, cy, focal, canvas)
 
-def draw_grid_radials.while_exit_12(+ix: P.I64, +color: C_remotion_render_color.Rgba, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
+def draw_grid_radials.while_exit_14(+ix: P.I64, +color: C_remotion_render_color.Rgba, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
   Unit{}
 
-def draw_grid_radials.if_13(cond: Bool, +ix: P.I64) -> P.I64:
+def draw_grid_radials.if_15(cond: Bool, +ix: P.I64) -> P.I64:
   match cond:
     case True{}:
       P.I64.neg(ix)
     case False{}:
       ix
 
-@unsafe def draw_grid_radials.match_15(+scrut: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +a: U32, +ix: P.I64, +_fuel_11: Nat, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64) -> Unit:
-  match scrut:
-    case Some{_}:
+@unsafe def draw_grid_radials.unpack_19(tup: P.Tup2<P.I32, P.I32>, +canvas: C_remotion_render_canvas.Canvas, +x0: P.I32, +y0: P.I32, +color: C_remotion_render_color.Rgba, +a: U32, +ix: P.I64, +_fuel_13: Nat, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64) -> Unit:
+  match tup:
+    case P.Tup2{+x1, +y1}:
       _ = C_remotion_render_shapes.draw_line(canvas, x0, y0, x1, y1, P.I32.from_u32(1), C_remotion_render_color.Rgba.with_alpha(color, a))
       +ix = P.I64.add(ix, {P.I64{0, 1} : P.I64})
-      draw_grid_radials.while_11(_fuel_11, P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
-    case None{}:
-      +ix = P.I64.add(ix, {P.I64{0, 1} : P.I64})
-      draw_grid_radials.while_11(_fuel_11, P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
+      draw_grid_radials.while_13(_fuel_13, P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
 
-@unsafe def draw_grid_radials.match_14(+scrut: Maybe<&2, P.Tup2<P.I32, P.I32>>, +p1: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +a: U32, +ix: P.I64, +_fuel_11: Nat, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64) -> Unit:
+@unsafe def draw_grid_radials.match_18(+scrut: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +x0: P.I32, +y0: P.I32, +color: C_remotion_render_color.Rgba, +a: U32, +ix: P.I64, +_fuel_13: Nat, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64) -> Unit:
   match scrut:
-    case Some{_}:
-      draw_grid_radials.match_15(p1, canvas, color, a, ix, _fuel_11, floor_y, z_near, cx, cy, focal, z_far)
+    case Some{+_ptup_18}:
+      draw_grid_radials.unpack_19(_ptup_18, canvas, x0, y0, color, a, ix, _fuel_13, floor_y, z_near, cx, cy, focal, z_far)
     case None{}:
       +ix = P.I64.add(ix, {P.I64{0, 1} : P.I64})
-      draw_grid_radials.while_11(_fuel_11, P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
+      draw_grid_radials.while_13(_fuel_13, P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
 
-@unsafe def draw_grid_radials.while_11(_fuel_11: Nat, _cond: Bool, +ix: P.I64, +color: C_remotion_render_color.Rgba, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
-  match _fuel_11 _cond:
+def draw_grid_radials.unpack_17(tup: P.Tup2<P.I32, P.I32>, +p1: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +a: U32, +ix: P.I64, +_fuel_13: Nat, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64) -> Unit:
+  match tup:
+    case P.Tup2{+x0, +y0}:
+      draw_grid_radials.match_18(p1, canvas, x0, y0, color, a, ix, _fuel_13, floor_y, z_near, cx, cy, focal, z_far)
+
+@unsafe def draw_grid_radials.match_16(+scrut: Maybe<&2, P.Tup2<P.I32, P.I32>>, +p1: Maybe<&2, P.Tup2<P.I32, P.I32>>, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +a: U32, +ix: P.I64, +_fuel_13: Nat, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64) -> Unit:
+  match scrut:
+    case Some{+_ptup_16}:
+      draw_grid_radials.unpack_17(_ptup_16, p1, canvas, color, a, ix, _fuel_13, floor_y, z_near, cx, cy, focal, z_far)
+    case None{}:
+      +ix = P.I64.add(ix, {P.I64{0, 1} : P.I64})
+      draw_grid_radials.while_13(_fuel_13, P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
+
+@unsafe def draw_grid_radials.while_13(_fuel_13: Nat, _cond: Bool, +ix: P.I64, +color: C_remotion_render_color.Rgba, +floor_y: P.I64, +z_near: P.I64, +cx: P.I32, +cy: P.I32, +focal: P.I64, +z_far: P.I64, +canvas: C_remotion_render_canvas.Canvas) -> Unit:
+  match _fuel_13 _cond:
     case 0n _:
-      draw_grid_radials.while_exit_12(ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
+      draw_grid_radials.while_exit_14(ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
     case 1n+_ False{}:
-      draw_grid_radials.while_exit_12(ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
-    case 1n+_fuel_11 True{}:
+      draw_grid_radials.while_exit_14(ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
+    case 1n+_fuel_13 True{}:
       +x = P.I64.mul(ix, C_remotion_animate_fixed.SCALE())
-      +dist = draw_grid_radials.if_13(P.I64.is_lt(ix, {P.I64{0, 0} : P.I64}), ix)
+      +dist = draw_grid_radials.if_15(P.I64.is_lt(ix, {P.I64{0, 0} : P.I64}), ix)
       +a = grid_fade_alpha(C_remotion_render_color.Rgba.get_a(color), P.I64.sub({P.I64{0, 12} : P.I64}, dist), {P.I64{0, 12} : P.I64})
       +p0 = M_math3d.project_point(M_math3d.vec3(x, floor_y, z_near), cx, cy, focal, {P.I64{0, 0} : P.I64})
       +p1 = M_math3d.project_point(M_math3d.vec3(x, floor_y, z_far), cx, cy, focal, {P.I64{0, 0} : P.I64})
-      draw_grid_radials.match_14(p0, p1, canvas, color, a, ix, _fuel_11, floor_y, z_near, cx, cy, focal, z_far)
+      draw_grid_radials.match_16(p0, p1, canvas, color, a, ix, _fuel_13, floor_y, z_near, cx, cy, focal, z_far)
 
 def draw_grid_radials(+canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +focal: P.I64, +color: C_remotion_render_color.Rgba) -> Unit:
   +floor_y = {P.I64{4294967295, 4294888653} : P.I64}
   +z_near = C_remotion_animate_fixed.SCALE()
   +z_far = P.I64.mul({P.I64{0, 14} : P.I64}, C_remotion_animate_fixed.SCALE())
   +ix = {P.I64{4294967295, 4294967287} : P.I64}
-  draw_grid_radials.while_11(U32.to_nat(65536), P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
+  draw_grid_radials.while_13(U32.to_nat(65536), P.I64.is_le(ix, {P.I64{0, 9} : P.I64}), ix, color, floor_y, z_near, cx, cy, focal, z_far, canvas)
 
-def draw_grid_floor_3d.if_17(cond: Bool, +raw_focal: P.I64) -> P.I64:
+def draw_grid_floor_3d.if_21(cond: Bool, +raw_focal: P.I64) -> P.I64:
   match cond:
     case True{}:
       {P.I64{0, 180} : P.I64}
     case False{}:
       raw_focal
 
-def draw_grid_floor_3d.if_16(cond: Bool, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +cy: P.I32, +cx: P.I32, +scroll_q16: P.I64) -> Unit:
+def draw_grid_floor_3d.if_20(cond: Bool, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba, +cy: P.I32, +cx: P.I32, +scroll_q16: P.I64) -> Unit:
   match cond:
     case True{}:
       Unit{}
     case False{}:
       +raw_focal = P.I64.div(P.I64.mul(P.I64.from_u32(C_remotion_render_canvas.Canvas.get_width(canvas)), {P.I64{0, 3} : P.I64}), {P.I64{0, 8} : P.I64})
-      +focal = draw_grid_floor_3d.if_17(P.I64.is_lt(raw_focal, {P.I64{0, 180} : P.I64}), raw_focal)
+      +focal = draw_grid_floor_3d.if_21(P.I64.is_lt(raw_focal, {P.I64{0, 180} : P.I64}), raw_focal)
       +horizon_a = grid_fade_alpha(C_remotion_render_color.Rgba.get_a(color), {P.I64{0, 1} : P.I64}, {P.I64{0, 2} : P.I64})
       _ = C_remotion_render_shapes.draw_line(canvas, P.I32.from_u32(0), cy, P.I32.sub(P.I32.from_u32(C_remotion_render_canvas.Canvas.get_width(canvas)), P.I32.from_u32(1)), cy, P.I32.from_u32(1), C_remotion_render_color.Rgba.with_alpha(color, horizon_a))
       _ = draw_grid_radials(canvas, cx, cy, focal, color)
       draw_grid_horiz(canvas, cx, cy, focal, scroll_q16, color)
 
 def draw_grid_floor_3d(+canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +scroll_q16: P.I64, +color: C_remotion_render_color.Rgba) -> Unit:
-  draw_grid_floor_3d.if_16(((U32.is_eq(C_remotion_render_color.Rgba.get_a(color), {0 : U32}) || U32.is_eq(C_remotion_render_canvas.Canvas.get_width(canvas), {0 : U32})) || U32.is_eq(C_remotion_render_canvas.Canvas.get_height(canvas), {0 : U32})), canvas, color, cy, cx, scroll_q16)
+  draw_grid_floor_3d.if_20(((U32.is_eq(C_remotion_render_color.Rgba.get_a(color), {0 : U32}) || U32.is_eq(C_remotion_render_canvas.Canvas.get_width(canvas), {0 : U32})) || U32.is_eq(C_remotion_render_canvas.Canvas.get_height(canvas), {0 : U32})), canvas, color, cy, cx, scroll_q16)
 
-def draw_mesh_3d_scratch.match_19(+scrut: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +scale_q16: P.I64, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba, +proj_buf: List<&2, M_raster3d.ProjTri>) -> Bool:
+def draw_mesh_3d_scratch.match_23(+scrut: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +scale_q16: P.I64, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba, +proj_buf: List<&2, M_raster3d.ProjTri>) -> Bool:
   match scrut:
     case MeshKind.Cube{}:
       +tris = build_cube()
-      M_raster3d.draw_mesh_tris_scratch(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
+      M_raster3d.draw_mesh_tris_scratch(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
     case MeshKind.Octahedron{}:
       +tris = build_octahedron()
-      M_raster3d.draw_mesh_tris_scratch(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
+      M_raster3d.draw_mesh_tris_scratch(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
     case MeshKind.Pyramid{}:
       +tris = build_pyramid()
-      M_raster3d.draw_mesh_tris_scratch(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
+      M_raster3d.draw_mesh_tris_scratch(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
     case MeshKind.Diamond{}:
       +tris = build_diamond()
-      M_raster3d.draw_mesh_tris_scratch(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
+      M_raster3d.draw_mesh_tris_scratch(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
     case MeshKind.GridFloor{}:
       _ = draw_grid_floor_3d(canvas, cx, cy, P.I64.add(P.I64.add(rx, ry), rz), base_color)
       {True{} : Bool}
 
-def draw_mesh_3d_scratch.if_18(cond: Bool, +scale_px: P.I32, +kind: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba, +proj_buf: List<&2, M_raster3d.ProjTri>) -> Bool:
+def draw_mesh_3d_scratch.if_22(cond: Bool, +scale_px: P.I32, +kind: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba, +proj_buf: List<&2, M_raster3d.ProjTri>) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
       +scale_q16 = P.I64.mul(P.I64.from_i32(scale_px), C_remotion_animate_fixed.SCALE())
-      draw_mesh_3d_scratch.match_19(kind, canvas, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
+      draw_mesh_3d_scratch.match_23(kind, canvas, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, proj_buf)
 
 def draw_mesh_3d_scratch(+canvas: C_remotion_render_canvas.Canvas, +kind: MeshKind, +cx: P.I32, +cy: P.I32, +scale_px: P.I32, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba, +proj_buf: List<&2, M_raster3d.ProjTri>) -> Bool:
-  draw_mesh_3d_scratch.if_18(P.I32.is_le(scale_px, P.I32.from_u32(0)), scale_px, kind, canvas, cx, cy, rx, ry, rz, base_color, wire_color, proj_buf)
+  draw_mesh_3d_scratch.if_22(P.I32.is_le(scale_px, P.I32.from_u32(0)), scale_px, kind, canvas, cx, cy, rx, ry, rz, base_color, wire_color, proj_buf)
 
-def draw_mesh_3d.match_21(+scrut: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +scale_q16: P.I64, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba) -> Unit:
+def draw_mesh_3d.match_25(+scrut: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +scale_q16: P.I64, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba) -> Unit:
   match scrut:
     case MeshKind.Cube{}:
       +tris = build_cube()
-      M_raster3d.draw_mesh_tris(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
+      M_raster3d.draw_mesh_tris(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
     case MeshKind.Octahedron{}:
       +tris = build_octahedron()
-      M_raster3d.draw_mesh_tris(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
+      M_raster3d.draw_mesh_tris(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
     case MeshKind.Pyramid{}:
       +tris = build_pyramid()
-      M_raster3d.draw_mesh_tris(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
+      M_raster3d.draw_mesh_tris(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
     case MeshKind.Diamond{}:
       +tris = build_diamond()
-      M_raster3d.draw_mesh_tris(canvas, {Nil{} : List<&2, M_raster3d.Tri3D>}, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
+      M_raster3d.draw_mesh_tris(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
     case MeshKind.GridFloor{}:
       draw_grid_floor_3d(canvas, cx, cy, P.I64.add(P.I64.add(rx, ry), rz), base_color)
 
-def draw_mesh_3d.if_20(cond: Bool, +scale_px: P.I32, +kind: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba) -> Unit:
+def draw_mesh_3d.if_24(cond: Bool, +scale_px: P.I32, +kind: MeshKind, +canvas: C_remotion_render_canvas.Canvas, +cx: P.I32, +cy: P.I32, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba) -> Unit:
   match cond:
     case True{}:
       Unit{}
     case False{}:
       +scale_q16 = P.I64.mul(P.I64.from_i32(scale_px), C_remotion_animate_fixed.SCALE())
-      draw_mesh_3d.match_21(kind, canvas, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
+      draw_mesh_3d.match_25(kind, canvas, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color)
 
 def draw_mesh_3d(+canvas: C_remotion_render_canvas.Canvas, +kind: MeshKind, +cx: P.I32, +cy: P.I32, +scale_px: P.I32, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba) -> Unit:
-  draw_mesh_3d.if_20(P.I32.is_le(scale_px, P.I32.from_u32(0)), scale_px, kind, canvas, cx, cy, rx, ry, rz, base_color, wire_color)
+  draw_mesh_3d.if_24(P.I32.is_le(scale_px, P.I32.from_u32(0)), scale_px, kind, canvas, cx, cy, rx, ry, rz, base_color, wire_color)

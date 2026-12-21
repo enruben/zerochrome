@@ -197,7 +197,7 @@ def idct_block_dequant.while_exit_24(+y: P.U64, +b: List<&2, P.I64>, +planes: Li
     case 1n+_ False{}:
       idct_block_dequant.while_exit_24(y, b, planes, pw, ph, poff, x0, y0)
     case 1n+_fuel_23 True{}:
-      idct_block_dequant.if_25(Bool.not(idct_write_row({Nil{} : List<&2, P.I64>}, planes, pw, ph, poff, x0, y0, y)), y, _fuel_23, b, planes, pw, ph, poff, x0, y0)
+      idct_block_dequant.if_25(Bool.not(idct_write_row(b, planes, pw, ph, poff, x0, y0, y)), y, _fuel_23, b, planes, pw, ph, poff, x0, y0)
 
 def idct_block_dequant.if_22(cond: Bool, +b: List<&2, P.I64>, +planes: List<&2, U32>, +pw: P.U64, +ph: P.U64, +poff: P.U64, +x0: P.U64, +y0: P.U64) -> Bool:
   match cond:
@@ -213,7 +213,7 @@ def idct_block_dequant.if_21(cond: Bool, +coeffs: List<&2, P.I32>, +coff: P.U64,
       {False{} : Bool}
     case False{}:
       +b = P.List.repeat(P.I64, {64 : U32}, {P.I64{0, 0} : P.I64})
-      idct_block_dequant.if_22(Bool.not(idct_row_pass(coeffs, coff, qt, qoff, {Nil{} : List<&2, P.I64>})), b, planes, pw, ph, poff, x0, y0)
+      idct_block_dequant.if_22(Bool.not(idct_row_pass(coeffs, coff, qt, qoff, b)), b, planes, pw, ph, poff, x0, y0)
 
 def idct_block_dequant(+coeffs: List<&2, P.I32>, +coff: P.U64, +qt: List<&2, P.I32>, +qoff: P.U64, +planes: List<&2, U32>, +pw: P.U64, +ph: P.U64, +poff: P.U64, +x0: P.U64, +y0: P.U64) -> Bool:
   idct_block_dequant.if_21((P.U64.is_gt(P.U64.add(coff, {P.U64{0, 64} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I32, coeffs))) || P.U64.is_gt(P.U64.add(qoff, {P.U64{0, 64} : P.U64}), P.U64.from_u32(P.List.len_u32(P.I32, qt)))), coeffs, coff, qt, qoff, planes, pw, ph, poff, x0, y0)

@@ -1145,7 +1145,7 @@ def decode_png.if_120(cond: Bool, +fail: PngDecodeResult, +info: PngInfo, +infla
 
 def decode_png.while_exit_119(+t: P.U64, +trns: List<&2, U32>, +src: List<&2, U32>, +info: PngInfo, +idat_scratch: List<&2, U32>, +palette: List<&2, U32>, +fail: PngDecodeResult, +inflate_tmp: List<&2, U32>, +out_rgba: List<&2, U32>) -> PngDecodeResult:
   +st = {PngChunks{{P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {False{} : Bool}} : PngChunks}
-  decode_png.if_120(Bool.not(png_collect_chunks(src, info, idat_scratch, palette, trns, {PngChunks{{P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {False{} : Bool}} : PngChunks})), fail, info, inflate_tmp, idat_scratch, st, out_rgba, palette, trns)
+  decode_png.if_120(Bool.not(png_collect_chunks(src, info, idat_scratch, palette, trns, st)), fail, info, inflate_tmp, idat_scratch, st, out_rgba, palette, trns)
 
 def decode_png.while_118(_fuel_118: Nat, _cond: Bool, +t: P.U64, +trns: List<&2, U32>, +src: List<&2, U32>, +info: PngInfo, +idat_scratch: List<&2, U32>, +palette: List<&2, U32>, +fail: PngDecodeResult, +inflate_tmp: List<&2, U32>, +out_rgba: List<&2, U32>) -> PngDecodeResult:
   match _fuel_118 _cond:

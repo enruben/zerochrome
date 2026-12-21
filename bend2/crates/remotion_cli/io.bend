@@ -1,5 +1,6 @@
 import Base
 import ../../rt/prim.bend as P
+import ../stage0_std/io.bend as C_stage0_std_io
 
 def STDIN_FD() -> U32:
   {0 : U32}
@@ -16,12 +17,12 @@ def EINTR_CODE() -> P.I32:
 def write_all.while_exit_2(+rest: List<&2, U32>, +fd: U32) -> Bool:
   {True{} : Bool}
 
-@unsafe def write_all.if_4(cond: Bool, +rest: List<&2, U32>, +count: U32, +_fuel_1: Nat, +fd: U32) -> Bool:
+@unsafe def write_all.if_4(cond: Bool, +rest: List<&2, U32>, +count: P.U64, +_fuel_1: Nat, +fd: U32) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      +rest = P.Tup2.get_1(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, rest, count))
+      +rest = P.Tup2.get_1(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, rest, P.U64.to_u32(count)))
       write_all.while_1(_fuel_1, P.U64.is_gt(P.U64.from_u32(P.List.len_u32(U32, rest)), {P.U64{0, 0} : P.U64}), rest, fd)
 
 @unsafe def write_all.if_5(cond: Bool, +_fuel_1: Nat, +rest: List<&2, U32>, +fd: U32) -> Bool:
@@ -31,12 +32,12 @@ def write_all.while_exit_2(+rest: List<&2, U32>, +fd: U32) -> Bool:
     case False{}:
       {False{} : Bool}
 
-def write_all.match_3(+scrut: U32, +rest: List<&2, U32>, +_fuel_1: Nat, +fd: U32) -> Bool:
+def write_all.match_3(+scrut: Result<&2, &2, C_stage0_std_io.Errno, P.U64>, +rest: List<&2, U32>, +_fuel_1: Nat, +fd: U32) -> Bool:
   match scrut:
     case Done{+count}:
-      write_all.if_4((U32.is_eq(count, {0 : U32}) || U32.is_gt(count, P.U64.to_u32(P.U64.from_u32(P.List.len_u32(U32, rest))))), rest, count, _fuel_1, fd)
+      write_all.if_4((P.U64.is_eq(count, {P.U64{0, 0} : P.U64}) || P.U64.is_gt(count, P.U64.from_u32(P.List.len_u32(U32, rest)))), rest, count, _fuel_1, fd)
     case Fail{+err}:
-      write_all.if_5(U32.is_eq(U32.get_code(err), P.I32.to_u32(EINTR_CODE())), _fuel_1, rest, fd)
+      write_all.if_5(P.I32.is_eq(C_stage0_std_io.Errno.get_code(err), EINTR_CODE()), _fuel_1, rest, fd)
 
 @unsafe def write_all.while_1(_fuel_1: Nat, _cond: Bool, +rest: List<&2, U32>, +fd: U32) -> Bool:
   match _fuel_1 _cond:
@@ -45,7 +46,7 @@ def write_all.match_3(+scrut: U32, +rest: List<&2, U32>, +_fuel_1: Nat, +fd: U32
     case 1n+_ False{}:
       write_all.while_exit_2(rest, fd)
     case 1n+_fuel_1 True{}:
-      write_all.match_3(std.io(fd, rest), rest, _fuel_1, fd)
+      write_all.match_3(C_stage0_std_io.write(fd, rest), rest, _fuel_1, fd)
 
 def write_all(+fd: U32, +data: List<&2, U32>) -> Bool:
   +rest = data
@@ -54,13 +55,13 @@ def write_all(+fd: U32, +data: List<&2, U32>) -> Bool:
 def read_stdin.while_exit_7(+rest: List<&2, U32>, +total: P.U64) -> P.U64:
   total
 
-@unsafe def read_stdin.if_9(cond: Bool, +total: P.U64, +count: U32, +rest: List<&2, U32>, +_fuel_6: Nat) -> P.U64:
+@unsafe def read_stdin.if_9(cond: Bool, +total: P.U64, +count: P.U64, +rest: List<&2, U32>, +_fuel_6: Nat) -> P.U64:
   match cond:
     case True{}:
       total
     case False{}:
-      +total = P.U64.add(total, P.U64.from_u32(count))
-      +rest = P.Tup2.get_1(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, rest, count))
+      +total = P.U64.add(total, count)
+      +rest = P.Tup2.get_1(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, rest, P.U64.to_u32(count)))
       read_stdin.while_6(_fuel_6, P.U64.is_gt(P.U64.from_u32(P.List.len_u32(U32, rest)), {P.U64{0, 0} : P.U64}), rest, total)
 
 @unsafe def read_stdin.if_10(cond: Bool, +_fuel_6: Nat, +rest: List<&2, U32>, +total: P.U64) -> P.U64:
@@ -70,12 +71,12 @@ def read_stdin.while_exit_7(+rest: List<&2, U32>, +total: P.U64) -> P.U64:
     case False{}:
       total
 
-def read_stdin.match_8(+scrut: U32, +rest: List<&2, U32>, +total: P.U64, +_fuel_6: Nat) -> P.U64:
+def read_stdin.match_8(+scrut: Result<&2, &2, C_stage0_std_io.Errno, P.U64>, +rest: List<&2, U32>, +total: P.U64, +_fuel_6: Nat) -> P.U64:
   match scrut:
     case Done{+count}:
-      read_stdin.if_9((U32.is_eq(count, {0 : U32}) || U32.is_gt(count, P.U64.to_u32(P.U64.from_u32(P.List.len_u32(U32, rest))))), total, count, rest, _fuel_6)
+      read_stdin.if_9((P.U64.is_eq(count, {P.U64{0, 0} : P.U64}) || P.U64.is_gt(count, P.U64.from_u32(P.List.len_u32(U32, rest)))), total, count, rest, _fuel_6)
     case Fail{+err}:
-      read_stdin.if_10(U32.is_eq(U32.get_code(err), P.I32.to_u32(EINTR_CODE())), _fuel_6, rest, total)
+      read_stdin.if_10(P.I32.is_eq(C_stage0_std_io.Errno.get_code(err), EINTR_CODE()), _fuel_6, rest, total)
 
 @unsafe def read_stdin.while_6(_fuel_6: Nat, _cond: Bool, +rest: List<&2, U32>, +total: P.U64) -> P.U64:
   match _fuel_6 _cond:
@@ -84,7 +85,7 @@ def read_stdin.match_8(+scrut: U32, +rest: List<&2, U32>, +total: P.U64, +_fuel_
     case 1n+_ False{}:
       read_stdin.while_exit_7(rest, total)
     case 1n+_fuel_6 True{}:
-      read_stdin.match_8(std.io(STDIN_FD(), rest), rest, total, _fuel_6)
+      read_stdin.match_8(C_stage0_std_io.read(STDIN_FD(), rest), rest, total, _fuel_6)
 
 def read_stdin(+buf: List<&2, U32>) -> P.U64:
   +total = {P.U64{0, 0} : P.U64}
@@ -170,17 +171,17 @@ def write_ppm_frame.if_18(cond: Bool, +width: U32, +height: U32, +pixels: List<&
       +hdr = P.List.set_at(U32, hdr, U32.to_nat({0 : U32}), {80 : U32})
       +hdr = P.List.set_at(U32, hdr, U32.to_nat({1 : U32}), {54 : U32})
       +hdr = P.List.set_at(U32, hdr, U32.to_nat({2 : U32}), {10 : U32})
-      +pos = push_u32_ascii({Nil{} : List<&2, U32>}, {P.U64{0, 3} : P.U64}, width)
+      +pos = push_u32_ascii(hdr, {P.U64{0, 3} : P.U64}, width)
       +hdr = P.List.set_at(U32, hdr, U32.to_nat(P.U64.to_u32(pos)), {32 : U32})
       +pos = P.U64.add(pos, {P.U64{0, 1} : P.U64})
-      +pos = push_u32_ascii({Nil{} : List<&2, U32>}, pos, height)
+      +pos = push_u32_ascii(hdr, pos, height)
       +hdr = P.List.set_at(U32, hdr, U32.to_nat(P.U64.to_u32(pos)), {10 : U32})
       +hdr = P.List.set_at(U32, hdr, U32.to_nat(P.U64.to_u32(P.U64.add(pos, {P.U64{0, 1} : P.U64}))), {50 : U32})
       +hdr = P.List.set_at(U32, hdr, U32.to_nat(P.U64.to_u32(P.U64.add(pos, {P.U64{0, 2} : P.U64}))), {53 : U32})
       +hdr = P.List.set_at(U32, hdr, U32.to_nat(P.U64.to_u32(P.U64.add(pos, {P.U64{0, 3} : P.U64}))), {53 : U32})
       +hdr = P.List.set_at(U32, hdr, U32.to_nat(P.U64.to_u32(P.U64.add(pos, {P.U64{0, 4} : P.U64}))), {10 : U32})
       +pos = P.U64.add(pos, {P.U64{0, 5} : P.U64})
-      +hdr_slice = {Nil{} : List<&2, U32>}
+      +hdr_slice = hdr
       write_ppm_frame.if_19(Bool.not(write_all(STDOUT_FD(), P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, hdr_slice, P.U64.to_u32(pos))))), pixels, expected)
 
 def write_ppm_frame(+width: U32, +height: U32, +pixels: List<&2, U32>) -> Bool:
@@ -246,7 +247,7 @@ def write_wav_header_u64(+sample_rate: U32, +channels: U32, +total_sample_frames
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({1 : U32}), {73 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({2 : U32}), {70 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({3 : U32}), {70 : U32})
-  _ = write_u32_le({Nil{} : List<&2, U32>}, {P.U64{0, 4} : P.U64}, riff_size)
+  _ = write_u32_le(hdr, {P.U64{0, 4} : P.U64}, riff_size)
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({8 : U32}), {87 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({9 : U32}), {65 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({10 : U32}), {86 : U32})
@@ -255,19 +256,19 @@ def write_wav_header_u64(+sample_rate: U32, +channels: U32, +total_sample_frames
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({13 : U32}), {109 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({14 : U32}), {116 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({15 : U32}), {32 : U32})
-  _ = write_u32_le({Nil{} : List<&2, U32>}, {P.U64{0, 16} : P.U64}, {16 : U32})
-  _ = write_u16_le({Nil{} : List<&2, U32>}, {P.U64{0, 20} : P.U64}, {1 : U32})
-  _ = write_u16_le({Nil{} : List<&2, U32>}, {P.U64{0, 22} : P.U64}, channels)
-  _ = write_u32_le({Nil{} : List<&2, U32>}, {P.U64{0, 24} : P.U64}, sample_rate)
-  _ = write_u32_le({Nil{} : List<&2, U32>}, {P.U64{0, 28} : P.U64}, byte_rate_u32)
-  _ = write_u16_le({Nil{} : List<&2, U32>}, {P.U64{0, 32} : P.U64}, block_align)
-  _ = write_u16_le({Nil{} : List<&2, U32>}, {P.U64{0, 34} : P.U64}, {16 : U32})
+  _ = write_u32_le(hdr, {P.U64{0, 16} : P.U64}, {16 : U32})
+  _ = write_u16_le(hdr, {P.U64{0, 20} : P.U64}, {1 : U32})
+  _ = write_u16_le(hdr, {P.U64{0, 22} : P.U64}, channels)
+  _ = write_u32_le(hdr, {P.U64{0, 24} : P.U64}, sample_rate)
+  _ = write_u32_le(hdr, {P.U64{0, 28} : P.U64}, byte_rate_u32)
+  _ = write_u16_le(hdr, {P.U64{0, 32} : P.U64}, block_align)
+  _ = write_u16_le(hdr, {P.U64{0, 34} : P.U64}, {16 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({36 : U32}), {100 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({37 : U32}), {97 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({38 : U32}), {116 : U32})
   +hdr = P.List.set_at(U32, hdr, U32.to_nat({39 : U32}), {97 : U32})
-  _ = write_u32_le({Nil{} : List<&2, U32>}, {P.U64{0, 40} : P.U64}, data_bytes)
-  +hdr_slice = {Nil{} : List<&2, U32>}
+  _ = write_u32_le(hdr, {P.U64{0, 40} : P.U64}, data_bytes)
+  +hdr_slice = hdr
   write_all(STDOUT_FD(), hdr_slice)
 
 def write_wav_header(+sample_rate: U32, +channels: U32, +total_sample_frames: U32) -> Bool:
@@ -330,7 +331,7 @@ def put_u64_dec.while_33(_fuel_33: Nat, _cond: Bool, +n: P.U64, +p: P.U64, +buf:
       put_u64_dec.while_33(_fuel_33, P.U64.is_gt(n, {P.U64{0, 0} : P.U64}), n, p, buf, ts)
 
 def put_u64_dec.while_exit_32(+val: P.U64, +n: P.U64, +tmp: List<&2, U32>, +pos: P.U64, +buf: List<&2, U32>) -> P.U64:
-  +ts = {Nil{} : List<&2, U32>}
+  +ts = tmp
   +p = pos
   put_u64_dec.while_33(U32.to_nat(65536), P.U64.is_gt(n, {P.U64{0, 0} : P.U64}), n, p, buf, ts)
 
@@ -351,7 +352,7 @@ def put_u64_dec.if_28(cond: Bool, +tmp: List<&2, U32>, +n: P.U64, +pos: P.U64, +
     case True{}:
       +tmp = P.List.set_at(U32, tmp, U32.to_nat({0 : U32}), {48 : U32})
       +n = {P.U64{0, 1} : P.U64}
-      +ts = {Nil{} : List<&2, U32>}
+      +ts = tmp
       +p = pos
       put_u64_dec.while_29(U32.to_nat(65536), P.U64.is_gt(n, {P.U64{0, 0} : P.U64}), n, p, buf, ts)
     case False{}:
@@ -365,18 +366,18 @@ def put_u64_dec(+buf: List<&2, U32>, +pos: P.U64, +val: P.U64) -> P.U64:
 def write_json_diag(+code: List<&2, U32>, +line: U32, +col: U32, +err_num: U32, +msg: List<&2, U32>) -> Unit:
   +buf = P.List.repeat(U32, {768 : U32}, {0 : U32})
   +p = {P.U64{0, 0} : P.U64}
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, {Nil{} : List<&2, U32>})
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, code)
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, {Nil{} : List<&2, U32>})
-  +p = put_u64_dec({Nil{} : List<&2, U32>}, p, P.U64.from_u32(line))
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, {Nil{} : List<&2, U32>})
-  +p = put_u64_dec({Nil{} : List<&2, U32>}, p, P.U64.from_u32(col))
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, {Nil{} : List<&2, U32>})
-  +p = put_u64_dec({Nil{} : List<&2, U32>}, p, P.U64.from_u32(err_num))
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, {Nil{} : List<&2, U32>})
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, msg)
-  +p = put_bytes({Nil{} : List<&2, U32>}, p, {Nil{} : List<&2, U32>})
-  +s = {Nil{} : List<&2, U32>}
+  +p = put_bytes(buf, p, {Nil{} : List<&2, U32>})
+  +p = put_bytes(buf, p, code)
+  +p = put_bytes(buf, p, {Con{{92 : U32}, Con{{34 : U32}, Con{{44 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{108 : U32}, Con{{105 : U32}, Con{{110 : U32}, Con{{101 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{58 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}}} : List<&2, U32>})
+  +p = put_u64_dec(buf, p, P.U64.from_u32(line))
+  +p = put_bytes(buf, p, {Con{{44 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{99 : U32}, Con{{111 : U32}, Con{{108 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{58 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}} : List<&2, U32>})
+  +p = put_u64_dec(buf, p, P.U64.from_u32(col))
+  +p = put_bytes(buf, p, {Con{{44 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{101 : U32}, Con{{114 : U32}, Con{{114 : U32}, Con{{110 : U32}, Con{{111 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{58 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}} : List<&2, U32>})
+  +p = put_u64_dec(buf, p, P.U64.from_u32(err_num))
+  +p = put_bytes(buf, p, {Con{{44 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{109 : U32}, Con{{101 : U32}, Con{{115 : U32}, Con{{115 : U32}, Con{{97 : U32}, Con{{103 : U32}, Con{{101 : U32}, Con{{92 : U32}, Con{{34 : U32}, Con{{58 : U32}, Con{{92 : U32}, Con{{34 : U32}, {Nil{} : List<&2, U32>}}}}}}}}}}}}}}}} : List<&2, U32>})
+  +p = put_bytes(buf, p, msg)
+  +p = put_bytes(buf, p, {Con{{92 : U32}, Con{{34 : U32}, Con{{125 : U32}, Con{{92 : U32}, Con{{110 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>})
+  +s = buf
   +_ = write_all(STDERR_FD(), P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, s, P.U64.to_u32(p))))
   Unit{}
 
@@ -399,7 +400,7 @@ def write_pcm_i16.if_37(cond: Bool, +rem: P.U64) -> P.U64:
       write_pcm_i16.while_35(_fuel_35, P.U64.is_lt(offset, P.U64.from_u32(P.List.len_u32(P.I32, samples))), offset, samples, buf)
 
 def write_pcm_i16.while_exit_39(+i: P.U64, +count: P.U64, +samples: List<&2, P.I32>, +offset: P.U64, +buf: List<&2, U32>, +_fuel_35: Nat) -> Bool:
-  +slice = {Nil{} : List<&2, U32>}
+  +slice = buf
   write_pcm_i16.if_40(Bool.not(write_all(STDOUT_FD(), P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, slice, P.U64.to_u32(P.U64.mul(count, {P.U64{0, 2} : P.U64})))))), offset, count, samples, _fuel_35, buf)
 
 def write_pcm_i16.if_41(cond: Bool, +s: P.I32) -> U32:

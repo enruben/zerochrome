@@ -2553,7 +2553,7 @@ def stroke_dashed_subpath.if_286(cond: Bool, +pl: Play, +pux: P.I64, +puy: P.I64
       stroke_dashed_subpath.while_exit_285(i, end, segs, cov, row, cross, g, dashes, dcount, ds, has_prev, pux, puy, prev_cont, last)
     case 1n+_fuel_284 True{}:
       +pl = play_from_seg(P.List.get_or(M_measure2.Seg2, segs, U32.to_nat(P.U64.to_u32(i)), {M_measure2.Seg2{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {0 : U32}, {0 : U32}} : M_measure2.Seg2}))
-      +step = stroke_dashed_seg(cov, row, cross, g, dashes, dcount, {DashState{{P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}} : DashState}, pl, has_prev, pux, puy, prev_cont, P.U64.is_eq(i, last))
+      +step = stroke_dashed_seg(cov, row, cross, g, dashes, dcount, ds, pl, has_prev, pux, puy, prev_cont, P.U64.is_eq(i, last))
       stroke_dashed_subpath.if_286(Bool.not(StrokeStep.get_ok(step)), pl, pux, puy, has_prev, prev_cont, step, i, end, _fuel_284, segs, cov, row, cross, g, dashes, dcount, ds, last)
 
 def stroke_dashed_subpath.if_283(cond: Bool, +start: P.U64, +end: P.U64, +segs: List<&2, M_measure2.Seg2>, +cov: List<&2, P.I64>, +row: List<&2, P.I64>, +cross: List<&2, Crossing2>, +g: StrokeGeom, +dashes: List<&2, P.I64>, +dcount: P.U64, +ds: DashState, +last: P.U64) -> Bool:

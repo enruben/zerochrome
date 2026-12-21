@@ -1023,7 +1023,7 @@ def draw_polygon_scratch(+canvas: M_canvas.Canvas, +xs: List<&2, P.I32>, +ys: Li
 
 def draw_polygon(+canvas: M_canvas.Canvas, +xs: List<&2, P.I32>, +ys: List<&2, P.I32>, +color: M_color.Rgba) -> Unit:
   +hits = P.List.repeat(P.I32, {1024 : U32}, P.I32.from_u32(0))
-  +_ = draw_polygon_scratch(canvas, xs, ys, {Nil{} : List<&2, P.I32>}, color)
+  +_ = draw_polygon_scratch(canvas, xs, ys, hits, color)
   Unit{}
 
 def draw_star_scratch.while_exit_118(+i: P.U64, +n: P.U64, +angle_turns_q16: P.I64, +outer_r: P.I32, +inner_r: P.I32, +xs: List<&2, P.I32>, +cx: P.I32, +ys: List<&2, P.I32>, +cy: P.I32, +canvas: M_canvas.Canvas, +hits: List<&2, P.I32>, +color: M_color.Rgba) -> Bool:
@@ -1082,7 +1082,7 @@ def draw_star_scratch(+canvas: M_canvas.Canvas, +cx: P.I32, +cy: P.I32, +outer_r
 
 def draw_star(+canvas: M_canvas.Canvas, +cx: P.I32, +cy: P.I32, +outer_r: P.I32, +inner_r: P.I32, +points: U32, +angle_turns_q16: P.I64, +color: M_color.Rgba) -> Unit:
   +buf = P.List.repeat(P.I32, {3072 : U32}, P.I32.from_u32(0))
-  +_ = draw_star_scratch(canvas, cx, cy, outer_r, inner_r, points, angle_turns_q16, color, {Nil{} : List<&2, P.I32>})
+  +_ = draw_star_scratch(canvas, cx, cy, outer_r, inner_r, points, angle_turns_q16, color, buf)
   Unit{}
 
 def draw_transformed_rect.unpack_124(tup: P.Tup2<P.I32, P.I32>, +x0: P.I32, +x1: P.I32, +x2: P.I32, +y0: P.I32, +y1: P.I32, +y2: P.I32, +canvas: M_canvas.Canvas, +color: M_color.Rgba) -> Unit:
@@ -1090,7 +1090,7 @@ def draw_transformed_rect.unpack_124(tup: P.Tup2<P.I32, P.I32>, +x0: P.I32, +x1:
     case P.Tup2{+x3, +y3}:
       +xs = {Con{x0, Con{x1, Con{x2, Con{x3, {Nil{} : List<&2, P.I32>}}}}} : List<&2, P.I32>}
       +ys = {Con{y0, Con{y1, Con{y2, Con{y3, {Nil{} : List<&2, P.I32>}}}}} : List<&2, P.I32>}
-      draw_polygon(canvas, {Nil{} : List<&2, P.I32>}, {Nil{} : List<&2, P.I32>}, color)
+      draw_polygon(canvas, xs, ys, color)
 
 def draw_transformed_rect.unpack_123(tup: P.Tup2<P.I32, P.I32>, +xform: C_remotion_animate_trig.Transform2D, +x: P.I32, +y: P.I32, +h: P.I32, +x0: P.I32, +x1: P.I32, +y0: P.I32, +y1: P.I32, +canvas: M_canvas.Canvas, +color: M_color.Rgba) -> Unit:
   match tup:

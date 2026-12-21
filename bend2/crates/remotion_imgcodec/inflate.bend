@@ -444,14 +444,14 @@ def read_dynamic_header.if_45(cond: Bool, +hlit: P.U64, +hdist: P.U64, +br: BitR
       {False{} : Bool}
     case False{}:
       +total = P.U64.add(hlit, hdist)
-      read_dynamic_header.if_46(Bool.not(decode_dynamic_lengths(br, src, dlen, lengths, total, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>})), lengths, hlit, lc, lo, ls, hdist, dc, doff, ds)
+      read_dynamic_header.if_46(Bool.not(decode_dynamic_lengths(br, src, dlen, lengths, total, cl_counts, cl_syms)), lengths, hlit, lc, lo, ls, hdist, dc, doff, ds)
 
 def read_dynamic_header.if_44(cond: Bool, +cl_lengths: List<&2, U32>, +cl_counts: List<&2, U32>, +cl_offs: List<&2, U32>, +cl_syms: List<&2, U32>, +hlit: P.U64, +hdist: P.U64, +br: BitReader, +src: List<&2, U32>, +dlen: P.U64, +lengths: List<&2, U32>, +lc: List<&2, U32>, +lo: List<&2, U32>, +ls: List<&2, U32>, +dc: List<&2, U32>, +doff: List<&2, U32>, +ds: List<&2, U32>) -> Bool:
   match cond:
     case True{}:
       {False{} : Bool}
     case False{}:
-      read_dynamic_header.if_45(Bool.not(huff_build({Nil{} : List<&2, U32>}, {P.U64{0, 0} : P.U64}, {P.U64{0, 19} : P.U64}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>})), hlit, hdist, br, src, dlen, lengths, cl_counts, cl_syms, lc, lo, ls, dc, doff, ds)
+      read_dynamic_header.if_45(Bool.not(huff_build(cl_lengths, {P.U64{0, 0} : P.U64}, {P.U64{0, 19} : P.U64}, cl_counts, cl_offs, cl_syms)), hlit, hdist, br, src, dlen, lengths, cl_counts, cl_syms, lc, lo, ls, dc, doff, ds)
 
 def read_dynamic_header.while_exit_43(+i: P.U64, +hclen: P.U64, +cl_lengths: List<&2, U32>, +br: BitReader, +src: List<&2, U32>, +dlen: P.U64, +cl_counts: List<&2, U32>, +cl_offs: List<&2, U32>, +cl_syms: List<&2, U32>, +hlit: P.U64, +hdist: P.U64, +lengths: List<&2, U32>, +lc: List<&2, U32>, +lo: List<&2, U32>, +ls: List<&2, U32>, +dc: List<&2, U32>, +doff: List<&2, U32>, +ds: List<&2, U32>) -> Bool:
   read_dynamic_header.if_44(BitReader.get_err(br), cl_lengths, cl_counts, cl_offs, cl_syms, hlit, hdist, br, src, dlen, lengths, lc, lo, ls, dc, doff, ds)
@@ -894,7 +894,7 @@ def inflate_blocks_prefix.while_exit_96(+running: Bool, +br: BitReader, +st: Inf
     case 1n+_ False{}:
       inflate_blocks_prefix.while_exit_96(running, br, st, guard, src, dlen, out, lengths, lc, lo, ls, dc, doff, ds)
     case 1n+_fuel_95 True{}:
-      +r = inflate_one_block({BitReader{{P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {0 : U32}, {False{} : Bool}} : BitReader}, src, dlen, out, {InflateOut{{P.U64{0, 0} : P.U64}, {False{} : Bool}} : InflateOut}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>}, {Nil{} : List<&2, U32>})
+      +r = inflate_one_block(br, src, dlen, out, st, lengths, lc, lo, ls, dc, doff, ds)
       inflate_blocks_prefix.if_98(P.I32.is_lt(r, P.I32.from_u32(0)), st, running, guard, br, _fuel_95, src, dlen, out, lengths, lc, lo, ls, dc, doff, ds, r)
 
 def inflate_blocks_prefix(+src: List<&2, U32>, +start: P.U64, +dlen: P.U64, +out: List<&2, U32>) -> InflateResult:

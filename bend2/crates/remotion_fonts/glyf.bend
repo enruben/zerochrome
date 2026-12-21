@@ -683,7 +683,7 @@ def translate_points_range(+pts: List<&2, P.I64>, +base: U32, +end: U32, +dx: P.
   +p = base
   translate_points_range.while_66(U32.to_nat(65536), U32.is_lt(p, end), p, end, pts, dx, dy)
 
-def decode_composite.while_exit_71(+guard: U32, +pos: P.U64, +bytes: List<&2, U32>, +st: DecodeState, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
+@unsafe def decode_composite.while_exit_71(+guard: U32, +pos: P.U64, +bytes: List<&2, U32>, +st: DecodeState, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
   st
 
 @unsafe def decode_composite.if_76(cond: Bool, +st: DecodeState, +guard: U32, +_fuel_70: Nat, +pos: P.U64, +bytes: List<&2, U32>, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
@@ -694,14 +694,14 @@ def decode_composite.while_exit_71(+guard: U32, +pos: P.U64, +bytes: List<&2, U3
       +guard = (guard + {1 : U32} : U32)
       decode_composite.while_70(_fuel_70, U32.is_lt(guard, {64 : U32}), guard, pos, bytes, st, ctx, depth, glyph_base, pts, starts)
 
-def decode_composite.if_75(cond: Bool, +st: DecodeState, +flags: U32, +guard: U32, +_fuel_70: Nat, +pos: P.U64, +bytes: List<&2, U32>, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
+@unsafe def decode_composite.if_75(cond: Bool, +st: DecodeState, +flags: U32, +guard: U32, +_fuel_70: Nat, +pos: P.U64, +bytes: List<&2, U32>, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
   match cond:
     case True{}:
       st
     case False{}:
       decode_composite.if_76(U32.is_eq(U32.and(flags, {32 : U32}), {0 : U32}), st, guard, _fuel_70, pos, bytes, ctx, depth, glyph_base, pts, starts)
 
-def decode_composite.if_74(cond: Bool, +st: DecodeState, +pos: P.U64, +pos2: P.U64, +bytes: List<&2, U32>, +ctx: GlyfCtx, +spec: CompSpec, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +flags: U32, +guard: U32, +_fuel_70: Nat) -> DecodeState:
+@unsafe def decode_composite.if_74(cond: Bool, +st: DecodeState, +pos: P.U64, +pos2: P.U64, +bytes: List<&2, U32>, +ctx: GlyfCtx, +spec: CompSpec, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +flags: U32, +guard: U32, +_fuel_70: Nat) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st)
@@ -710,12 +710,12 @@ def decode_composite.if_74(cond: Bool, +st: DecodeState, +pos: P.U64, +pos2: P.U
       +st = apply_component(bytes, ctx, spec, depth, st, glyph_base, pts, starts)
       decode_composite.if_75(Bool.not(DecodeState.get_ok(st)), st, flags, guard, _fuel_70, pos, bytes, ctx, depth, glyph_base, pts, starts)
 
-def decode_composite.unpack_73(tup: P.Tup3<CompSpec, P.U64, Bool>, +st: DecodeState, +pos: P.U64, +bytes: List<&2, U32>, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +flags: U32, +guard: U32, +_fuel_70: Nat) -> DecodeState:
+@unsafe def decode_composite.unpack_73(tup: P.Tup3<CompSpec, P.U64, Bool>, +st: DecodeState, +pos: P.U64, +bytes: List<&2, U32>, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +flags: U32, +guard: U32, +_fuel_70: Nat) -> DecodeState:
   match tup:
     case P.Tup3{+spec, +pos2, +ok_s}:
       decode_composite.if_74(Bool.not(ok_s), st, pos, pos2, bytes, ctx, spec, depth, glyph_base, pts, starts, flags, guard, _fuel_70)
 
-def decode_composite.if_72(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, +pos: P.U64, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +guard: U32, +_fuel_70: Nat) -> DecodeState:
+@unsafe def decode_composite.if_72(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, +pos: P.U64, +ctx: GlyfCtx, +depth: U32, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +guard: U32, +_fuel_70: Nat) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st)
@@ -732,7 +732,7 @@ def decode_composite.if_72(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, 
     case 1n+_fuel_70 True{}:
       decode_composite.if_72((P.U64.is_ge(pos, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), pos), {P.U64{0, 4} : P.U64})), st, bytes, pos, ctx, depth, glyph_base, pts, starts, guard, _fuel_70)
 
-def decode_composite.if_69(cond: Bool, +st0: DecodeState, +start: U32, +bytes: List<&2, U32>, +ctx: GlyfCtx, +depth: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
+@unsafe def decode_composite.if_69(cond: Bool, +st0: DecodeState, +start: U32, +bytes: List<&2, U32>, +ctx: GlyfCtx, +depth: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st0)
@@ -743,24 +743,24 @@ def decode_composite.if_69(cond: Bool, +st0: DecodeState, +start: U32, +bytes: L
       +guard = {0 : U32}
       decode_composite.while_70(U32.to_nat(65536), U32.is_lt(guard, {64 : U32}), guard, pos, bytes, st, ctx, depth, glyph_base, pts, starts)
 
-def decode_composite(+bytes: List<&2, U32>, +ctx: GlyfCtx, +start: U32, +depth: U32, +st0: DecodeState, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
+@unsafe def decode_composite(+bytes: List<&2, U32>, +ctx: GlyfCtx, +start: U32, +depth: U32, +st0: DecodeState, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
   decode_composite.if_69(U32.is_gt(depth, {8 : U32}), st0, start, bytes, ctx, depth, pts, starts)
 
-def decode_glyph.if_83(cond: Bool, +bytes: List<&2, U32>, +start: U32, +nc: P.I64, +st: DecodeState, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
+@unsafe def decode_glyph.if_83(cond: Bool, +bytes: List<&2, U32>, +start: U32, +nc: P.I64, +st: DecodeState, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
   match cond:
     case True{}:
       decode_simple(bytes, start, P.I64.to_u32(nc), st, pts, starts)
     case False{}:
       decode_composite(bytes, ctx, start, depth, st, pts, starts)
 
-def decode_glyph.if_82(cond: Bool, +st: DecodeState, +nc: P.I64, +bytes: List<&2, U32>, +start: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
+@unsafe def decode_glyph.if_82(cond: Bool, +st: DecodeState, +nc: P.I64, +bytes: List<&2, U32>, +start: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
   match cond:
     case True{}:
       st
     case False{}:
       decode_glyph.if_83(P.I64.is_gt(nc, {P.I64{0, 0} : P.I64}), bytes, start, nc, st, pts, starts, ctx, depth)
 
-def decode_glyph.if_81(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, +s: P.U64, +start: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
+@unsafe def decode_glyph.if_81(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, +s: P.U64, +start: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st)
@@ -768,7 +768,7 @@ def decode_glyph.if_81(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, +s: 
       +nc = M_sfnt.read_be_i16(bytes, s)
       decode_glyph.if_82(P.I64.is_eq(nc, {P.I64{0, 0} : P.I64}), st, nc, bytes, start, pts, starts, ctx, depth)
 
-def decode_glyph.if_80(cond: Bool, +st: DecodeState, +start: U32, +bytes: List<&2, U32>, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
+@unsafe def decode_glyph.if_80(cond: Bool, +st: DecodeState, +start: U32, +bytes: List<&2, U32>, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
   match cond:
     case True{}:
       st
@@ -776,50 +776,50 @@ def decode_glyph.if_80(cond: Bool, +st: DecodeState, +start: U32, +bytes: List<&
       +s = P.U64.from_u32(start)
       decode_glyph.if_81((P.U64.is_ge(s, P.U64.from_u32(P.List.len_u32(U32, bytes))) || P.U64.is_lt(P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), s), {P.U64{0, 10} : P.U64})), st, bytes, s, start, pts, starts, ctx, depth)
 
-def decode_glyph.if_79(cond: Bool, +st: DecodeState, +len: U32, +start: U32, +bytes: List<&2, U32>, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
+@unsafe def decode_glyph.if_79(cond: Bool, +st: DecodeState, +len: U32, +start: U32, +bytes: List<&2, U32>, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st)
     case False{}:
       decode_glyph.if_80(U32.is_eq(len, {0 : U32}), st, start, bytes, pts, starts, ctx, depth)
 
-def decode_glyph.unpack_78(tup: P.Tup3<U32, U32, Bool>, +st: DecodeState, +bytes: List<&2, U32>, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
+@unsafe def decode_glyph.unpack_78(tup: P.Tup3<U32, U32, Bool>, +st: DecodeState, +bytes: List<&2, U32>, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +ctx: GlyfCtx, +depth: U32) -> DecodeState:
   match tup:
     case P.Tup3{+start, +len, +okr}:
       decode_glyph.if_79(Bool.not(okr), st, len, start, bytes, pts, starts, ctx, depth)
 
-def decode_glyph.if_77(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, +ctx: GlyfCtx, +gid: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +depth: U32) -> DecodeState:
+@unsafe def decode_glyph.if_77(cond: Bool, +st: DecodeState, +bytes: List<&2, U32>, +ctx: GlyfCtx, +gid: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>, +depth: U32) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st)
     case False{}:
       decode_glyph.unpack_78(M_sfnt.glyph_range(bytes, GlyfCtx.get_loca_off(ctx), GlyfCtx.get_loca_len(ctx), GlyfCtx.get_loc_fmt(ctx), GlyfCtx.get_glyf_off(ctx), GlyfCtx.get_num_glyphs(ctx), gid), st, bytes, pts, starts, ctx, depth)
 
-def decode_glyph(+bytes: List<&2, U32>, +ctx: GlyfCtx, +gid: U32, +depth: U32, +st: DecodeState, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
+@unsafe def decode_glyph(+bytes: List<&2, U32>, +ctx: GlyfCtx, +gid: U32, +depth: U32, +st: DecodeState, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
   decode_glyph.if_77(((Bool.not(DecodeState.get_ok(st)) || U32.is_gt(depth, {8 : U32})) || U32.is_ge(gid, GlyfCtx.get_num_glyphs(ctx))), st, bytes, ctx, gid, pts, starts, depth)
 
-def apply_component.if_87(cond: Bool, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_87(cond: Bool, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st2)
     case False{}:
       st2
 
-def apply_component.if_91(cond: Bool, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_91(cond: Bool, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st2)
     case False{}:
       st2
 
-def apply_component.if_92(cond: Bool, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_92(cond: Bool, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st2)
     case False{}:
       st2
 
-def apply_component.if_90(cond: Bool, +dx: P.I64, +pts: List<&2, P.I64>, +ai: U32, +ci: U32, +dy: P.I64, +base_pts: U32, +end_pts: U32, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_90(cond: Bool, +dx: P.I64, +pts: List<&2, P.I64>, +ai: U32, +ci: U32, +dy: P.I64, +base_pts: U32, +end_pts: U32, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       +dx = P.I64.sub(P.List.get_i64(pts, P.U64.to_u32(P.U64.mul(P.U64.from_u32(ai), {P.U64{0, 4} : P.U64}))), P.List.get_i64(pts, P.U64.to_u32(P.U64.mul(P.U64.from_u32(ci), {P.U64{0, 4} : P.U64}))))
@@ -828,14 +828,14 @@ def apply_component.if_90(cond: Bool, +dx: P.I64, +pts: List<&2, P.I64>, +ai: U3
     case False{}:
       apply_component.if_92(Bool.not(translate_points_range(pts, base_pts, end_pts, dx, dy)), st2)
 
-def apply_component.if_93(cond: Bool, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_93(cond: Bool, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st2)
     case False{}:
       st2
 
-def apply_component.if_89(cond: Bool, +glyph_base: U32, +spec: CompSpec, +base_pts: U32, +pts: List<&2, P.I64>, +dx: P.I64, +dy: P.I64, +end_pts: U32, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_89(cond: Bool, +glyph_base: U32, +spec: CompSpec, +base_pts: U32, +pts: List<&2, P.I64>, +dx: P.I64, +dy: P.I64, +end_pts: U32, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       +ai = (glyph_base + P.I64.to_u32(CompSpec.get_arg1(spec)) : U32)
@@ -844,14 +844,14 @@ def apply_component.if_89(cond: Bool, +glyph_base: U32, +spec: CompSpec, +base_p
     case False{}:
       apply_component.if_93(Bool.not(translate_points_range(pts, base_pts, end_pts, dx, dy)), st2)
 
-def apply_component.if_94(cond: Bool, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_94(cond: Bool, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st2)
     case False{}:
       st2
 
-def apply_component.if_88(cond: Bool, +base_pts: U32, +glyph_base: U32, +spec: CompSpec, +end_pts: U32, +pts: List<&2, P.I64>, +dx: P.I64, +dy: P.I64, +st2: DecodeState) -> DecodeState:
+@unsafe def apply_component.if_88(cond: Bool, +base_pts: U32, +glyph_base: U32, +spec: CompSpec, +end_pts: U32, +pts: List<&2, P.I64>, +dx: P.I64, +dy: P.I64, +st2: DecodeState) -> DecodeState:
   match cond:
     case True{}:
       +acc_n = (base_pts - glyph_base : U32)
@@ -859,7 +859,7 @@ def apply_component.if_88(cond: Bool, +base_pts: U32, +glyph_base: U32, +spec: C
     case False{}:
       apply_component.if_94(Bool.not(translate_points_range(pts, base_pts, end_pts, dx, dy)), st2)
 
-def apply_component.if_86(cond: Bool, +dx: P.I64, +spec: CompSpec, +dy: P.I64, +pts: List<&2, P.I64>, +base_pts: U32, +end_pts: U32, +st2: DecodeState, +glyph_base: U32) -> DecodeState:
+@unsafe def apply_component.if_86(cond: Bool, +dx: P.I64, +spec: CompSpec, +dy: P.I64, +pts: List<&2, P.I64>, +base_pts: U32, +end_pts: U32, +st2: DecodeState, +glyph_base: U32) -> DecodeState:
   match cond:
     case True{}:
       +dx = P.I64.mul(CompSpec.get_arg1(spec), {P.I64{0, 65536} : P.I64})
@@ -868,7 +868,7 @@ def apply_component.if_86(cond: Bool, +dx: P.I64, +spec: CompSpec, +dy: P.I64, +
     case False{}:
       apply_component.if_88((P.I64.is_ge(CompSpec.get_arg1(spec), {P.I64{0, 0} : P.I64}) && P.I64.is_ge(CompSpec.get_arg2(spec), {P.I64{0, 0} : P.I64})), base_pts, glyph_base, spec, end_pts, pts, dx, dy, st2)
 
-def apply_component.if_85(cond: Bool, +st2: DecodeState, +spec: CompSpec, +base_pts: U32, +glyph_base: U32, +end_pts: U32, +pts: List<&2, P.I64>) -> DecodeState:
+@unsafe def apply_component.if_85(cond: Bool, +st2: DecodeState, +spec: CompSpec, +base_pts: U32, +glyph_base: U32, +end_pts: U32, +pts: List<&2, P.I64>) -> DecodeState:
   match cond:
     case True{}:
       bad_state(st2)
@@ -877,7 +877,7 @@ def apply_component.if_85(cond: Bool, +st2: DecodeState, +spec: CompSpec, +base_
       +dy = {P.I64{0, 0} : P.I64}
       apply_component.if_86(U32.is_ne(U32.and(CompSpec.get_flags(spec), {2 : U32}), {0 : U32}), dx, spec, dy, pts, base_pts, end_pts, st2, glyph_base)
 
-def apply_component.if_84(cond: Bool, +st2: DecodeState, +pts: List<&2, P.I64>, +base_pts: U32, +spec: CompSpec, +glyph_base: U32) -> DecodeState:
+@unsafe def apply_component.if_84(cond: Bool, +st2: DecodeState, +pts: List<&2, P.I64>, +base_pts: U32, +spec: CompSpec, +glyph_base: U32) -> DecodeState:
   match cond:
     case True{}:
       st2
@@ -885,7 +885,7 @@ def apply_component.if_84(cond: Bool, +st2: DecodeState, +pts: List<&2, P.I64>, 
       +end_pts = DecodeState.get_n_pts(st2)
       apply_component.if_85(Bool.not(transform_points_range(pts, base_pts, end_pts, CompSpec.get_sxx(spec), CompSpec.get_sxy(spec), CompSpec.get_syx(spec), CompSpec.get_syy(spec))), st2, spec, base_pts, glyph_base, end_pts, pts)
 
-def apply_component(+bytes: List<&2, U32>, +ctx: GlyfCtx, +spec: CompSpec, +depth: U32, +st: DecodeState, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
+@unsafe def apply_component(+bytes: List<&2, U32>, +ctx: GlyfCtx, +spec: CompSpec, +depth: U32, +st: DecodeState, +glyph_base: U32, +pts: List<&2, P.I64>, +starts: List<&2, U32>) -> DecodeState:
   +base_pts = DecodeState.get_n_pts(st)
   +st2 = decode_glyph(bytes, ctx, CompSpec.get_gid(spec), (depth + {1 : U32} : U32), st, pts, starts)
   apply_component.if_84(Bool.not(DecodeState.get_ok(st2)), st2, pts, base_pts, spec, glyph_base)

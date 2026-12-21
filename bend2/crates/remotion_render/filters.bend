@@ -3,6 +3,7 @@ import ../../rt/prim.bend as P
 import ./canvas.bend as M_canvas
 import ./color.bend as M_color
 import ./shapes.bend as M_shapes
+import ../remotion_core/layout.bend as C_remotion_core_layout
 
 def FALLBACK_LINE_BYTES() -> P.U64:
   {P.U64{0, 65536} : P.U64}
@@ -466,7 +467,7 @@ def box_blur_rect_scratch(+canvas: M_canvas.Canvas, +x: P.I32, +y: P.I32, +w: P.
 
 def box_blur_rect(+canvas: M_canvas.Canvas, +x: P.I32, +y: P.I32, +w: P.I32, +h: P.I32, +radius: P.I32) -> Unit:
   +line = P.List.repeat(U32, P.U64.to_u32(FALLBACK_LINE_BYTES()), {0 : U32})
-  +_ = box_blur_rect_scratch(canvas, x, y, w, h, radius, {Nil{} : List<&2, U32>})
+  +_ = box_blur_rect_scratch(canvas, x, y, w, h, radius, line)
   Unit{}
 
 def tint_rect(+canvas: M_canvas.Canvas, +x: P.I32, +y: P.I32, +w: P.I32, +h: P.I32, +tint: M_color.Rgba) -> Unit:

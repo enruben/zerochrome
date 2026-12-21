@@ -66,7 +66,7 @@ def push_pt(+buf: PolyBuf, +x: P.I32, +y: P.I32) -> Unit:
   push_pt.if_1(P.U64.is_lt(PolyBuf.get_count(buf), {P.U64{0, 16} : P.U64}), buf, x, y)
 
 def flush_poly.while_exit_4(+k: P.U64, +buf: PolyBuf, +last_x: P.I32, +last_y: P.I32, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba) -> Unit:
-  _ = C_remotion_render_shapes.draw_polygon(canvas, {Nil{} : List<&2, P.I32>}, {Nil{} : List<&2, P.I32>}, color)
+  _ = C_remotion_render_shapes.draw_polygon(canvas, PolyBuf.get_xs(buf), PolyBuf.get_ys(buf), color)
   Unit{}
 
 def flush_poly.while_3(_fuel_3: Nat, _cond: Bool, +k: P.U64, +buf: PolyBuf, +last_x: P.I32, +last_y: P.I32, +canvas: C_remotion_render_canvas.Canvas, +color: C_remotion_render_color.Rgba) -> Unit:
@@ -184,33 +184,33 @@ def flatten_cubic(+buf: PolyBuf, +c1x: P.I32, +c1y: P.I32, +c2x: P.I32, +c2y: P.
   +k = {P.I64{0, 1} : P.I64}
   flatten_cubic.while_9(U32.to_nat(65536), P.I64.is_le(k, CUBIC_FILL_STEPS()), k, x3, x0, c1x, c2x, y3, y0, c1y, c2y, buf)
 
-def step_fill_cmd.if_14(cond: Bool, +canvas: C_remotion_render_canvas.Canvas, +buf: PolyBuf, +color: C_remotion_render_color.Rgba, +x: U32, +y: U32) -> Unit:
+def step_fill_cmd.if_14(cond: Bool, +canvas: C_remotion_render_canvas.Canvas, +buf: PolyBuf, +color: C_remotion_render_color.Rgba, +x: P.I32, +y: P.I32) -> Unit:
   match cond:
     case True{}:
       _ = flush_poly(canvas, buf, color)
-      push_pt(buf, P.I32.from_u32(x), P.I32.from_u32(y))
+      push_pt(buf, x, y)
     case False{}:
-      push_pt(buf, P.I32.from_u32(x), P.I32.from_u32(y))
+      push_pt(buf, x, y)
 
-def step_fill_cmd.if_15(cond: Bool, +buf: PolyBuf, +x: U32, +y: U32) -> Unit:
+def step_fill_cmd.if_15(cond: Bool, +buf: PolyBuf, +x: P.I32, +y: P.I32) -> Unit:
   match cond:
     case True{}:
-      _ = push_pt(buf, P.I32.from_u32(x), P.I32.from_u32(y))
+      _ = push_pt(buf, x, y)
       Unit{}
     case False{}:
       Unit{}
 
-def step_fill_cmd.if_16(cond: Bool, +buf: PolyBuf, +cx: U32, +cy: U32, +x: U32, +y: U32) -> Unit:
+def step_fill_cmd.if_16(cond: Bool, +buf: PolyBuf, +cx: P.I32, +cy: P.I32, +x: P.I32, +y: P.I32) -> Unit:
   match cond:
     case True{}:
-      flatten_quad(buf, P.I32.from_u32(cx), P.I32.from_u32(cy), P.I32.from_u32(x), P.I32.from_u32(y))
+      flatten_quad(buf, cx, cy, x, y)
     case False{}:
       Unit{}
 
-def step_fill_cmd.if_17(cond: Bool, +buf: PolyBuf, +c1x: U32, +c1y: U32, +c2x: U32, +c2y: U32, +x: U32, +y: U32) -> Unit:
+def step_fill_cmd.if_17(cond: Bool, +buf: PolyBuf, +c1x: P.I32, +c1y: P.I32, +c2x: P.I32, +c2y: P.I32, +x: P.I32, +y: P.I32) -> Unit:
   match cond:
     case True{}:
-      flatten_cubic(buf, P.I32.from_u32(c1x), P.I32.from_u32(c1y), P.I32.from_u32(c2x), P.I32.from_u32(c2y), P.I32.from_u32(x), P.I32.from_u32(y))
+      flatten_cubic(buf, c1x, c1y, c2x, c2y, x, y)
     case False{}:
       Unit{}
 
@@ -239,7 +239,7 @@ def step_fill_cmd(+canvas: C_remotion_render_canvas.Canvas, +buf: PolyBuf, +cmd:
   step_fill_cmd.match_13(cmd, buf, canvas, color)
 
 def draw_path_fill.while_exit_21(+i: P.U64, +cmds: List<&2, C_remotion_render_paths.PathCmd>, +canvas: C_remotion_render_canvas.Canvas, +buf: PolyBuf, +color: C_remotion_render_color.Rgba) -> Unit:
-  flush_poly(canvas, {PolyBuf{{Nil{} : List<&2, P.I32>}, {Nil{} : List<&2, P.I32>}, {P.U64{0, 0} : P.U64}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {False{} : Bool}} : PolyBuf}, color)
+  flush_poly(canvas, buf, color)
 
 def draw_path_fill.while_20(_fuel_20: Nat, _cond: Bool, +i: P.U64, +cmds: List<&2, C_remotion_render_paths.PathCmd>, +canvas: C_remotion_render_canvas.Canvas, +buf: PolyBuf, +color: C_remotion_render_color.Rgba) -> Unit:
   match _fuel_20 _cond:
@@ -248,7 +248,7 @@ def draw_path_fill.while_20(_fuel_20: Nat, _cond: Bool, +i: P.U64, +cmds: List<&
     case 1n+_ False{}:
       draw_path_fill.while_exit_21(i, cmds, canvas, buf, color)
     case 1n+_fuel_20 True{}:
-      _ = step_fill_cmd(canvas, {PolyBuf{{Nil{} : List<&2, P.I32>}, {Nil{} : List<&2, P.I32>}, {P.U64{0, 0} : P.U64}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {False{} : Bool}} : PolyBuf}, P.List.get_or(C_remotion_render_paths.PathCmd, cmds, U32.to_nat(P.U64.to_u32(i)), {C_remotion_render_paths.PathCmd.MoveTo{} : C_remotion_render_paths.PathCmd}), color)
+      _ = step_fill_cmd(canvas, buf, P.List.get_or(C_remotion_render_paths.PathCmd, cmds, U32.to_nat(P.U64.to_u32(i)), {C_remotion_render_paths.PathCmd.MoveTo{{P.I32{0} : P.I32}, {P.I32{0} : P.I32}} : C_remotion_render_paths.PathCmd}), color)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       draw_path_fill.while_20(_fuel_20, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(C_remotion_render_paths.PathCmd, cmds))), i, cmds, canvas, buf, color)
 

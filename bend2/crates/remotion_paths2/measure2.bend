@@ -428,7 +428,7 @@ def flatten_path.while_exit_29(+i: P.U64, +cmds: List<&2, M_types2.PCmd>, +st: F
 @unsafe def flatten_path.if_34(cond: Bool, +segs: List<&2, Seg2>, +st: FlatState, +i: P.U64, +cmds: List<&2, M_types2.PCmd>, +_fuel_28: Nat, +tol: P.I64) -> FlattenResult:
   match cond:
     case True{}:
-      _ = apply_close(segs, {FlatState{{P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {0 : U32}, {P.U64{0, 0} : P.U64}, {False{} : Bool}} : FlatState}, i)
+      _ = apply_close(segs, st, i)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       flatten_path.while_28(_fuel_28, (P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(M_types2.PCmd, cmds))) && FlatState.get_ok(st)), i, cmds, st, segs, tol)
     case False{}:
@@ -438,7 +438,7 @@ def flatten_path.while_exit_29(+i: P.U64, +cmds: List<&2, M_types2.PCmd>, +st: F
 @unsafe def flatten_path.if_33(cond: Bool, +segs: List<&2, Seg2>, +st: FlatState, +c: M_types2.PCmd, +i: P.U64, +tol: P.I64, +cmds: List<&2, M_types2.PCmd>, +_fuel_28: Nat) -> FlattenResult:
   match cond:
     case True{}:
-      _ = apply_cubic(segs, {FlatState{{P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {0 : U32}, {P.U64{0, 0} : P.U64}, {False{} : Bool}} : FlatState}, c, i, tol)
+      _ = apply_cubic(segs, st, c, i, tol)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       flatten_path.while_28(_fuel_28, (P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(M_types2.PCmd, cmds))) && FlatState.get_ok(st)), i, cmds, st, segs, tol)
     case False{}:
@@ -447,7 +447,7 @@ def flatten_path.while_exit_29(+i: P.U64, +cmds: List<&2, M_types2.PCmd>, +st: F
 @unsafe def flatten_path.if_32(cond: Bool, +segs: List<&2, Seg2>, +st: FlatState, +c: M_types2.PCmd, +i: P.U64, +tol: P.I64, +cmds: List<&2, M_types2.PCmd>, +_fuel_28: Nat) -> FlattenResult:
   match cond:
     case True{}:
-      _ = apply_quad(segs, {FlatState{{P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {0 : U32}, {P.U64{0, 0} : P.U64}, {False{} : Bool}} : FlatState}, c, i, tol)
+      _ = apply_quad(segs, st, c, i, tol)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       flatten_path.while_28(_fuel_28, (P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(M_types2.PCmd, cmds))) && FlatState.get_ok(st)), i, cmds, st, segs, tol)
     case False{}:
@@ -456,7 +456,7 @@ def flatten_path.while_exit_29(+i: P.U64, +cmds: List<&2, M_types2.PCmd>, +st: F
 @unsafe def flatten_path.if_31(cond: Bool, +segs: List<&2, Seg2>, +st: FlatState, +c: M_types2.PCmd, +i: P.U64, +cmds: List<&2, M_types2.PCmd>, +_fuel_28: Nat, +tol: P.I64) -> FlattenResult:
   match cond:
     case True{}:
-      _ = apply_line(segs, {FlatState{{P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {0 : U32}, {P.U64{0, 0} : P.U64}, {False{} : Bool}} : FlatState}, c, i)
+      _ = apply_line(segs, st, c, i)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       flatten_path.while_28(_fuel_28, (P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(M_types2.PCmd, cmds))) && FlatState.get_ok(st)), i, cmds, st, segs, tol)
     case False{}:
@@ -465,7 +465,7 @@ def flatten_path.while_exit_29(+i: P.U64, +cmds: List<&2, M_types2.PCmd>, +st: F
 @unsafe def flatten_path.if_30(cond: Bool, +st: FlatState, +c: M_types2.PCmd, +i: P.U64, +cmds: List<&2, M_types2.PCmd>, +_fuel_28: Nat, +segs: List<&2, Seg2>, +tol: P.I64) -> FlattenResult:
   match cond:
     case True{}:
-      _ = apply_move({FlatState{{P.U64{0, 0} : P.U64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {False{} : Bool}, {P.I64{0, 0} : P.I64}, {0 : U32}, {P.U64{0, 0} : P.U64}, {False{} : Bool}} : FlatState}, P.List.get_i64(M_types2.PCmd.get_p(c), {0 : U32}), P.List.get_i64(M_types2.PCmd.get_p(c), {1 : U32}))
+      _ = apply_move(st, P.List.get_i64(M_types2.PCmd.get_p(c), {0 : U32}), P.List.get_i64(M_types2.PCmd.get_p(c), {1 : U32}))
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       flatten_path.while_28(_fuel_28, (P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(M_types2.PCmd, cmds))) && FlatState.get_ok(st)), i, cmds, st, segs, tol)
     case False{}:

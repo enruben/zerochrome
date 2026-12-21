@@ -178,50 +178,50 @@ def parse_wav_header.if_11(cond: Bool, +scan: WavScan) -> Maybe<&2, WavHeader>:
 def parse_wav_header.while_exit_10(+pos: P.U64, +bytes: List<&2, U32>, +scan: WavScan) -> Maybe<&2, WavHeader>:
   parse_wav_header.if_11((Bool.not(WavScan.get_found_fmt(scan)) || Bool.not(WavScan.get_found_data(scan))), scan)
 
-def parse_wav_header.match_14(+scrut: Maybe<&2, WavScan>) -> WavScan:
+@unsafe def parse_wav_header.match_15(+scrut: Maybe<&2, P.U64>, +pos: P.U64, +bytes: List<&2, U32>, +scan: WavScan, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
+  match scrut:
+    case Some{+next}:
+      +pos = next
+      parse_wav_header.while_9(_fuel_9, (P.U64.is_le(P.U64.add(pos, {P.U64{0, 8} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, bytes))) && Bool.not((WavScan.get_found_fmt(scan) && WavScan.get_found_data(scan)))), pos, bytes, scan)
+    case None{}:
+      parse_wav_header.while_exit_10(pos, bytes, scan)
+
+def parse_wav_header.match_14(+scrut: Maybe<&2, WavScan>, +scan: WavScan, +pos: P.U64, +bytes: List<&2, U32>, +payload: P.U64, +csize: P.U64, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
   match scrut:
     case Some{+s}:
-      s
+      +scan = s
+      parse_wav_header.match_15(advance_chunk(P.U64.from_u32(P.List.len_u32(U32, bytes)), payload, csize), pos, bytes, scan, _fuel_9)
     case None{}:
-      {None{} : WavScan}
+      {None{} : Maybe<&2, WavHeader>}
 
-def parse_wav_header.match_15(+scrut: Maybe<&2, P.U64>, +pos: P.U64, +bytes: List<&2, U32>, +scan: WavScan) -> P.U64:
+@unsafe def parse_wav_header.match_17(+scrut: Maybe<&2, P.U64>, +pos: P.U64, +bytes: List<&2, U32>, +scan: WavScan, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
   match scrut:
     case Some{+next}:
-      next
+      +pos = next
+      parse_wav_header.while_9(_fuel_9, (P.U64.is_le(P.U64.add(pos, {P.U64{0, 8} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, bytes))) && Bool.not((WavScan.get_found_fmt(scan) && WavScan.get_found_data(scan)))), pos, bytes, scan)
     case None{}:
       parse_wav_header.while_exit_10(pos, bytes, scan)
 
-def parse_wav_header.match_17(+scrut: Maybe<&2, P.U64>, +pos: P.U64, +bytes: List<&2, U32>, +scan: WavScan) -> P.U64:
+@unsafe def parse_wav_header.match_18(+scrut: Maybe<&2, P.U64>, +pos: P.U64, +bytes: List<&2, U32>, +scan: WavScan, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
   match scrut:
     case Some{+next}:
-      next
+      +pos = next
+      parse_wav_header.while_9(_fuel_9, (P.U64.is_le(P.U64.add(pos, {P.U64{0, 8} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, bytes))) && Bool.not((WavScan.get_found_fmt(scan) && WavScan.get_found_data(scan)))), pos, bytes, scan)
     case None{}:
       parse_wav_header.while_exit_10(pos, bytes, scan)
 
-def parse_wav_header.match_18(+scrut: Maybe<&2, P.U64>, +pos: P.U64, +bytes: List<&2, U32>, +scan: WavScan) -> P.U64:
-  match scrut:
-    case Some{+next}:
-      next
-    case None{}:
-      parse_wav_header.while_exit_10(pos, bytes, scan)
-
-@unsafe def parse_wav_header.if_16(cond: Bool, +bytes: List<&2, U32>, +payload: P.U64, +scan: WavScan, +csize: P.U64, +pos: P.U64, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
+def parse_wav_header.if_16(cond: Bool, +bytes: List<&2, U32>, +payload: P.U64, +scan: WavScan, +csize: P.U64, +pos: P.U64, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
   match cond:
     case True{}:
       +avail = P.U64.sub(P.U64.from_u32(P.List.len_u32(U32, bytes)), payload)
-      +pos = parse_wav_header.match_17(advance_chunk(P.U64.from_u32(P.List.len_u32(U32, bytes)), payload, csize), pos, bytes, scan)
-      parse_wav_header.while_9(_fuel_9, (P.U64.is_le(P.U64.add(pos, {P.U64{0, 8} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, bytes))) && Bool.not((WavScan.get_found_fmt(scan) && WavScan.get_found_data(scan)))), pos, bytes, scan)
+      parse_wav_header.match_17(advance_chunk(P.U64.from_u32(P.List.len_u32(U32, bytes)), payload, csize), pos, bytes, scan, _fuel_9)
     case False{}:
-      +pos = parse_wav_header.match_18(advance_chunk(P.U64.from_u32(P.List.len_u32(U32, bytes)), payload, csize), pos, bytes, scan)
-      parse_wav_header.while_9(_fuel_9, (P.U64.is_le(P.U64.add(pos, {P.U64{0, 8} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, bytes))) && Bool.not((WavScan.get_found_fmt(scan) && WavScan.get_found_data(scan)))), pos, bytes, scan)
+      parse_wav_header.match_18(advance_chunk(P.U64.from_u32(P.List.len_u32(U32, bytes)), payload, csize), pos, bytes, scan, _fuel_9)
 
-@unsafe def parse_wav_header.if_13(cond: Bool, +scan: WavScan, +bytes: List<&2, U32>, +payload: P.U64, +csize: P.U64, +pos: P.U64, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
+def parse_wav_header.if_13(cond: Bool, +scan: WavScan, +bytes: List<&2, U32>, +payload: P.U64, +csize: P.U64, +pos: P.U64, +_fuel_9: Nat) -> Maybe<&2, WavHeader>:
   match cond:
     case True{}:
-      +scan = parse_wav_header.match_14(parse_fmt_chunk(bytes, payload, csize, scan))
-      +pos = parse_wav_header.match_15(advance_chunk(P.U64.from_u32(P.List.len_u32(U32, bytes)), payload, csize), pos, bytes, scan)
-      parse_wav_header.while_9(_fuel_9, (P.U64.is_le(P.U64.add(pos, {P.U64{0, 8} : P.U64}), P.U64.from_u32(P.List.len_u32(U32, bytes))) && Bool.not((WavScan.get_found_fmt(scan) && WavScan.get_found_data(scan)))), pos, bytes, scan)
+      parse_wav_header.match_14(parse_fmt_chunk(bytes, payload, csize, scan), scan, pos, bytes, payload, csize, _fuel_9)
     case False{}:
       parse_wav_header.if_16(tag_eq(bytes, pos, {100 : U32}, {97 : U32}, {116 : U32}, {97 : U32}), bytes, payload, scan, csize, pos, _fuel_9)
 

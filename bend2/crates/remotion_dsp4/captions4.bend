@@ -1098,10 +1098,10 @@ def skip_vtt_header.if_118(cond: Bool, +pos: P.U64, +input: List<&2, U32>) -> P.
     case True{}:
       +pos = {P.U64{0, 3} : P.U64}
       +le = find_line_end(input, pos)
-      skip_vtt_header.if_119(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, le, pos)
+      skip_vtt_header.if_119(starts_with_tag(input, pos, le, {Con{{87 : U32}, Con{{69 : U32}, Con{{66 : U32}, Con{{86 : U32}, Con{{84 : U32}, Con{{84 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), input, le, pos)
     case False{}:
       +le = find_line_end(input, pos)
-      skip_vtt_header.if_120(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, le, pos)
+      skip_vtt_header.if_120(starts_with_tag(input, pos, le, {Con{{87 : U32}, Con{{69 : U32}, Con{{66 : U32}, Con{{86 : U32}, Con{{84 : U32}, Con{{84 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>}), input, le, pos)
 
 def skip_vtt_header(+input: List<&2, U32>, +pos_in: P.U64) -> P.U64:
   +pos = pos_in
@@ -1112,17 +1112,17 @@ def is_vtt_comment.if_122(cond: Bool, +input: List<&2, U32>, +pos: P.U64, +le: P
     case True{}:
       {True{} : Bool}
     case False{}:
-      starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>})
+      starts_with_tag(input, pos, le, {Con{{82 : U32}, Con{{69 : U32}, Con{{71 : U32}, Con{{73 : U32}, Con{{79 : U32}, Con{{78 : U32}, {Nil{} : List<&2, U32>}}}}}}} : List<&2, U32>})
 
 def is_vtt_comment.if_121(cond: Bool, +input: List<&2, U32>, +pos: P.U64, +le: P.U64) -> Bool:
   match cond:
     case True{}:
       {True{} : Bool}
     case False{}:
-      is_vtt_comment.if_122(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, pos, le)
+      is_vtt_comment.if_122(starts_with_tag(input, pos, le, {Con{{83 : U32}, Con{{84 : U32}, Con{{89 : U32}, Con{{76 : U32}, Con{{69 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>}), input, pos, le)
 
 def is_vtt_comment(+input: List<&2, U32>, +pos: P.U64, +le: P.U64) -> Bool:
-  is_vtt_comment.if_121(starts_with_tag(input, pos, le, {Nil{} : List<&2, U32>}), input, pos, le)
+  is_vtt_comment.if_121(starts_with_tag(input, pos, le, {Con{{78 : U32}, Con{{79 : U32}, Con{{84 : U32}, Con{{69 : U32}, {Nil{} : List<&2, U32>}}}}} : List<&2, U32>}), input, pos, le)
 
 def parse_vtt_timing.if_130(cond: Bool, +start_ms: P.I64, +end_ms: P.I64) -> P.Tup3<P.I64, P.I64, Bool>:
   match cond:
@@ -1947,7 +1947,7 @@ def serialize_srt.while_212(_fuel_212: Nat, _cond: Bool, +k: P.U64, +slen: P.U64
       +pos = write_u64_dec(out, pos, P.U64.add(i, {P.U64{0, 1} : P.U64}))
       +pos = write_byte(out, pos, {10 : U32})
       +pos = write_time_srt(out, pos, CaptionTok.get_start_ms(tok))
-      +pos = write_bytes(out, pos, {Nil{} : List<&2, U32>})
+      +pos = write_bytes(out, pos, {Con{{32 : U32}, Con{{45 : U32}, Con{{45 : U32}, Con{{62 : U32}, Con{{32 : U32}, {Nil{} : List<&2, U32>}}}}}} : List<&2, U32>})
       +pos = write_time_srt(out, pos, CaptionTok.get_end_ms(tok))
       +pos = write_byte(out, pos, {10 : U32})
       +off = P.U64.from_u32(CaptionTok.get_str_off(tok))

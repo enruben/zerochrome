@@ -1076,21 +1076,21 @@ def scan_geom(+meta: List<&2, P.I32>) -> ScanGeom:
   +vmax = P.I64.to_u64(P.I64.from_i32(P.List.get_i32(meta, P.U64.to_u32(M_jmeta.G_VMAX()))))
   scan_geom.if_106((((P.U64.is_eq(hmax, {P.U64{0, 0} : P.U64}) || P.U64.is_eq(vmax, {P.U64{0, 0} : P.U64})) || P.U64.is_lt(ns, {P.U64{0, 1} : P.U64})) || P.U64.is_gt(ns, {P.U64{0, 4} : P.U64})), meta, hmax, vmax, ns)
 
-def decode_scan_cur.if_113(cond: Bool, +jb: M_bitreader.JBitReader, +mk: U32) -> JScanNext:
+def decode_scan_cur.if_113(cond: Bool, +jb: M_bitreader.JBitReader, +mk: M_bitreader.JMarker) -> JScanNext:
   match cond:
     case True{}:
       scan_fail(M_bitreader.JBitReader.get_pos(jb))
     case False{}:
-      {JScanNext{P.U64.from_u32(U32.get_pos(mk)), P.I32.from_u32(U32.get_code(mk)), {True{} : Bool}} : JScanNext}
+      {JScanNext{M_bitreader.JMarker.get_pos(mk), M_bitreader.JMarker.get_code(mk), {True{} : Bool}} : JScanNext}
 
 def decode_scan_cur.if_112(cond: Bool, +jb: M_bitreader.JBitReader, +src: List<&2, U32>) -> JScanNext:
   match cond:
     case True{}:
       scan_fail(M_bitreader.JBitReader.get_pos(jb))
     case False{}:
-      _ = crate.bitreader({0 : U32})
-      +mk = crate.bitreader(src, M_bitreader.JBitReader.get_pos(jb))
-      decode_scan_cur.if_113(U32.not(U32.get_ok(mk)), jb, mk)
+      _ = M_bitreader.jb_align(jb)
+      +mk = M_bitreader.jb_next_marker(src, M_bitreader.JBitReader.get_pos(jb))
+      decode_scan_cur.if_113(Bool.not(M_bitreader.JMarker.get_ok(mk)), jb, mk)
 
 def decode_scan_cur.while_exit_111(+uidx: P.U64, +geom: ScanGeom, +jb: M_bitreader.JBitReader, +src: List<&2, U32>, +meta: List<&2, P.I32>, +ns: P.U64, +huff: List<&2, P.I32>, +coeffs: List<&2, P.I32>) -> JScanNext:
   decode_scan_cur.if_112(M_bitreader.JBitReader.get_err(jb), jb, src)
@@ -1098,9 +1098,9 @@ def decode_scan_cur.while_exit_111(+uidx: P.U64, +geom: ScanGeom, +jb: M_bitread
 def decode_scan_cur.if_115(cond: Bool, +jb: M_bitreader.JBitReader, +src: List<&2, U32>, +meta: List<&2, P.I32>, +huff: List<&2, P.I32>, +coeffs: List<&2, P.I32>, +uidx: P.U64, +geom: ScanGeom) -> Bool:
   match cond:
     case True{}:
-      scan_unit_interleaved({M_bitreader.JBitReader{{P.U64{0, 0} : P.U64}, {0 : U32}, {0 : U32}, {False{} : Bool}} : M_bitreader.JBitReader}, src, meta, huff, coeffs, uidx, ScanGeom.get_mcus_x(geom))
+      scan_unit_interleaved(jb, src, meta, huff, coeffs, uidx, ScanGeom.get_mcus_x(geom))
     case False{}:
-      scan_unit_single({M_bitreader.JBitReader{{P.U64{0, 0} : P.U64}, {0 : U32}, {0 : U32}, {False{} : Bool}} : M_bitreader.JBitReader}, src, meta, huff, coeffs, uidx)
+      scan_unit_single(jb, src, meta, huff, coeffs, uidx)
 
 @unsafe def decode_scan_cur.if_116(cond: Bool, +jb: M_bitreader.JBitReader, +uidx: P.U64, +geom: ScanGeom, +_fuel_110: Nat, +src: List<&2, U32>, +meta: List<&2, P.I32>, +ns: P.U64, +huff: List<&2, P.I32>, +coeffs: List<&2, P.I32>) -> JScanNext:
   match cond:
@@ -1125,7 +1125,7 @@ def decode_scan_cur.if_114(cond: Bool, +jb: M_bitreader.JBitReader, +ns: P.U64, 
     case 1n+_ False{}:
       decode_scan_cur.while_exit_111(uidx, geom, jb, src, meta, ns, huff, coeffs)
     case 1n+_fuel_110 True{}:
-      decode_scan_cur.if_114(Bool.not(scan_restart_if_needed({M_bitreader.JBitReader{{P.U64{0, 0} : P.U64}, {0 : U32}, {0 : U32}, {False{} : Bool}} : M_bitreader.JBitReader}, src, meta, uidx)), jb, ns, src, meta, huff, coeffs, uidx, geom, _fuel_110)
+      decode_scan_cur.if_114(Bool.not(scan_restart_if_needed(jb, src, meta, uidx)), jb, ns, src, meta, huff, coeffs, uidx, geom, _fuel_110)
 
 def decode_scan_cur.if_109(cond: Bool, +start_pos: P.U64, +meta: List<&2, P.I32>, +geom: ScanGeom, +src: List<&2, U32>, +huff: List<&2, P.I32>, +coeffs: List<&2, P.I32>) -> JScanNext:
   match cond:

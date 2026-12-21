@@ -264,7 +264,7 @@ def decode_qoi_rgba.while_exit_25(+pix: P.U64, +total_pixels: P.U64, +out_pos: P
 @unsafe def decode_qoi_rgba.if_27(cond: Bool, +st: QoiState, +bytes: List<&2, U32>, +end_limit: P.U64, +table: List<&2, QoiPx>, +out_rgba: List<&2, U32>, +out_pos: P.U64, +pix: P.U64, +total_pixels: P.U64, +_fuel_24: Nat, +hdr: QoiHeader) -> Maybe<&2, QoiHeader>:
   match cond:
     case True{}:
-      +st = decode_qoi_chunk(bytes, end_limit, st, {Nil{} : List<&2, QoiPx>})
+      +st = decode_qoi_chunk(bytes, end_limit, st, table)
       +out_rgba = P.List.set_at(U32, out_rgba, U32.to_nat(P.U64.to_u32(out_pos)), QoiPx.get_r(QoiState.get_px(st)))
       +out_rgba = P.List.set_at(U32, out_rgba, U32.to_nat(P.U64.to_u32(P.U64.add(out_pos, {P.U64{0, 1} : P.U64}))), QoiPx.get_g(QoiState.get_px(st)))
       +out_rgba = P.List.set_at(U32, out_rgba, U32.to_nat(P.U64.to_u32(P.U64.add(out_pos, {P.U64{0, 2} : P.U64}))), QoiPx.get_b(QoiState.get_px(st)))

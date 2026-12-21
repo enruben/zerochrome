@@ -919,7 +919,7 @@ def lzw_process_code.if_66(cond: Bool, +st: LzwState, +code: P.I32, +prefix: Lis
     case True{}:
       Unit{}
     case False{}:
-      +stack_len = lzw_expand(code, {LzwState{{0 : U32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I32{0} : P.I32}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {False{} : Bool}, {False{} : Bool}} : LzwState}, prefix, suffix, first_ch, stack)
+      +stack_len = lzw_expand(code, st, prefix, suffix, first_ch, stack)
       lzw_process_code.if_67(P.I32.is_le(stack_len, P.I32.from_u32(0)), st, stack, stack_len, indices_out, expected, prefix, suffix, first_ch, code)
 
 def lzw_process_code.if_64(cond: Bool, +code: P.I32, +st: LzwState, +expected: P.U64, +indices_out: List<&2, U32>, +prefix: List<&2, U32>, +suffix: List<&2, U32>, +first_ch: List<&2, U32>, +stack: List<&2, U32>) -> Unit:
@@ -965,7 +965,7 @@ def lzw_decode.while_73(_fuel_73: Nat, _cond: Bool, +st: LzwState, +total_bits: 
       lzw_decode.while_exit_74(st, total_bits, data, d, indices_out, expected, prefix, suffix, first_ch, stack)
     case 1n+_fuel_73 True{}:
       +code = P.I32.from_u32(lzw_peek_bits(data, d, LzwState.get_bitpos(st), LzwState.get_code_width(st)))
-      _ = lzw_process_code({LzwState{{0 : U32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {P.I32{0} : P.I32}, {0 : U32}, {P.I32{0} : P.I32}, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64}, {False{} : Bool}, {False{} : Bool}} : LzwState}, code, indices_out, expected, prefix, suffix, first_ch, stack)
+      _ = lzw_process_code(st, code, indices_out, expected, prefix, suffix, first_ch, stack)
       lzw_decode.while_73(_fuel_73, ((Bool.not(LzwState.get_done(st)) && Bool.not(LzwState.get_err(st))) && P.U64.is_le(P.U64.add(LzwState.get_bitpos(st), P.U64.from_u32(LzwState.get_code_width(st))), total_bits)), st, total_bits, data, d, indices_out, expected, prefix, suffix, first_ch, stack)
 
 def lzw_decode.if_72(cond: Bool, +fail: LzwResult, +min_code_size: U32, +clear: P.I32, +d: P.U64, +data: List<&2, U32>, +indices_out: List<&2, U32>, +expected: P.U64, +prefix: List<&2, U32>, +suffix: List<&2, U32>, +first_ch: List<&2, U32>, +stack: List<&2, U32>) -> LzwResult:

@@ -626,6 +626,26 @@ def Tup3.get_2(-A: Data, -B: Data, -C: Data, t: Tup3<A, B, C>) -> C:
     case Tup3{_, _, c}:
       c
 
+def Tup4.get_0(-A: Data, -B: Data, -C: Data, -D: Data, t: Tup4<A, B, C, D>) -> A:
+  match t:
+    case Tup4{a, _, _, _}:
+      a
+
+def Tup4.get_1(-A: Data, -B: Data, -C: Data, -D: Data, t: Tup4<A, B, C, D>) -> B:
+  match t:
+    case Tup4{_, b, _, _}:
+      b
+
+def Tup4.get_2(-A: Data, -B: Data, -C: Data, -D: Data, t: Tup4<A, B, C, D>) -> C:
+  match t:
+    case Tup4{_, _, c, _}:
+      c
+
+def Tup4.get_3(-A: Data, -B: Data, -C: Data, -D: Data, t: Tup4<A, B, C, D>) -> D:
+  match t:
+    case Tup4{_, _, _, d}:
+      d
+
 def List.split_at.go(-T: Data, n: Nat, xs: List<&2, T>, acc: List<&2, T>) -> Tup2<List<&2, T>, List<&2, T>>:
   match n xs:
     case 0n rest:

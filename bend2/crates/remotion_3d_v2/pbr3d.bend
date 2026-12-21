@@ -681,7 +681,7 @@ def shade_pbr.if_31(cond: Bool, +sf: P.I64) -> P.I64:
     case Some{+ld}:
       +use_sf = (U32.is_ne(ShadeCfg.get_shadow_enabled(scfg), {0 : U32}) && (U32.is_eq(ShadeCfg.get_shadow_light_idx(scfg), {4294967295 : U32}) || U32.is_eq(ShadeCfg.get_shadow_light_idx(scfg), P.U64.to_u32(i))))
       +k = shade_pbr.if_31(use_sf, sf)
-      +acc = pbr_add_light(acc, n, v, base, f0, m, {LightSample{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : LightSample}, k)
+      +acc = pbr_add_light(acc, n, v, base, f0, m, ld, k)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       shade_pbr.while_28(_fuel_28, (P.U64.is_lt(i, n_lights) && P.U64.is_lt(i, {P.U64{0, 64} : P.U64})), i, n_lights, frag, light_pd, light_col, scfg, sf, acc, n, v, base, f0, m)
     case None{}:
@@ -815,7 +815,7 @@ def shade_blinn.if_43(cond: Bool, +sf: P.I64) -> P.I64:
     case Some{+ld}:
       +use_sf = (U32.is_ne(ShadeCfg.get_shadow_enabled(scfg), {0 : U32}) && (U32.is_eq(ShadeCfg.get_shadow_light_idx(scfg), {4294967295 : U32}) || U32.is_eq(ShadeCfg.get_shadow_light_idx(scfg), P.U64.to_u32(i))))
       +k = shade_blinn.if_43(use_sf, sf)
-      +acc = blinn_add_light(acc, n, v, base, shin, {LightSample{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : LightSample}, k)
+      +acc = blinn_add_light(acc, n, v, base, shin, ld, k)
       +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
       shade_blinn.while_40(_fuel_40, (P.U64.is_lt(i, n_lights) && P.U64.is_lt(i, {P.U64{0, 64} : P.U64})), i, n_lights, frag, light_pd, light_col, scfg, sf, acc, n, v, base, shin)
     case None{}:
@@ -845,9 +845,9 @@ def shade_blinn(+scfg: ShadeCfg, +frag: Frag, +m: MatInfo, +src: Color4, +light_
 def shade_frag.if_47(cond: Bool, +scfg: ShadeCfg, +frag: Frag, +m: MatInfo, +src: Color4, +light_pd: List<&2, P.I64>, +light_col: List<&2, P.I64>, +n_lights: P.U64, +shadow_zbuf: List<&2, P.I32>, +mat_emissive: List<&2, P.I64>, +mat_idx: P.U64) -> Maybe<&2, RgbOut>:
   match cond:
     case True{}:
-      {Some{shade_blinn(scfg, frag, m, {Color4{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Color4}, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
+      {Some{shade_blinn(scfg, frag, m, src, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
     case False{}:
-      {Some{shade_pbr(scfg, frag, m, {Color4{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Color4}, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
+      {Some{shade_pbr(scfg, frag, m, src, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
 
 def shade_frag.if_46(cond: Bool, +eff_r: P.I64, +eff_g: P.I64, +eff_b: P.I64, +scfg: ShadeCfg, +frag: Frag, +m: MatInfo, +src: Color4, +light_pd: List<&2, P.I64>, +light_col: List<&2, P.I64>, +n_lights: P.U64, +shadow_zbuf: List<&2, P.I32>, +mat_emissive: List<&2, P.I64>, +mat_idx: P.U64) -> Maybe<&2, RgbOut>:
   match cond:
@@ -866,9 +866,9 @@ def shade_frag.if_45(cond: Bool, +scfg: ShadeCfg, +eff_r: P.I64, +eff_g: P.I64, 
 def shade_frag.if_49(cond: Bool, +scfg: ShadeCfg, +frag: Frag, +m: MatInfo, +src: Color4, +light_pd: List<&2, P.I64>, +light_col: List<&2, P.I64>, +n_lights: P.U64, +shadow_zbuf: List<&2, P.I32>, +mat_emissive: List<&2, P.I64>, +mat_idx: P.U64) -> Maybe<&2, RgbOut>:
   match cond:
     case True{}:
-      {Some{shade_blinn(scfg, frag, m, {Color4{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Color4}, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
+      {Some{shade_blinn(scfg, frag, m, src, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
     case False{}:
-      {Some{shade_pbr(scfg, frag, m, {Color4{{P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}, {P.I64{0, 0} : P.I64}} : Color4}, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
+      {Some{shade_pbr(scfg, frag, m, src, light_pd, light_col, n_lights, shadow_zbuf, mat_emissive, mat_idx)} : Maybe<&2, RgbOut>}
 
 def shade_frag.if_48(cond: Bool, +eff_r: P.I64, +eff_g: P.I64, +eff_b: P.I64, +scfg: ShadeCfg, +frag: Frag, +m: MatInfo, +src: Color4, +light_pd: List<&2, P.I64>, +light_col: List<&2, P.I64>, +n_lights: P.U64, +shadow_zbuf: List<&2, P.I32>, +mat_emissive: List<&2, P.I64>, +mat_idx: P.U64) -> Maybe<&2, RgbOut>:
   match cond:

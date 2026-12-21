@@ -297,5 +297,5 @@ def draw_mesh_tris_scratch(+canvas: C_remotion_render_canvas.Canvas, +tris: List
 
 def draw_mesh_tris(+canvas: C_remotion_render_canvas.Canvas, +tris: List<&2, Tri3D>, +cx: P.I32, +cy: P.I32, +scale_q16: P.I64, +rx: P.I64, +ry: P.I64, +rz: P.I64, +base_color: C_remotion_render_color.Rgba, +wire_color: C_remotion_render_color.Rgba) -> Unit:
   +buf = P.List.repeat(ProjTri, {256 : U32}, empty_proj_tri())
-  +_ = draw_mesh_tris_scratch(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, {Nil{} : List<&2, ProjTri>})
+  +_ = draw_mesh_tris_scratch(canvas, tris, cx, cy, scale_q16, rx, ry, rz, base_color, wire_color, buf)
   Unit{}
