@@ -1,0 +1,602 @@
+import Base
+import ../../rt/prim.bend as P
+import ./io.bend as M_io
+
+def PATH_ESCAPE_ERRNO() -> P.I32:
+  sys.PATH_ESCAPE_CODE
+
+def S_IFMT() -> U32:
+  {61440 : U32}
+
+def S_IFREG() -> U32:
+  {32768 : U32}
+
+def S_IFDIR() -> U32:
+  {16384 : U32}
+
+def MAX_PATH_LEN() -> P.U64:
+  {P.U64{0, 4088} : P.U64}
+
+def subslice.if_1(cond: Bool, +start: P.U64, +data: List<&2, U32>) -> P.U64:
+  match cond:
+    case True{}:
+      start
+    case False{}:
+      P.U64.from_u32(P.List.len_u32(U32, data))
+
+def subslice.if_2(cond: Bool, +len: P.U64, +tail: List<&2, U32>) -> P.U64:
+  match cond:
+    case True{}:
+      len
+    case False{}:
+      P.U64.from_u32(P.List.len_u32(U32, tail))
+
+def subslice(+data: List<&2, U32>, +start: P.U64, +len: P.U64) -> List<&2, U32>:
+  +s = subslice.if_1(P.U64.is_le(start, P.U64.from_u32(P.List.len_u32(U32, data))), start, data)
+  +tail = P.Tup2.get_1(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, data, P.U64.to_u32(s)))
+  +l = subslice.if_2(P.U64.is_le(len, P.U64.from_u32(P.List.len_u32(U32, tail))), len, tail)
+  P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, tail, P.U64.to_u32(l)))
+
+def is_dotdot(+seg: List<&2, U32>) -> Bool:
+  ((P.U64.is_eq(P.U64.from_u32(P.List.len_u32(U32, seg)), {P.U64{0, 2} : P.U64}) && U32.is_eq(P.List.get_u32(seg, {0 : U32}), {46 : U32})) && U32.is_eq(P.List.get_u32(seg, {1 : U32}), {46 : U32}))
+
+def is_dot(+seg: List<&2, U32>) -> Bool:
+  (P.U64.is_eq(P.U64.from_u32(P.List.len_u32(U32, seg)), {P.U64{0, 1} : P.U64}) && U32.is_eq(P.List.get_u32(seg, {0 : U32}), {46 : U32}))
+
+def has_nul_or_dotdot.while_exit_4(+i: P.U64, +path: List<&2, U32>, +seg_start: P.U64) -> Bool:
+  {False{} : Bool}
+
+@unsafe def has_nul_or_dotdot.if_6(cond: Bool, +seg_start: P.U64, +i: P.U64, +path: List<&2, U32>, +_fuel_3: Nat) -> Bool:
+  match cond:
+    case True{}:
+      {True{} : Bool}
+    case False{}:
+      +seg_start = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      has_nul_or_dotdot.while_3(_fuel_3, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start)
+
+@unsafe def has_nul_or_dotdot.if_7(cond: Bool, +i: P.U64, +path: List<&2, U32>, +_fuel_3: Nat, +seg_start: P.U64) -> Bool:
+  match cond:
+    case True{}:
+      {True{} : Bool}
+    case False{}:
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      has_nul_or_dotdot.while_3(_fuel_3, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start)
+
+def has_nul_or_dotdot.if_5(cond: Bool, +path: List<&2, U32>, +seg_start: P.U64, +i: P.U64, +_fuel_3: Nat) -> Bool:
+  match cond:
+    case True{}:
+      has_nul_or_dotdot.if_6(is_dotdot(subslice(path, seg_start, P.U64.sub(i, seg_start))), seg_start, i, path, _fuel_3)
+    case False{}:
+      has_nul_or_dotdot.if_7(U32.is_eq(P.List.get_u32(path, P.U64.to_u32(i)), {0 : U32}), i, path, _fuel_3, seg_start)
+
+@unsafe def has_nul_or_dotdot.while_3(_fuel_3: Nat, _cond: Bool, +i: P.U64, +path: List<&2, U32>, +seg_start: P.U64) -> Bool:
+  match _fuel_3 _cond:
+    case 0n _:
+      has_nul_or_dotdot.while_exit_4(i, path, seg_start)
+    case 1n+_ False{}:
+      has_nul_or_dotdot.while_exit_4(i, path, seg_start)
+    case 1n+_fuel_3 True{}:
+      has_nul_or_dotdot.if_5((P.U64.is_eq(i, P.U64.from_u32(P.List.len_u32(U32, path))) || U32.is_eq(P.List.get_u32(path, P.U64.to_u32(i)), {47 : U32})), path, seg_start, i, _fuel_3)
+
+def has_nul_or_dotdot(+path: List<&2, U32>) -> Bool:
+  +i = {P.U64{0, 0} : P.U64}
+  +seg_start = {P.U64{0, 0} : P.U64}
+  has_nul_or_dotdot.while_3(U32.to_nat(65536), P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start)
+
+def path_confined_syntax(+path: List<&2, U32>) -> Bool:
+  ((P.U64.is_gt(P.U64.from_u32(P.List.len_u32(U32, path)), {P.U64{0, 0} : P.U64}) && P.U64.is_le(P.U64.from_u32(P.List.len_u32(U32, path)), MAX_PATH_LEN())) && Bool.not(has_nul_or_dotdot(path)))
+
+def is_real_component(+seg: List<&2, U32>) -> Bool:
+  (P.U64.is_gt(P.U64.from_u32(P.List.len_u32(U32, seg)), {P.U64{0, 0} : P.U64}) && Bool.not(is_dot(seg)))
+
+def count_components.while_exit_9(+i: P.U64, +path: List<&2, U32>, +seg_start: P.U64, +count: P.U64) -> P.U64:
+  count
+
+@unsafe def count_components.if_11(cond: Bool, +count: P.U64, +seg_start: P.U64, +i: P.U64, +path: List<&2, U32>, +_fuel_8: Nat) -> P.U64:
+  match cond:
+    case True{}:
+      +count = P.U64.add(count, {P.U64{0, 1} : P.U64})
+      +seg_start = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_components.while_8(_fuel_8, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, count)
+    case False{}:
+      +seg_start = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_components.while_8(_fuel_8, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, count)
+
+@unsafe def count_components.if_10(cond: Bool, +path: List<&2, U32>, +seg_start: P.U64, +i: P.U64, +count: P.U64, +_fuel_8: Nat) -> P.U64:
+  match cond:
+    case True{}:
+      count_components.if_11(is_real_component(subslice(path, seg_start, P.U64.sub(i, seg_start))), count, seg_start, i, path, _fuel_8)
+    case False{}:
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      count_components.while_8(_fuel_8, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, count)
+
+@unsafe def count_components.while_8(_fuel_8: Nat, _cond: Bool, +i: P.U64, +path: List<&2, U32>, +seg_start: P.U64, +count: P.U64) -> P.U64:
+  match _fuel_8 _cond:
+    case 0n _:
+      count_components.while_exit_9(i, path, seg_start, count)
+    case 1n+_ False{}:
+      count_components.while_exit_9(i, path, seg_start, count)
+    case 1n+_fuel_8 True{}:
+      count_components.if_10((P.U64.is_eq(i, P.U64.from_u32(P.List.len_u32(U32, path))) || U32.is_eq(P.List.get_u32(path, P.U64.to_u32(i)), {47 : U32})), path, seg_start, i, count, _fuel_8)
+
+def count_components(+path: List<&2, U32>) -> P.U64:
+  +count = {P.U64{0, 0} : P.U64}
+  +seg_start = {P.U64{0, 0} : P.U64}
+  +i = {P.U64{0, 0} : P.U64}
+  count_components.while_8(U32.to_nat(65536), P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, count)
+
+def nth_component.while_exit_13(+i: P.U64, +path: List<&2, U32>, +seg_start: P.U64, +seen: P.U64, +target: P.U64) -> List<&2, U32>:
+  subslice(path, {P.U64{0, 0} : P.U64}, {P.U64{0, 0} : P.U64})
+
+@unsafe def nth_component.if_16(cond: Bool, +seg: List<&2, U32>, +seen: P.U64, +seg_start: P.U64, +i: P.U64, +path: List<&2, U32>, +_fuel_12: Nat, +target: P.U64) -> List<&2, U32>:
+  match cond:
+    case True{}:
+      seg
+    case False{}:
+      +seen = P.U64.add(seen, {P.U64{0, 1} : P.U64})
+      +seg_start = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      nth_component.while_12(_fuel_12, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, seen, target)
+
+@unsafe def nth_component.if_15(cond: Bool, +seen: P.U64, +target: P.U64, +seg: List<&2, U32>, +seg_start: P.U64, +i: P.U64, +path: List<&2, U32>, +_fuel_12: Nat) -> List<&2, U32>:
+  match cond:
+    case True{}:
+      nth_component.if_16(P.U64.is_eq(seen, target), seg, seen, seg_start, i, path, _fuel_12, target)
+    case False{}:
+      +seg_start = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      nth_component.while_12(_fuel_12, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, seen, target)
+
+@unsafe def nth_component.if_14(cond: Bool, +path: List<&2, U32>, +seg_start: P.U64, +i: P.U64, +seen: P.U64, +target: P.U64, +_fuel_12: Nat) -> List<&2, U32>:
+  match cond:
+    case True{}:
+      +seg = subslice(path, seg_start, P.U64.sub(i, seg_start))
+      nth_component.if_15(is_real_component(seg), seen, target, seg, seg_start, i, path, _fuel_12)
+    case False{}:
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      nth_component.while_12(_fuel_12, P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, seen, target)
+
+@unsafe def nth_component.while_12(_fuel_12: Nat, _cond: Bool, +i: P.U64, +path: List<&2, U32>, +seg_start: P.U64, +seen: P.U64, +target: P.U64) -> List<&2, U32>:
+  match _fuel_12 _cond:
+    case 0n _:
+      nth_component.while_exit_13(i, path, seg_start, seen, target)
+    case 1n+_ False{}:
+      nth_component.while_exit_13(i, path, seg_start, seen, target)
+    case 1n+_fuel_12 True{}:
+      nth_component.if_14((P.U64.is_eq(i, P.U64.from_u32(P.List.len_u32(U32, path))) || U32.is_eq(P.List.get_u32(path, P.U64.to_u32(i)), {47 : U32})), path, seg_start, i, seen, target, _fuel_12)
+
+def nth_component(+path: List<&2, U32>, +target: P.U64) -> List<&2, U32>:
+  +seen = {P.U64{0, 0} : P.U64}
+  +seg_start = {P.U64{0, 0} : P.U64}
+  +i = {P.U64{0, 0} : P.U64}
+  nth_component.while_12(U32.to_nat(65536), P.U64.is_le(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, seg_start, seen, target)
+
+def escape_err() -> M_io.Errno:
+  M_io.Errno{sys.PATH_ESCAPE_CODE}
+
+def map_open_err.if_17(cond: Bool, +e: M_io.Errno) -> M_io.Errno:
+  match cond:
+    case True{}:
+      escape_err()
+    case False{}:
+      e
+
+def map_open_err(+e: M_io.Errno) -> M_io.Errno:
+  map_open_err.if_17(U32.is_eq(M_io.Errno.get_code(e), sys.ELOOP_CODE), e)
+
+def openat_slice.match_21(+scrut: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match scrut:
+    case Done{+fd}:
+      Done{fd}
+    case Fail{+e}:
+      Fail{map_open_err(e)}
+
+def openat_slice.while_exit_20(+i: P.U64, +path: List<&2, U32>, +zbuf: List<&2, U32>, +dirfd: U32, +flags: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  +z = P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, zbuf, P.U64.to_u32(P.U64.add(P.U64.from_u32(P.List.len_u32(U32, path)), {P.U64{0, 1} : P.U64}))))
+  openat_slice.match_21(sys.openat_nul(dirfd, z, flags))
+
+def openat_slice.while_19(_fuel_19: Nat, _cond: Bool, +i: P.U64, +path: List<&2, U32>, +zbuf: List<&2, U32>, +dirfd: U32, +flags: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match _fuel_19 _cond:
+    case 0n _:
+      openat_slice.while_exit_20(i, path, zbuf, dirfd, flags)
+    case 1n+_ False{}:
+      openat_slice.while_exit_20(i, path, zbuf, dirfd, flags)
+    case 1n+_fuel_19 True{}:
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      openat_slice.while_19(_fuel_19, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, zbuf, dirfd, flags)
+
+def openat_slice.if_18(cond: Bool, +path: List<&2, U32>, +zbuf: List<&2, U32>, +dirfd: U32, +flags: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Fail{M_io.Errno{sys.ENAMETOOLONG_CODE}}
+    case False{}:
+      +i = {P.U64{0, 0} : P.U64}
+      openat_slice.while_19(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, zbuf, dirfd, flags)
+
+def openat_slice(+dirfd: U32, +path: List<&2, U32>, +flags: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  +zbuf = P.List.repeat(U32, {256 : U32}, {0 : U32})
+  openat_slice.if_18((P.U64.is_eq(P.U64.from_u32(P.List.len_u32(U32, path)), {P.U64{0, 0} : P.U64}) || P.U64.is_gt(P.U64.from_u32(P.List.len_u32(U32, path)), {P.U64{0, 255} : P.U64})), path, zbuf, dirfd, flags)
+
+def is_regular_fd.match_22(+scrut: U32, +st: List<&2, U32>) -> Bool:
+  match scrut:
+    case Done{_}:
+      U32.is_eq(U32.and(sys.read_u32_le(0, {24 : U32}), S_IFMT()), S_IFREG())
+    case Fail{_}:
+      {False{} : Bool}
+
+def is_regular_fd(+fd: U32) -> Bool:
+  +st = P.List.repeat(U32, {144 : U32}, {0 : U32})
+  is_regular_fd.match_22(sys.fstat_fd(fd, 0), st)
+
+def is_dir_fd.match_23(+scrut: U32, +st: List<&2, U32>) -> Bool:
+  match scrut:
+    case Done{_}:
+      U32.is_eq(U32.and(sys.read_u32_le(0, {24 : U32}), S_IFMT()), S_IFDIR())
+    case Fail{_}:
+      {False{} : Bool}
+
+def is_dir_fd(+fd: U32) -> Bool:
+  +st = P.List.repeat(U32, {144 : U32}, {0 : U32})
+  is_dir_fd.match_23(sys.fstat_fd(fd, 0), st)
+
+def open_child.if_26(cond: Bool, +fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Done{fd}
+    case False{}:
+      _ = sys.close_fd(fd)
+      Fail{escape_err()}
+
+def open_child.match_25(+scrut: Result<&2, &2, M_io.Errno, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  match scrut:
+    case Done{+fd}:
+      open_child.if_26(is_regular_fd(fd), fd)
+    case Fail{+e}:
+      Fail{e}
+
+def open_child.if_24(cond: Bool, +dirfd: U32, +comp: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      open_child.match_25(openat_slice(dirfd, comp, U32.or(sys.O_RDONLY, sys.O_NOFOLLOW)))
+    case False{}:
+      openat_slice(dirfd, comp, U32.or(U32.or(sys.O_RDONLY, sys.O_DIRECTORY), sys.O_NOFOLLOW))
+
+def open_child(+dirfd: U32, +comp: List<&2, U32>, +final_is_file: Bool) -> Result<&2, &2, M_io.Errno, U32>:
+  open_child.if_24(final_is_file, dirfd, comp)
+
+def same_inode.match_28(+scrut: U32, +sa: List<&2, U32>, +sb: List<&2, U32>) -> Bool:
+  match scrut:
+    case Done{_}:
+      (U32.is_eq(sys.read_u64_le(0, {0 : U32}), sys.read_u64_le(0, {0 : U32})) && U32.is_eq(sys.read_u64_le(0, {8 : U32}), sys.read_u64_le(0, {8 : U32})))
+    case Fail{_}:
+      {False{} : Bool}
+
+def same_inode.match_27(+scrut: U32, +b: U32, +sb: List<&2, U32>, +sa: List<&2, U32>) -> Bool:
+  match scrut:
+    case Done{_}:
+      same_inode.match_28(sys.fstat_fd(b, 0), sa, sb)
+    case Fail{_}:
+      {False{} : Bool}
+
+def same_inode(+a: U32, +b: U32) -> Bool:
+  +sa = P.List.repeat(U32, {144 : U32}, {0 : U32})
+  +sb = P.List.repeat(U32, {144 : U32}, {0 : U32})
+  same_inode.match_27(sys.fstat_fd(a, 0), b, sb, sa)
+
+def close_if_owned.if_29(cond: Bool, +fd: U32) -> Unit:
+  match cond:
+    case True{}:
+      sys.close_fd(fd)
+    case False{}:
+      Unit{}
+
+def close_if_owned(+fd: U32, +root_fd: U32) -> Unit:
+  close_if_owned.if_29(U32.is_ne(fd, root_fd), fd)
+
+def walk_beneath.while_exit_31(+idx: P.U64, +ncomp: P.U64, +path: List<&2, U32>, +cur: U32, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  Done{cur}
+
+@unsafe def walk_beneath.match_32(+scrut: Result<&2, &2, M_io.Errno, U32>, +idx: P.U64, +ncomp: P.U64, +_fuel_30: Nat, +path: List<&2, U32>, +cur: U32, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match scrut:
+    case Done{+nfd}:
+      walk_beneath.while_30(_fuel_30, P.U64.is_lt(idx, ncomp), idx, ncomp, path, cur, root_fd)
+    case Fail{+e}:
+      _ = close_if_owned(cur, root_fd)
+      Fail{e}
+
+@unsafe def walk_beneath.while_30(_fuel_30: Nat, _cond: Bool, +idx: P.U64, +ncomp: P.U64, +path: List<&2, U32>, +cur: U32, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match _fuel_30 _cond:
+    case 0n _:
+      walk_beneath.while_exit_31(idx, ncomp, path, cur, root_fd)
+    case 1n+_ False{}:
+      walk_beneath.while_exit_31(idx, ncomp, path, cur, root_fd)
+    case 1n+_fuel_30 True{}:
+      +comp = nth_component(path, idx)
+      +res = open_child(cur, comp, P.U64.is_eq(P.U64.add(idx, {P.U64{0, 1} : P.U64}), ncomp))
+      walk_beneath.match_32(res, idx, ncomp, _fuel_30, path, cur, root_fd)
+
+def walk_beneath(+root_fd: U32, +path: List<&2, U32>, +ncomp: P.U64) -> Result<&2, &2, M_io.Errno, U32>:
+  +cur = root_fd
+  +idx = {P.U64{0, 0} : P.U64}
+  walk_beneath.while_30(U32.to_nat(65536), P.U64.is_lt(idx, ncomp), idx, ncomp, path, cur, root_fd)
+
+def open_root_dir.if_37(cond: Bool, +fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Done{fd}
+    case False{}:
+      _ = sys.close_fd(fd)
+      Fail{M_io.Errno{sys.EINVAL_CODE}}
+
+def open_root_dir.match_36(+scrut: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match scrut:
+    case Done{+fd}:
+      open_root_dir.if_37(is_dir_fd(fd), fd)
+    case Fail{+e}:
+      Fail{e}
+
+def open_root_dir.while_exit_35(+i: P.U64, +path: List<&2, U32>, +buf: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  +z = P.Tup2.get_0(List<&2, U32>, List<&2, U32>, P.List.split_at(U32, buf, P.U64.to_u32(P.U64.add(P.U64.from_u32(P.List.len_u32(U32, path)), {P.U64{0, 1} : P.U64}))))
+  open_root_dir.match_36(sys.openat_nul(sys.AT_FDCWD, z, U32.or(sys.O_RDONLY, sys.O_DIRECTORY)))
+
+def open_root_dir.while_34(_fuel_34: Nat, _cond: Bool, +i: P.U64, +path: List<&2, U32>, +buf: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  match _fuel_34 _cond:
+    case 0n _:
+      open_root_dir.while_exit_35(i, path, buf)
+    case 1n+_ False{}:
+      open_root_dir.while_exit_35(i, path, buf)
+    case 1n+_fuel_34 True{}:
+      +i = P.U64.add(i, {P.U64{0, 1} : P.U64})
+      open_root_dir.while_34(_fuel_34, P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, buf)
+
+def open_root_dir.if_33(cond: Bool, +path: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Fail{M_io.Errno{sys.ENAMETOOLONG_CODE}}
+    case False{}:
+      +buf = P.List.repeat(U32, {4096 : U32}, {0 : U32})
+      +i = {P.U64{0, 0} : P.U64}
+      open_root_dir.while_34(U32.to_nat(65536), P.U64.is_lt(i, P.U64.from_u32(P.List.len_u32(U32, path))), i, path, buf)
+
+def open_root_dir(+path: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  open_root_dir.if_33((P.U64.is_eq(P.U64.from_u32(P.List.len_u32(U32, path)), {P.U64{0, 0} : P.U64}) || P.U64.is_gt(P.U64.from_u32(P.List.len_u32(U32, path)), MAX_PATH_LEN())), path)
+
+def walk_absolute.match_38(+scrut: Result<&2, &2, M_io.Errno, U32>) -> U32:
+  match scrut:
+    case Done{+fd}:
+      fd
+    case Fail{+e}:
+      Fail{e}
+
+def walk_absolute.while_exit_40(+idx: P.U64, +ncomp: P.U64, +path: List<&2, U32>, +cur: U32, +matched: Bool, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  _ = sys.close_fd(cur)
+  Fail{escape_err()}
+
+@unsafe def walk_absolute.match_41(+scrut: Result<&2, &2, M_io.Errno, U32>, +idx: P.U64, +ncomp: P.U64, +_fuel_39: Nat, +path: List<&2, U32>, +cur: U32, +matched: Bool, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match scrut:
+    case Done{+nfd}:
+      walk_absolute.while_39(_fuel_39, P.U64.is_lt(idx, ncomp), idx, ncomp, path, cur, matched, root_fd)
+    case Fail{+e}:
+      _ = sys.close_fd(cur)
+      Fail{e}
+
+@unsafe def walk_absolute.while_39(_fuel_39: Nat, _cond: Bool, +idx: P.U64, +ncomp: P.U64, +path: List<&2, U32>, +cur: U32, +matched: Bool, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match _fuel_39 _cond:
+    case 0n _:
+      walk_absolute.while_exit_40(idx, ncomp, path, cur, matched, root_fd)
+    case 1n+_ False{}:
+      walk_absolute.while_exit_40(idx, ncomp, path, cur, matched, root_fd)
+    case 1n+_fuel_39 True{}:
+      +comp = nth_component(path, idx)
+      +is_last = P.U64.is_eq(P.U64.add(idx, {P.U64{0, 1} : P.U64}), ncomp)
+      walk_absolute.match_41(open_child(cur, comp, is_last), idx, ncomp, _fuel_39, path, cur, matched, root_fd)
+
+def walk_absolute(+root_fd: U32, +path: List<&2, U32>, +ncomp: P.U64) -> Result<&2, &2, M_io.Errno, U32>:
+  +root_slash = 0
+  +cur = walk_absolute.match_38(open_root_dir(root_slash))
+  +matched = same_inode(cur, root_fd)
+  +idx = {P.U64{0, 0} : P.U64}
+  walk_absolute.while_39(U32.to_nat(65536), P.U64.is_lt(idx, ncomp), idx, ncomp, path, cur, matched, root_fd)
+
+def open_beneath_fd.if_43(cond: Bool, +root_fd: U32, +path: List<&2, U32>, +ncomp: P.U64) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Fail{escape_err()}
+    case False{}:
+      walk_beneath(root_fd, path, ncomp)
+
+def open_beneath_fd.if_42(cond: Bool, +path: List<&2, U32>, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Fail{escape_err()}
+    case False{}:
+      +ncomp = count_components(path)
+      open_beneath_fd.if_43(P.U64.is_eq(ncomp, {P.U64{0, 0} : P.U64}), root_fd, path, ncomp)
+
+def open_beneath_fd(+root_fd: U32, +path: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  open_beneath_fd.if_42(Bool.not(path_confined_syntax(path)), path, root_fd)
+
+def open_asset_fd.if_46(cond: Bool, +root_fd: U32, +path: List<&2, U32>, +ncomp: P.U64) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      walk_absolute(root_fd, path, ncomp)
+    case False{}:
+      walk_beneath(root_fd, path, ncomp)
+
+def open_asset_fd.if_45(cond: Bool, +path: List<&2, U32>, +root_fd: U32, +ncomp: P.U64) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Fail{escape_err()}
+    case False{}:
+      open_asset_fd.if_46(U32.is_eq(P.List.get_u32(path, {0 : U32}), {47 : U32}), root_fd, path, ncomp)
+
+def open_asset_fd.if_44(cond: Bool, +path: List<&2, U32>, +root_fd: U32) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      Fail{escape_err()}
+    case False{}:
+      +ncomp = count_components(path)
+      open_asset_fd.if_45(P.U64.is_eq(ncomp, {P.U64{0, 0} : P.U64}), path, root_fd, ncomp)
+
+def open_asset_fd(+root_fd: U32, +path: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  open_asset_fd.if_44(Bool.not(path_confined_syntax(path)), path, root_fd)
+
+def open_asset_root.if_47(cond: Bool, +asset_root: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  match cond:
+    case True{}:
+      open_root_dir(0)
+    case False{}:
+      open_root_dir(asset_root)
+
+def open_asset_root(+asset_root: List<&2, U32>) -> Result<&2, &2, M_io.Errno, U32>:
+  open_asset_root.if_47(P.U64.is_eq(P.U64.from_u32(P.List.len_u32(U32, asset_root)), {P.U64{0, 0} : P.U64}), asset_root)
+
+def asset_file_size.if_50(cond: Bool, +sz: U32) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match cond:
+    case True{}:
+      Fail{escape_err()}
+    case False{}:
+      Done{sz}
+
+def asset_file_size.match_49(+scrut: U32, +st: List<&2, U32>) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match scrut:
+    case Done{_}:
+      +sz = sys.read_u64_le(0, {48 : U32})
+      asset_file_size.if_50(P.I64.is_lt(P.I64.from_u32(sz), {P.I64{0, 0} : P.I64}), sz)
+    case Fail{+e}:
+      Fail{e}
+
+def asset_file_size.match_48(+scrut: Result<&2, &2, M_io.Errno, U32>) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match scrut:
+    case Done{+fd}:
+      +st = P.List.repeat(U32, {144 : U32}, {0 : U32})
+      +r = sys.fstat_fd(fd, 0)
+      _ = sys.close_fd(fd)
+      asset_file_size.match_49(r, st)
+    case Fail{+e}:
+      Fail{e}
+
+def asset_file_size(+root_fd: U32, +path: List<&2, U32>) -> Result<&2, &2, M_io.Errno, P.U64>:
+  asset_file_size.match_48(open_asset_fd(root_fd, path))
+
+def read_fd_pread.while_exit_52(rest: P.Buf, +fd: U32, +total: P.U64) -> Result<&2, &2, M_io.Errno, P.U64>:
+  Done{total}
+
+@unsafe def read_fd_pread.if_54(cond: Bool, +err: U32) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match cond:
+    case True{}:
+      read_fd_pread.while_51(_fuel_51, P.U64.is_gt(P.U64{0, 0}, {P.U64{0, 0} : P.U64}), rest, fd, total)
+    case False{}:
+      Fail{err}
+
+@unsafe def read_fd_pread.match_53(+scrut: U32, rest: P.Buf, +_fuel_51: Nat, +fd: U32, +total: P.U64) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match scrut:
+    case Done{+count}:
+      read_fd_pread.while_51(_fuel_51, P.U64.is_gt(P.U64{0, 0}, {P.U64{0, 0} : P.U64}), rest, fd, total)
+    case Fail{+err}:
+      read_fd_pread.if_54(U32.is_eq(U32.get_code(err), sys.EINTR_CODE), err)
+
+@unsafe def read_fd_pread.while_51(_fuel_51: Nat, _cond: Bool, rest: P.Buf, +fd: U32, +total: P.U64) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match _fuel_51 _cond:
+    case 0n _:
+      read_fd_pread.while_exit_52(rest, fd, total)
+    case 1n+_ False{}:
+      read_fd_pread.while_exit_52(rest, fd, total)
+    case 1n+_fuel_51 True{}:
+      read_fd_pread.match_53(sys.pread_at(fd, rest, total), rest, _fuel_51, fd, total)
+
+def read_fd_pread(+fd: U32, out: P.Buf) -> Result<&2, &2, M_io.Errno, P.U64>:
+  +total = {P.U64{0, 0} : P.U64}
+  rest = out
+  read_fd_pread.while_51(U32.to_nat(65536), P.U64.is_gt(P.U64{0, 0}, {P.U64{0, 0} : P.U64}), rest, fd, total)
+
+def read_asset_into.match_55(+scrut: Result<&2, &2, M_io.Errno, U32>, out: P.Buf) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match scrut:
+    case Done{+fd}:
+      +r = read_fd_pread(fd, out)
+      _ = sys.close_fd(fd)
+      r
+    case Fail{+e}:
+      Fail{e}
+
+def read_asset_into(+root_fd: U32, +path: List<&2, U32>, out: P.Buf) -> Result<&2, &2, M_io.Errno, P.U64>:
+  read_asset_into.match_55(open_asset_fd(root_fd, path), out)
+
+def close_file(+fd: U32) -> Unit:
+  sys.close_fd(fd)
+
+def read_file.match_56(+scrut: Result<&2, &2, M_io.Errno, U32>, +path: List<&2, U32>, out: P.Buf) -> Result<&2, &2, M_io.Errno, P.U64>:
+  match scrut:
+    case Done{+root}:
+      +r = read_asset_into(root, path, out)
+      _ = sys.close_fd(root)
+      r
+    case Fail{+e}:
+      Fail{e}
+
+def read_file(+path: List<&2, U32>, out: P.Buf) -> Result<&2, &2, M_io.Errno, P.U64>:
+  read_file.match_56(open_asset_root(0), path, out)
+
+def prefix_has_root_inode.match_57(+scrut: Result<&2, &2, M_io.Errno, U32>) -> U32:
+  match scrut:
+    case Done{+fd}:
+      fd
+    case Fail{_}:
+      {False{} : Bool}
+
+def prefix_has_root_inode.while_exit_60(+idx: P.U64, +ncomp: P.U64, +path: List<&2, U32>, +cur: U32, +root_fd: U32) -> Bool:
+  _ = sys.close_fd(cur)
+  {False{} : Bool}
+
+@unsafe def prefix_has_root_inode.match_61(+scrut: Result<&2, &2, M_io.Errno, U32>, +idx: P.U64, +ncomp: P.U64, +_fuel_59: Nat, +path: List<&2, U32>, +cur: U32, +root_fd: U32) -> Bool:
+  match scrut:
+    case Done{+nfd}:
+      prefix_has_root_inode.while_59(_fuel_59, P.U64.is_lt(idx, ncomp), idx, ncomp, path, cur, root_fd)
+    case Fail{_}:
+      _ = sys.close_fd(cur)
+      {False{} : Bool}
+
+@unsafe def prefix_has_root_inode.while_59(_fuel_59: Nat, _cond: Bool, +idx: P.U64, +ncomp: P.U64, +path: List<&2, U32>, +cur: U32, +root_fd: U32) -> Bool:
+  match _fuel_59 _cond:
+    case 0n _:
+      prefix_has_root_inode.while_exit_60(idx, ncomp, path, cur, root_fd)
+    case 1n+_ False{}:
+      prefix_has_root_inode.while_exit_60(idx, ncomp, path, cur, root_fd)
+    case 1n+_fuel_59 True{}:
+      +comp = nth_component(path, idx)
+      prefix_has_root_inode.match_61(openat_slice(cur, comp, U32.or(U32.or(sys.O_RDONLY, sys.O_DIRECTORY), sys.O_NOFOLLOW)), idx, ncomp, _fuel_59, path, cur, root_fd)
+
+def prefix_has_root_inode.if_58(cond: Bool, +cur: U32, +path: List<&2, U32>, +root_fd: U32) -> Bool:
+  match cond:
+    case True{}:
+      _ = sys.close_fd(cur)
+      {True{} : Bool}
+    case False{}:
+      +ncomp = count_components(path)
+      +idx = {P.U64{0, 0} : P.U64}
+      prefix_has_root_inode.while_59(U32.to_nat(65536), P.U64.is_lt(idx, ncomp), idx, ncomp, path, cur, root_fd)
+
+def prefix_has_root_inode(+root_fd: U32, +path: List<&2, U32>) -> Bool:
+  +root_slash = 0
+  +cur = prefix_has_root_inode.match_57(open_root_dir(root_slash))
+  prefix_has_root_inode.if_58(same_inode(cur, root_fd), cur, path, root_fd)
+
+def path_beneath_root.if_63(cond: Bool, +root_fd: U32, +path: List<&2, U32>) -> Bool:
+  match cond:
+    case True{}:
+      {True{} : Bool}
+    case False{}:
+      prefix_has_root_inode(root_fd, path)
+
+def path_beneath_root.if_62(cond: Bool, +path: List<&2, U32>, +root_fd: U32) -> Bool:
+  match cond:
+    case True{}:
+      {False{} : Bool}
+    case False{}:
+      path_beneath_root.if_63(U32.is_ne(P.List.get_u32(path, {0 : U32}), {47 : U32}), root_fd, path)
+
+def path_beneath_root(+root_fd: U32, +path: List<&2, U32>) -> Bool:
+  path_beneath_root.if_62(Bool.not(path_confined_syntax(path)), path, root_fd)

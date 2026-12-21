@@ -1,0 +1,618 @@
+{
+  "total_files": 43,
+  "total_abbrevs": 190,
+  "total_theorems": 344,
+  "tactic_totals": {
+    "omega": 371,
+    "grind": 50,
+    "refl": 43,
+    "rw": 24,
+    "ap": 18,
+    "sym": 17
+  },
+  "note": "AnTT uses SMT-like omega/grind tactics; Bend2 requires explicit constructive proof terms (match, induction, {==}, %rewrite). Core verified laws are proved constructively in bend2/proofs/LAWS.bend and bend2/proofs/PROOF.bend.",
+  "files": [
+    {
+      "file": "crates/remotion_3d/proofs/Invariants.antt",
+      "lines": 7,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 1,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_3d/proofs/Lib.antt",
+      "lines": 6,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_3d/specs/Lib.antt",
+      "lines": 16,
+      "abbrevs": 4,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_3d_v2/specs_p1/src/Lib.antt",
+      "lines": 3,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_3d_v2/specs_p1/src/ThreeDV2.antt",
+      "lines": 192,
+      "abbrevs": 10,
+      "theorems": 25,
+      "tactics": {
+        "omega": 24,
+        "grind": 3,
+        "refl": 2,
+        "rw": 0,
+        "ap": 0,
+        "sym": 1
+      }
+    },
+    {
+      "file": "crates/remotion_animate/proofs/Invariants.antt",
+      "lines": 27,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_animate/proofs/Lib.antt",
+      "lines": 9,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_animate/specs/Lib.antt",
+      "lines": 31,
+      "abbrevs": 9,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_core/proofs/Invariants.antt",
+      "lines": 20,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_core/proofs/Lib.antt",
+      "lines": 9,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_core/specs/Lib.antt",
+      "lines": 21,
+      "abbrevs": 4,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_dsp4/specs_p1/src/Dsp4.antt",
+      "lines": 196,
+      "abbrevs": 29,
+      "theorems": 0,
+      "tactics": {
+        "omega": 28,
+        "grind": 0,
+        "refl": 3,
+        "rw": 17,
+        "ap": 2,
+        "sym": 4
+      }
+    },
+    {
+      "file": "crates/remotion_dsp4/specs_p1/src/Lib.antt",
+      "lines": 1,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_fonts/specs_p1/src/Fonts.antt",
+      "lines": 221,
+      "abbrevs": 6,
+      "theorems": 29,
+      "tactics": {
+        "omega": 30,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 2,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_fonts/specs_p1/src/Lib.antt",
+      "lines": 4,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_fx/proofs/Invariants.antt",
+      "lines": 7,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 1,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_fx/proofs/Lib.antt",
+      "lines": 6,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_fx/specs/Lib.antt",
+      "lines": 17,
+      "abbrevs": 4,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 1,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_img2/specs_p1/src/Img2.antt",
+      "lines": 197,
+      "abbrevs": 14,
+      "theorems": 24,
+      "tactics": {
+        "omega": 19,
+        "grind": 2,
+        "refl": 1,
+        "rw": 0,
+        "ap": 1,
+        "sym": 1
+      }
+    },
+    {
+      "file": "crates/remotion_img2/specs_p1/src/Lib.antt",
+      "lines": 4,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_imgcodec/specs_p1/src/Imgcodec.antt",
+      "lines": 195,
+      "abbrevs": 13,
+      "theorems": 31,
+      "tactics": {
+        "omega": 31,
+        "grind": 4,
+        "refl": 1,
+        "rw": 0,
+        "ap": 1,
+        "sym": 1
+      }
+    },
+    {
+      "file": "crates/remotion_imgcodec/specs_p1/src/Lib.antt",
+      "lines": 3,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_math4/specs_p1/src/Lib.antt",
+      "lines": 3,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_math4/specs_p1/src/Math4.antt",
+      "lines": 192,
+      "abbrevs": 8,
+      "theorems": 30,
+      "tactics": {
+        "omega": 31,
+        "grind": 5,
+        "refl": 1,
+        "rw": 0,
+        "ap": 5,
+        "sym": 5
+      }
+    },
+    {
+      "file": "crates/remotion_media/proofs/Invariants.antt",
+      "lines": 7,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 1,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_media/proofs/Lib.antt",
+      "lines": 6,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_media/specs/Lib.antt",
+      "lines": 18,
+      "abbrevs": 4,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 1,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_paths2/specs_p1/src/Lib.antt",
+      "lines": 3,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_paths2/specs_p1/src/Paths2.antt",
+      "lines": 174,
+      "abbrevs": 13,
+      "theorems": 24,
+      "tactics": {
+        "omega": 25,
+        "grind": 0,
+        "refl": 1,
+        "rw": 3,
+        "ap": 3,
+        "sym": 1
+      }
+    },
+    {
+      "file": "crates/remotion_render/proofs/Invariants.antt",
+      "lines": 7,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 1,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_render/proofs/Lib.antt",
+      "lines": 6,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_render/specs/Lib.antt",
+      "lines": 17,
+      "abbrevs": 3,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 1,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_rgba2/specs_p1/src/Lib.antt",
+      "lines": 3,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "crates/remotion_rgba2/specs_p1/src/Rgba2.antt",
+      "lines": 272,
+      "abbrevs": 10,
+      "theorems": 37,
+      "tactics": {
+        "omega": 44,
+        "grind": 0,
+        "refl": 2,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "specs/src/Animate.antt",
+      "lines": 197,
+      "abbrevs": 11,
+      "theorems": 26,
+      "tactics": {
+        "omega": 22,
+        "grind": 8,
+        "refl": 12,
+        "rw": 2,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "specs/src/Arena.antt",
+      "lines": 157,
+      "abbrevs": 10,
+      "theorems": 20,
+      "tactics": {
+        "omega": 14,
+        "grind": 9,
+        "refl": 4,
+        "rw": 0,
+        "ap": 1,
+        "sym": 1
+      }
+    },
+    {
+      "file": "specs/src/Effects.antt",
+      "lines": 109,
+      "abbrevs": 6,
+      "theorems": 16,
+      "tactics": {
+        "omega": 22,
+        "grind": 0,
+        "refl": 0,
+        "rw": 2,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "specs/src/Layout.antt",
+      "lines": 111,
+      "abbrevs": 5,
+      "theorems": 13,
+      "tactics": {
+        "omega": 18,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "specs/src/Lib.antt",
+      "lines": 10,
+      "abbrevs": 0,
+      "theorems": 0,
+      "tactics": {
+        "omega": 0,
+        "grind": 0,
+        "refl": 0,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "specs/src/Media.antt",
+      "lines": 150,
+      "abbrevs": 5,
+      "theorems": 15,
+      "tactics": {
+        "omega": 21,
+        "grind": 6,
+        "refl": 3,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "specs/src/Render.antt",
+      "lines": 135,
+      "abbrevs": 8,
+      "theorems": 18,
+      "tactics": {
+        "omega": 23,
+        "grind": 2,
+        "refl": 0,
+        "rw": 0,
+        "ap": 3,
+        "sym": 3
+      }
+    },
+    {
+      "file": "specs/src/ThreeD.antt",
+      "lines": 79,
+      "abbrevs": 4,
+      "theorems": 12,
+      "tactics": {
+        "omega": 8,
+        "grind": 4,
+        "refl": 2,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    },
+    {
+      "file": "specs/src/Timeline.antt",
+      "lines": 138,
+      "abbrevs": 10,
+      "theorems": 24,
+      "tactics": {
+        "omega": 11,
+        "grind": 7,
+        "refl": 4,
+        "rw": 0,
+        "ap": 0,
+        "sym": 0
+      }
+    }
+  ]
+}
